@@ -5,6 +5,9 @@
 # Split test files: part stayed in Appwright's EditRunKitTests (see the 'test: leave Appwright-only checks'
 # commit): Testing/TestRunTests.swift, Agent/AgentIdentityPinTests.swift, Agent/Settings/AgentSettingsWiringTests.swift,
 # Agent/AgentAppCheckTests.swift.
+#
+# Copied test helpers: a third column "copied" marks a file that was copied, not moved. Appwright's
+# EditRunKitTests keeps its own copy, and the two copies may drift.
 
 ## Sources
 host/EditRunKit/Sources/EditRunKit/Agent/APIHistory.swift	Sources/AgentKit/Agent/APIHistory.swift
@@ -444,7 +447,7 @@ host/EditRunKit/Tests/EditRunKitTests/Agent/Settings/AgentSettingsWiringTests.sw
 host/EditRunKit/Tests/EditRunKitTests/Agent/Settings/CustomServerFormStateTests.swift	Tests/AgentKitTests/Agent/Settings/CustomServerFormStateTests.swift
 host/EditRunKit/Tests/EditRunKitTests/Agent/Settings/KeyScreenRulesTests.swift	Tests/AgentKitTests/Agent/Settings/KeyScreenRulesTests.swift
 host/EditRunKit/Tests/EditRunKitTests/Agent/Settings/SettingsRowStatusTests.swift	Tests/AgentKitTests/Agent/Settings/SettingsRowStatusTests.swift
-host/EditRunKit/Tests/EditRunKitTests/Agent/TestModels.swift	Tests/AgentKitTests/Agent/TestModels.swift
+host/EditRunKit/Tests/EditRunKitTests/Agent/TestModels.swift	Tests/AgentKitTests/Agent/TestModels.swift	copied
 host/EditRunKit/Tests/EditRunKitTests/Agent/ToolInputThrottleTests.swift	Tests/AgentKitTests/Agent/ToolInputThrottleTests.swift
 host/EditRunKit/Tests/EditRunKitTests/Agent/ToolValidatorPackageTests.swift	Tests/AgentKitTests/Agent/ToolValidatorPackageTests.swift
 host/EditRunKit/Tests/EditRunKitTests/Agent/ToolValidatorTests.swift	Tests/AgentKitTests/Agent/ToolValidatorTests.swift
@@ -475,7 +478,7 @@ host/EditRunKit/Tests/EditRunKitTests/Attachments/BlankImageTests.swift	Tests/Ag
 host/EditRunKit/Tests/EditRunKitTests/Attachments/ChatComposerDraftTests.swift	Tests/AgentKitTests/Attachments/ChatComposerDraftTests.swift
 host/EditRunKit/Tests/EditRunKitTests/Attachments/ConfinedFilePrefixTests.swift	Tests/AgentKitTests/Attachments/ConfinedFilePrefixTests.swift
 host/EditRunKit/Tests/EditRunKitTests/Attachments/ConfinedFileTests.swift	Tests/AgentKitTests/Attachments/ConfinedFileTests.swift
-host/EditRunKit/Tests/EditRunKitTests/Attachments/FakeImageReencoder.swift	Tests/AgentKitTests/Attachments/FakeImageReencoder.swift
+host/EditRunKit/Tests/EditRunKitTests/Attachments/FakeImageReencoder.swift	Tests/AgentKitTests/Attachments/FakeImageReencoder.swift	copied
 host/EditRunKit/Tests/EditRunKitTests/Attachments/ImageFitTests.swift	Tests/AgentKitTests/Attachments/ImageFitTests.swift
 host/EditRunKit/Tests/EditRunKitTests/Attachments/ImageIOReencoderTests.swift	Tests/AgentKitTests/Attachments/ImageIOReencoderTests.swift
 host/EditRunKit/Tests/EditRunKitTests/Attachments/PastedImagesTests.swift	Tests/AgentKitTests/Attachments/PastedImagesTests.swift
@@ -489,7 +492,7 @@ host/EditRunKit/Tests/EditRunKitTests/BuildSettingsTests.swift	Tests/AgentKitTes
 host/EditRunKit/Tests/EditRunKitTests/DiagnosticsParserTests.swift	Tests/AgentKitTests/Project/DiagnosticsParserTests.swift
 host/EditRunKit/Tests/EditRunKitTests/ModuleNameTests.swift	Tests/AgentKitTests/Project/ModuleNameTests.swift
 host/EditRunKit/Tests/EditRunKitTests/NameDraftTests.swift	Tests/AgentKitTests/Project/NameDraftTests.swift
-host/EditRunKit/Tests/EditRunKitTests/Packages/ArchiveBuilders.swift	Tests/AgentKitTests/Packages/ArchiveBuilders.swift
+host/EditRunKit/Tests/EditRunKitTests/Packages/ArchiveBuilders.swift	Tests/AgentKitTests/Packages/ArchiveBuilders.swift	copied
 host/EditRunKit/Tests/EditRunKitTests/Packages/GitHubPackageSourceTests.swift	Tests/AgentKitTests/Packages/GitHubPackageSourceTests.swift
 host/EditRunKit/Tests/EditRunKitTests/Packages/ImportScannerTests.swift	Tests/AgentKitTests/Packages/ImportScannerTests.swift
 host/EditRunKit/Tests/EditRunKitTests/Packages/ManifestParserTests.swift	Tests/AgentKitTests/Packages/ManifestParserTests.swift
@@ -518,9 +521,9 @@ host/EditRunKit/Tests/EditRunKitTests/ProjectStoreTests.swift	Tests/AgentKitTest
 host/EditRunKit/Tests/EditRunKitTests/ProjectStoreTestsPathTests.swift	Tests/AgentKitTests/Project/ProjectStoreTestsPathTests.swift
 host/EditRunKit/Tests/EditRunKitTests/ProjectTemplateTests.swift	Tests/AgentKitTests/Project/ProjectTemplateTests.swift
 host/EditRunKit/Tests/EditRunKitTests/Runtime/GuestDiagnosticsTests.swift	Tests/AgentKitTests/Runtime/GuestDiagnosticsTests.swift
-host/EditRunKit/Tests/EditRunKitTests/Support/ManualClock.swift	Tests/AgentKitTests/Support/ManualClock.swift
+host/EditRunKit/Tests/EditRunKitTests/Support/ManualClock.swift	Tests/AgentKitTests/Support/ManualClock.swift	copied
 host/EditRunKit/Tests/EditRunKitTests/Support/TestGate.swift	Tests/AgentKitTests/Support/TestGate.swift
-host/EditRunKit/Tests/EditRunKitTests/Support/TestTarget.swift	Tests/AgentKitTests/Support/TestTarget.swift
+host/EditRunKit/Tests/EditRunKitTests/Support/TestTarget.swift	Tests/AgentKitTests/Support/TestTarget.swift	copied
 host/EditRunKit/Tests/EditRunKitTests/Support/TextSliceTests.swift	Tests/AgentKitTests/Support/TextSliceTests.swift
 host/EditRunKit/Tests/EditRunKitTests/Testing/TestEventReportTests.swift	Tests/AgentKitTests/Testing/TestEventReportTests.swift
 host/EditRunKit/Tests/EditRunKitTests/Testing/TestResultTextTests.swift	Tests/AgentKitTests/Testing/TestResultTextTests.swift
