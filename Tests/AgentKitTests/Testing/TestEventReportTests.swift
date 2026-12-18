@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 /// The spike's sample run (`samples/tests`): 6 tests pass, `roundingBugOnPurpose` fails at TipTests.swift:21.
 enum TestingFixtures {

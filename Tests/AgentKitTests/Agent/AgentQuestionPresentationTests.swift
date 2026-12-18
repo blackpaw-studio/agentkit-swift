@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private let theme = AgentQuestion(id: "q1", question: "Theme?", options: ["Light", "Dark"], allowText: false)
 private let name = AgentQuestion(id: "q2", question: "Name?", options: [], allowText: true)

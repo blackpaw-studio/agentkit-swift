@@ -1,5 +1,5 @@
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 /// Without the iOS SDK the agent can still edit; the tools that compile or run are left out.
 @Suite struct AgentToolsTests {

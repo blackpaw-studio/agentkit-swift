@@ -1,5 +1,5 @@
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 /// Every "traps" case was seen to kill Apple's SwiftUI macro plugin; every "safe" case was seen to leave it running.
 @Suite struct MacroTrapTests {

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 private func manifest(_ body: String) throws -> PackageManifest {
     try PackageManifest.parse("// swift-tools-version:5.9\nimport PackageDescription\n\(body)")

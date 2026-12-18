@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 /// Feeds an OpenAI-format SSE fixture through the parser and accumulator in `chunkSize`-byte pieces.
 func replayOpenAI(_ data: Data, chunkSize: Int = .max, onDelta: (AgentDelta) -> Void = { _ in }) throws -> AgentTurn {

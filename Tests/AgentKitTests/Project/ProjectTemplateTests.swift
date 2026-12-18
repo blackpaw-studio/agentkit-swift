@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 /// The blank template as it shipped before templates became a set.
 private let legacyBlankFiles: [(name: String, contents: String)] = [

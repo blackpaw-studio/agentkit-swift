@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private func request(_ index: Int = 0, cost: Double?, review: Double?? = nil, replaced: Double? = nil,
                      replacedUnknown: Bool? = nil) -> AgentRequestSummary {

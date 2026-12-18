@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private func writeTurn(_ name: String, _ contents: String) -> AgentTurn {
     let input = JSONValue.object(["name": .string(name), "contents": .string(contents)])

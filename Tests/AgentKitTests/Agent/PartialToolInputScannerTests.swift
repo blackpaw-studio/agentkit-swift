@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 /// A tool input whose name and contents exercise every escape the scanner decodes: an escaped quote and backslash,
 /// `\n`, a tab, CRLF line ends, a non-ASCII character and an emoji sent as a surrogate pair.

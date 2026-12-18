@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct AppIconTests {
     @Test func paletteHasTwelveTints() {

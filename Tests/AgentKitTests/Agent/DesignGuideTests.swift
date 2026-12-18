@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private struct StubGuide: DesignGuideProviding {
     func text(for slug: String) -> String? { slug == "overview" ? "Be native." : nil }

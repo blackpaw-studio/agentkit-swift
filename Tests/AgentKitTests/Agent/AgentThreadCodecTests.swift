@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private let thinkingJSON = #"{"type":"thinking","thinking":"hm","signature":"Zm9v==","extra":{"z":1.0,"a":[true,null]}}"#
 

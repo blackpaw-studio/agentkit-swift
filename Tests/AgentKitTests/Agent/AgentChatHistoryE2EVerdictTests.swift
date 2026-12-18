@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private typealias Verdict = AgentChatHistoryE2EVerdict
 private typealias Files = AgentChatE2EVerdict.FileState

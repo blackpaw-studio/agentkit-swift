@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @MainActor
 struct ChatDraftStoreTests {

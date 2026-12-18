@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 /// Characterization of the Anthropic request: exact URL, headers and body bytes. Recorded before the provider
 /// refactor and never re-recorded casually: a diff here means Claude requests changed on the wire.

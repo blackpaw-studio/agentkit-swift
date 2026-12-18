@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct AgentChatMessageTests {
     private let files = ["App.swift", "ContentView.swift", "New.swift"]

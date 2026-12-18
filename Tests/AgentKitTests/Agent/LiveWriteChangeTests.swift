@@ -1,5 +1,5 @@
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct LiveWriteChangeTests {
     private let old = (1...50).map { "line \($0)" }.joined(separator: "\n") + "\n"

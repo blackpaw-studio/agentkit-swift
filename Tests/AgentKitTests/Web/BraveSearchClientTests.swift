@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private let braveSentinelKey = "BSA-SENTINEL-KEY-0123456789"
 

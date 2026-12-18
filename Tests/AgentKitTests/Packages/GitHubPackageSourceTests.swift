@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 private let githubResolver = FakeResolver(table: [
     "api.github.com": [IPAddress.parseLiteral("140.82.112.5")!],

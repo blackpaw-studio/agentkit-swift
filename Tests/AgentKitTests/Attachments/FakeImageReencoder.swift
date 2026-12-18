@@ -1,5 +1,5 @@
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 /// Counts encodes and answers with fixed bytes, so tests don't depend on ImageIO.
 final class FakeImageReencoder: ImageReencoding, @unchecked Sendable {

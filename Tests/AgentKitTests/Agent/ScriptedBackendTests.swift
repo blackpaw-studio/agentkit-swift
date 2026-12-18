@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private func turn(_ text: String) -> AgentTurn {
     AgentTurn(content: [.text(text)], stopReason: .endTurn,

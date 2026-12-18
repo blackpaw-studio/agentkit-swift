@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 private func broken(file: String? = "ContentView.swift", line: Int? = 7, errors: Int = 1, guest: Bool = false,
                     succeeded: Bool = false) -> AgentE2EBuild {

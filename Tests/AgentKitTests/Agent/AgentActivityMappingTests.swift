@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import AgentActivityModel
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct AgentActivityMappingTests {
     private func map(_ phase: AgentRunner.Phase, turns: Int = 3, lastBuild: BuildBadge? = nil,

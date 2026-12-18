@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private func input(_ text: String) -> JSONValue { try! JSONValue.parse(text) }
 

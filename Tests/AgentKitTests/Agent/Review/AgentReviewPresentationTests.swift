@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private func request(outcome: String = "succeeded", snapshotID: Int? = 3, review: AgentReview? = nil, index: Int = 0) -> AgentRequestSummary {
     AgentRequestSummary(index: index, prompt: "p", firstMessageIndex: 0, outcome: outcome, outcomeDetail: nil,

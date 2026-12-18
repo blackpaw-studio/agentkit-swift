@@ -1,5 +1,5 @@
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct ScreenshotHistoryCompactorTests {
     private func ref(_ n: Int) -> ScreenshotRef {

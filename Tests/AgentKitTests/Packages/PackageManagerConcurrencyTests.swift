@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 /// Serves two one-library packages; `b`'s archive download waits at `gate`.
 private final class GatedSource: PackageSource, @unchecked Sendable {

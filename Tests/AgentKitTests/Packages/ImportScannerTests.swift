@@ -1,5 +1,5 @@
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct ImportScannerTests {
     @Test func readsPlainAndAttributedImports() {

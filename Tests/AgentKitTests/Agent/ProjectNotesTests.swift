@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private func makeStore() throws -> (ProjectStore, Project, ProjectNotes) {
     let store = ProjectStore(root: FileManager.default.temporaryDirectory.appendingPathComponent("NotesTests-\(UUID().uuidString)"))

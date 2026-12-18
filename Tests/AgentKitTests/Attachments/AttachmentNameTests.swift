@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct AttachmentNameTests {
     private func name(_ original: String, taken: Set<String> = []) throws -> String {

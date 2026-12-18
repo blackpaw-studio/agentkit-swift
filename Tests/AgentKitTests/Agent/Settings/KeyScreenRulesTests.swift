@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct KeyScreenRulesTests {
     private func rules(check: Bool = true, hasKey: Bool = false, draft: String = "", busy: Bool = false) -> KeyScreenRules {

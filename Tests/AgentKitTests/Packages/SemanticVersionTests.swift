@@ -1,5 +1,5 @@
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct SemanticVersionTests {
     func v(_ text: String) -> SemanticVersion { SemanticVersion(tag: text)! }

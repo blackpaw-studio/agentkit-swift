@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct AgentRunStepsTextTests {
     private let tree = "screen 393x852\n[0] Button \"Add\" 20,700,353,44 control"

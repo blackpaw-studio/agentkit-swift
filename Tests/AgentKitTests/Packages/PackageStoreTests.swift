@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 /// Writes `files` (relative path → text) below a fresh directory and returns it.
 func makePackageTree(_ files: [String: String]) throws -> URL {

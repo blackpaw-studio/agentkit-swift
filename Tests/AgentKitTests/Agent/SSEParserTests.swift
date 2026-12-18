@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct SSEParserTests {
     private func parse(_ chunks: [String]) -> [SSEEvent] {

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct BackgroundDiagnosticsTests {
     @Test func theIdentifierPrefixIsAChildOfTheRuntimeBundleID() {
@@ -10,14 +10,14 @@ import Testing
 
     @Test(arguments: [nil, "", "  "] as [String?])
     func aMissingBundleIDFallsBackToTheStockPrefix(bundleID: String?) {
-        #expect(BackgroundIdentifiers.prefix(bundleID: bundleID) == BackgroundIdentifiers.fallbackPrefix)
+        #expect(BackgroundIdentifiers.prefix(bundleID: bundleID) == AgentIdentity().backgroundTaskFallbackPrefix)
     }
 
     @Test func aRefusalLineCarriesTheErrorTheIdentifierTheBundleIDAndTheAppState() {
         let error = NSError(domain: "BGTaskSchedulerErrorDomain", code: 3, userInfo: [NSLocalizedDescriptionKey: "not permitted"])
         let line = BackgroundDiagnostics.refusalLine(error: error, identifier: "a.b.agent.x.1", bundleID: "a.b", isForeground: true)
 
-        #expect(line.hasPrefix(AgentBackgroundCoordinator.backgroundUnavailableNote))
+        #expect(line.hasPrefix(BackgroundDiagnostics.backgroundUnavailableNote))
         #expect(line.contains("BGTaskSchedulerErrorDomain 3: not permitted"))
         #expect(line.contains("id=a.b.agent.x.1") && line.contains("bundle=a.b") && line.contains("state=foreground"))
     }

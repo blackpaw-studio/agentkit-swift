@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct PageSlicerTests {
     private func text(_ result: SliceResult) -> String {

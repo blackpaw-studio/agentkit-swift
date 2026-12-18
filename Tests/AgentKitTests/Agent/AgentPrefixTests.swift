@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private final class StubBuilder: AgentBuilding, @unchecked Sendable {
     func build(projectID: UUID) async -> AgentBuildResult { .succeeded }

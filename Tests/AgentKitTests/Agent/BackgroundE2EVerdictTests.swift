@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import AgentActivityModel
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct BackgroundE2EVerdictTests {
     private typealias Observation = AgentChatE2EVerdict.BackgroundObservation

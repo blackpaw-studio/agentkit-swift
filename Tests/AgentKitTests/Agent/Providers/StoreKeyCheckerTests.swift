@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 /// Answers a forced refresh with a set outcome and keeps what a successful one fetched, like the real store.
 private actor OutcomeLists: ModelListStoring {

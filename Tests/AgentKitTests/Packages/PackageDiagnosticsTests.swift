@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct PackageDiagnosticsTests {
     private func step(root: String = "/caches/Packages/o/wordkit/1.0.0") -> PackageBuildStep {

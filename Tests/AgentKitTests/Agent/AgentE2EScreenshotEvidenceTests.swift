@@ -1,5 +1,5 @@
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 private func expanded(id: String = "s1", images: Int = 1, screen: String? = "Screen (393×852 pt):\nText \"Hi\" 0,0,1,1") -> ContentBlock {
     var parts: [JSONValue] = [.object(["type": .string("text"), "text": .string("outcome: running")])]

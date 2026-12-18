@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct ConfinedFileTests {
     private let root = FileManager.default.temporaryDirectory.appendingPathComponent("confined-\(UUID().uuidString)")

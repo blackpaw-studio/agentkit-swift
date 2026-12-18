@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private final class Keys: AgentKeyStoring, @unchecked Sendable {
     var key: String?

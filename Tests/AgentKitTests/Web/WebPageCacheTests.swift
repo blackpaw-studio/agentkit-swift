@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private final class TestClock: @unchecked Sendable {
     var now = Date(timeIntervalSince1970: 2_000_000)

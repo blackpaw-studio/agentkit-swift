@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private func diag(_ line: Int, _ column: Int, _ message: String, file: String = "A.swift",
                   severity: Diagnostic.Severity = .error, notes: [String] = []) -> Diagnostic {

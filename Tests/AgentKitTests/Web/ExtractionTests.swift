@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct ExtractionTests {
     private func body(_ name: String) throws -> String {

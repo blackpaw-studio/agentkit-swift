@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct AssetNameTests {
     private func validate(_ name: String, existing: [String] = [], swift: [String] = []) -> Result<AssetName.Validated, ToolInputError> {

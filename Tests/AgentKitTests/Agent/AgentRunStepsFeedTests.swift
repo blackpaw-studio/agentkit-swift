@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 private func row(_ kind: AgentLogEntry.Kind) -> AgentLogRow? {
     AgentLogPresentation.rows(from: [AgentLogEntry(id: 0, kind: kind)], phase: .idle).first

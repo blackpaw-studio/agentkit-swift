@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 private let deck = Data(#"["a","b","c","d","e"]"#.utf8)
 

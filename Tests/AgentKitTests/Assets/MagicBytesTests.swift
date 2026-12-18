@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private func bytes(_ values: [UInt8], pad: Int = 16) -> Data { Data(values + [UInt8](repeating: 0, count: max(0, pad - values.count))) }
 private func ascii(_ text: String) -> [UInt8] { Array(text.utf8) }

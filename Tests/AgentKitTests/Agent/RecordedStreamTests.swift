@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 /// Real `/v1/messages` streams from the Stage 4 live smoke (`claude-haiku-5-5`, prompt "a tip calculator", sent
 /// with `thinking: {type: adaptive, display: summarized}`), recorded verbatim by `-agent-record-sse`. They are

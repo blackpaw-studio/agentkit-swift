@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private func record(outcome: String = "succeeded", detail: String? = nil) -> AgentRunRecord {
     AgentRunRecord(prompt: "a counter", model: "claude-opus-5-5", servedModels: ["claude-opus-5-5"],

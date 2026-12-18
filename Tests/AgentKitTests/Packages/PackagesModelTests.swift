@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 private let kit = InstalledPackage(name: "Kit", url: "https://github.com/o/kit", tag: "1.0.0", license: nil, products: ["Kit"],
                                    usedProducts: [], modules: ["Kit"], isRoot: true, requirement: "from: 1.0.0")

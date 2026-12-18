@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 /// Runs `work` on a thread with a small stack, like the pool threads the reader extracts on, so runaway recursion
 /// overflows here rather than only on a device.

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 @MainActor @Suite struct AgentDeepLinkRouterTests {
     private let id = UUID()

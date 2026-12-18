@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 /// Prices are decimal USD sums; this only absorbs floating-point rounding.
 private let rounding = 1e-9

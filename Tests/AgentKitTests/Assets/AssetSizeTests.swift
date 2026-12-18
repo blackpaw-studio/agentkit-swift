@@ -1,5 +1,5 @@
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct AssetSizeTests {
     @Test(arguments: [(0, "0 B"), (999, "999 B"), (1023, "1023 B"), (1024, "1 KB"), (4096, "4 KB"), (1536, "2 KB"),

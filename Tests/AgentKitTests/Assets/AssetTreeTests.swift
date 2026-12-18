@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct AssetTreeTests {
     private func file(_ path: String, bytes: Int = 1) -> ProjectAsset {

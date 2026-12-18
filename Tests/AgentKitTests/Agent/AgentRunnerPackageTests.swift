@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 private final class FakeBuilder: AgentBuilding, @unchecked Sendable {
     var result: AgentBuildResult

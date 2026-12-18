@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private struct NoBuilder: AgentBuilding {
     func build(projectID: UUID) async -> AgentBuildResult { .succeeded }

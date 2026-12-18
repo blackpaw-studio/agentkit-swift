@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private let gpt = ModelMetadataTable.resolve(provider: .openai, id: "gpt-5.5")
 private let textOnly = AgentModel(provider: .custom, id: "llama3", displayName: "llama3", contextWindow: 128_000,

@@ -1,5 +1,5 @@
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct AttachmentHistoryCompactorTests {
     private let shot = AttachmentRef(name: "shot.png", kind: .image, bytes: 10)

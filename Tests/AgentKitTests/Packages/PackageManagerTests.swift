@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 /// Releases kept in memory: `identity -> tag -> files`. Archives are built on request; requests are counted.
 private final class ScriptedSource: PackageSource, @unchecked Sendable {

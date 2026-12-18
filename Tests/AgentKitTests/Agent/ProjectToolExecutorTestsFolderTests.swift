@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 /// The file tools reach `Tests/<name>.swift`, and only that folder.
 @Suite struct ProjectToolExecutorTestsFolderTests {

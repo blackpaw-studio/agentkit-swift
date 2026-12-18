@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private final class FakeBuilder: AgentBuilding, @unchecked Sendable {
     private let lock = NSLock()

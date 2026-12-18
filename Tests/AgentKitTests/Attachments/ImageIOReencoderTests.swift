@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import CoreGraphics
 import ImageIO
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct ImageIOReencoderTests {
     private let encoder = ImageIOReencoder()

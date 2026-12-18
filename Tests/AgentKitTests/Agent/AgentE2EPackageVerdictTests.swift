@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 private let wordKit = PackageRecord(url: "https://github.com/appwright-fixtures/wordkit", tag: "1.0.0", products: ["WordKit"])
 private let tallyKit = PackageRecord(url: "https://github.com/appwright-fixtures/tallykit", tag: "1.1.0", products: ["TallyKit"])

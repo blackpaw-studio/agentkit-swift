@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 /// Symlinks, lying sizes, and names that must never come back once used.
 @Suite struct AttachmentStoreHardeningTests {

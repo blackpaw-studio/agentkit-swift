@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private func files(_ pairs: KeyValuePairs<String, String> = ["App.swift": "a", "ContentView.swift": "c1"],
                    order: [String] = ["App.swift", "ContentView.swift"]) -> AgentChatE2EVerdict.FileState {

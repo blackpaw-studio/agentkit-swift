@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 struct ScriptedFetcher: AssetFetching {
     let respond: @Sendable (URL) throws -> AssetHop

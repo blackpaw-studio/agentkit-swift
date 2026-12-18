@@ -1,5 +1,5 @@
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 private func image(downloaded: Bool = true, bytes: Int = 269, connections: Int = 1) -> AssetsProbeEntry {
     AssetsProbeEntry(url: AssetsProbeVerdict.imageURL, downloaded: downloaded, bytes: bytes, connections: connections,

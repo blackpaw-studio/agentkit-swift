@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private func tempFile() -> URL {
     FileManager.default.temporaryDirectory.appendingPathComponent("MetaTests-\(UUID().uuidString)/meta.json")

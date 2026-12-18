@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 /// `Tests/<name>.swift`: the one folder the agent's Swift files may live in. Exactly one level, nothing else.
 @Suite struct ProjectStoreTestsPathTests {

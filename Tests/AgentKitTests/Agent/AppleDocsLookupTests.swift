@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private final class FakeFetcher: DocsFetching, @unchecked Sendable {
     var result: Result<(status: Int, data: Data), Error>

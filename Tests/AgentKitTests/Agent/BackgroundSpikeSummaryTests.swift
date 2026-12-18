@@ -1,5 +1,5 @@
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 private func ev(_ t: Double, _ kind: BackgroundSpikeEvent.Kind, _ app: BackgroundSpikeEvent.AppState = .foreground,
                 value: Double? = nil, mb: Double? = nil, detail: String? = nil) -> BackgroundSpikeEvent {

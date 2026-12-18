@@ -1,5 +1,5 @@
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 /// Standard chat following: the feed keeps the newest rows in view only while the reader is at (or near) the bottom.
 @Suite struct AgentFeedFollowTests {

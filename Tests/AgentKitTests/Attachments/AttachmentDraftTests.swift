@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private final class MemoryNotice: AttachmentNoticeStoring, @unchecked Sendable {
     var hasSeenNotice = false

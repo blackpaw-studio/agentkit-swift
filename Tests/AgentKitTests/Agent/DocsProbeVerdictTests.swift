@@ -1,5 +1,5 @@
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 private func entry(_ path: String = "documentation/swiftui/button", bytes: Int = 4_000, title: String = "Button",
                    abstract: Bool = true, hit: Bool = false) -> DocsProbeEntry {

@@ -3,7 +3,7 @@ import CoreGraphics
 import Foundation
 import ImageIO
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct ScreenshotProcessorTests {
     private let encoder = FakeImageReencoder()

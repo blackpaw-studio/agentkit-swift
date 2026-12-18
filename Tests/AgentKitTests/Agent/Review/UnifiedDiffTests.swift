@@ -1,5 +1,5 @@
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct UnifiedDiffTests {
     private func lines(_ n: Int, prefix: String = "line") -> String { (1...n).map { "\(prefix)\($0)" }.joined(separator: "\n") + "\n" }

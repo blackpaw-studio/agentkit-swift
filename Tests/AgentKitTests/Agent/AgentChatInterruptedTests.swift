@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 // A first request killed mid-run (s14, device): `thread.json` held the prompt, an ask_user round with the user's answers
 // and a design_guide/read_file round, but no request summary and no pending record. The fixture is that file as it came

@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import AgentActivityModel
-@testable import EditRunKit
+@testable import AgentKit
 
 @MainActor private final class Harness {
     var now = Date(timeIntervalSince1970: 1000)

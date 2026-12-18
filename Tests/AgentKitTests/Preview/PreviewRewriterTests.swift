@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct PreviewRewriterTests {
     private func rewrite(_ source: String) -> String {

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct AgentRunStepTests {
     private func parse(_ json: String) -> Result<[AgentRunStep], AgentRunStepError> {

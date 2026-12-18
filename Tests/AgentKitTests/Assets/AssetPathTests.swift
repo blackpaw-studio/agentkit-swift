@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct AssetPathTests {
     private func validate(_ path: String, files: [String] = [], folders: [String] = [], swift: [String] = [],

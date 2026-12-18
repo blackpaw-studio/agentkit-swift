@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 /// A `project.json` written before build settings existed.
 private let legacyManifest = """

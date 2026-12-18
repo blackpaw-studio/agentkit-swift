@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private let domain = "komga.local:25600"
 private let card = NetworkApproval(domain: domain, reason: "Read your comics.", isLocal: true)

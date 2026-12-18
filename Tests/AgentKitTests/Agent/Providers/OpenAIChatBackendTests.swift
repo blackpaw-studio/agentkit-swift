@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private let gpt = ModelMetadataTable.resolve(provider: .openai, id: "gpt-5.5")
 private let openAIKey = "sk-proj-OPENAI-SENTINEL"

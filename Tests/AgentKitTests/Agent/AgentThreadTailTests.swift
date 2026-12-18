@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private func use(_ id: String, _ name: String, _ json: String = "{}") -> ContentBlock {
     .toolUse(id: id, name: name, input: try? JSONValue.parse(json), rawInput: json)

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct AgentNotificationPolicyTests {
     private let id = UUID(uuidString: "6F9619FF-8B86-D011-B42D-00C04FC964FF")!

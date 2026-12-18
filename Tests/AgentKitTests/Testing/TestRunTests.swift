@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 /// `TestRun` with a fake builder, launcher, locator and clock: nothing compiles, launches or really waits.
 @Suite struct TestRunTests {

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private struct OnePage: WebPageFetching {
     func fetch(_ url: URL) async -> Result<FetchedPage, WebReadError> {

@@ -1,6 +1,6 @@
 import Compression
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 /// Builds ustar/pax tar streams by hand so tests can produce hostile archives that real `tar` refuses to write.
 struct TarBuilder {

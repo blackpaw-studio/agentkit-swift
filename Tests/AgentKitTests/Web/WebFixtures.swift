@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 enum WebFixtures {
     static func data(_ name: String) throws -> Data {

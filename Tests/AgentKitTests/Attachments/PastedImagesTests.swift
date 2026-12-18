@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import ImageIO
-@testable import EditRunKit
+@testable import AgentKit
 
 private struct FakePasteboard: PasteboardImageReading {
     var hasImages = true

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private final class FakeClock: @unchecked Sendable {
     var now = Date(timeIntervalSince1970: 1_000_000)

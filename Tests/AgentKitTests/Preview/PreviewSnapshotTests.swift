@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 /// What a preview build does with the user's files before the compiler sees them.
 @Suite struct PreviewSnapshotTests {

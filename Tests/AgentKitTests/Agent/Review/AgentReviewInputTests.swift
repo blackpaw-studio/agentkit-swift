@@ -1,5 +1,5 @@
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct AgentReviewInputTests {
     private let small = AgentReviewInput.Caps(perFileBytes: 400, totalBytes: 1_000)

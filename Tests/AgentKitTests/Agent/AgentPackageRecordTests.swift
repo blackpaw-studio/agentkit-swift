@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 private func entries(_ kinds: AgentLogEntry.Kind...) -> [AgentLogEntry] {
     kinds.enumerated().map { AgentLogEntry(id: $0.offset, kind: $0.element) }

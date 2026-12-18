@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct TestResultTextTests {
     func report(failures count: Int, text: String = "Expectation failed: a == b") -> TestEventReport {

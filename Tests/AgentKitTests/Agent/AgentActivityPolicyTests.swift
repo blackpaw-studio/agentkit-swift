@@ -1,6 +1,6 @@
 import Testing
 import AgentActivityModel
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct AgentActivityPolicyTests {
     /// Option (a): our Live Activity shows for every phase, alongside the system's task activity.

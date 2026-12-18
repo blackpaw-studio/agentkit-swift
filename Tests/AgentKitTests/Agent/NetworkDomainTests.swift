@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 struct NetworkDomainTests {
     private func parsed(_ raw: String) -> NetworkDomain? {

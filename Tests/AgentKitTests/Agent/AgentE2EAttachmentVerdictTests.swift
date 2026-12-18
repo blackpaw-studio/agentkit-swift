@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 private let listJSON = Data(#"["a","b","c"]"#.utf8)
 private let shot = AttachmentRef(name: "shot.png", kind: .image, bytes: 7)

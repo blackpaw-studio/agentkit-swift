@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import SwiftSoup
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct MarkupDepthLimiterTests {
     private func depth(_ html: String) throws -> Int {

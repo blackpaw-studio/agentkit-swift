@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct ScreenTreeTests {
     private let body = "Text \"Groceries\" 16,59,361,41\n  Button \"Add\" 329,59,44,44 control"

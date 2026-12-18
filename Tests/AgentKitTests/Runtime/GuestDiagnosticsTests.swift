@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct GuestDiagnosticsTests {
     private func entries(_ count: Int, width: Int = 0) -> String {

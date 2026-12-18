@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct AgentAppNameTests {
     @Test(arguments: [("Fingerpaint", "Fingerpaint"), ("  Moon Phase \n", "Moon Phase"),

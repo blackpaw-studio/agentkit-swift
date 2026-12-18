@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private func turn(_ blocks: [ContentBlock], _ stop: StopReason = .toolUse, usage: TokenUsage = TokenUsage(input: 100, output: 10),
                   served: String = "claude-sonnet-5-5") -> ScriptedBackend.Step {

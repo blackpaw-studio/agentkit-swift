@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private func result(_ prompt: Int, _ rep: Int, compiled: Bool = true, launch: EvalLaunch = .running,
                     cost: Double? = 1, seconds: Double = 10, attempts: Int = 1) -> EvalResult {

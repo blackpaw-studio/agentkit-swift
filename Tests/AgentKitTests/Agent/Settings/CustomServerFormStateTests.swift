@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct CustomServerFormStateTests {
     private let saved = CustomEndpointConfig(name: "Mine", baseURL: URL(string: "https://llm.example.com/v1")!, format: .openAIChat,

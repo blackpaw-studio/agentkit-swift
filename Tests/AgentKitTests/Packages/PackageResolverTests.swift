@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 private func v(_ text: String) -> SemanticVersion { SemanticVersion(tag: text)! }
 private func id(_ repo: String) -> PackageIdentity { PackageIdentity(owner: "o", repo: repo) }

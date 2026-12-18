@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct BraveRedirectTests {
     /// What URLSession asks its delegate when a server answers 302: follow (a request to send) or refuse (nil).

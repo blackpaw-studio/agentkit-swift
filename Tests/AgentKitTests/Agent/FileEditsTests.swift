@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct FileEditsTests {
     private func edit(_ old: String, _ new: String, all: Bool = false) -> FileEdit {

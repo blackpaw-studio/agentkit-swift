@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct WebToolsValidationTests {
     private func validate(_ name: String, _ json: String) -> Result<ToolCall, ToolInputError> {

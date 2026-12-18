@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private func models(_ provider: ModelProvider, _ ids: [String]) -> [AgentModel] {
     ids.map { ModelMetadataTable.resolve(provider: provider, id: $0) }

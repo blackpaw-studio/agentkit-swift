@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 /// Requests carry the API key in a header, so nothing may persist them: URLSession's shared cache writes
 /// request and response (headers included) to `Library/Caches/<bundle>/Cache.db`.

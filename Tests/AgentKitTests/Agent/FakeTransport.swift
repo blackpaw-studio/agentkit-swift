@@ -1,5 +1,5 @@
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 /// Scripted `HTTPTransport`: each `send` pops the next response and records the request.
 final class FakeTransport: HTTPTransport, @unchecked Sendable {

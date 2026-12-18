@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 /// A sleep the test opens by hand, so the Done and toast holds never wait on the wall clock. Once open, every sleep
 /// (waiting or still to come) returns at once.

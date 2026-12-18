@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private let sources = [
     GrepSource(name: "App.swift", text: "import SwiftUI\n@main struct DemoApp: App {}\n"),

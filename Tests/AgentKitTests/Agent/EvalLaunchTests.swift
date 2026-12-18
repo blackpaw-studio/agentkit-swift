@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct EvalLaunchTests {
     private static let crash = GuestCrashSummary(kind: .signal, signal: 5, name: "SIGTRAP", reason: "nil", frames: [])

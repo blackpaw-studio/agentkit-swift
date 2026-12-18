@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private func makeStore() -> (ProjectStore, URL) {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent("AllowedDomainsTests-\(UUID().uuidString)")

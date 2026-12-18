@@ -1,5 +1,5 @@
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct ReviewFindingsTests {
     private func parse(_ json: String) throws -> Result<[ReviewFinding], ToolInputError> {

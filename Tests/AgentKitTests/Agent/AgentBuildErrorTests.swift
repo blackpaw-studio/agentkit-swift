@@ -1,5 +1,5 @@
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct AgentBuildErrorTests {
     private static let snap = "/var/mobile/Caches/Build/abc/src"

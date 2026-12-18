@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private func call(_ backend: ClaudeBackend, onDelta: @escaping @Sendable (AgentDelta) -> Void = { _ in }) async throws -> AgentTurn {
     try await backend.turn(system: "s", messages: [AgentMessage(role: .user, content: [.text("hi")])],

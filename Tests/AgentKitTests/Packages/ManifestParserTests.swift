@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 private func fixture(_ name: String) throws -> String {
     let parts = name.split(separator: "/").map(String.init)

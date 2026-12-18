@@ -1,5 +1,5 @@
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct ImageFitTests {
     private func fit(_ w: Int, _ h: Int) -> ImageFit.Size { ImageFit.size(width: w, height: h) }

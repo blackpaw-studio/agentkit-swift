@@ -1,5 +1,5 @@
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 private func written(_ name: String, _ added: Int?, _ removed: Int?, id: Int = 0) -> AgentLogEntry {
     AgentLogEntry(id: id, kind: .fileWritten(name: name, bytes: 1, linesAdded: added, linesRemoved: removed))

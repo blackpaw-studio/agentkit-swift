@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private let publicResolver = FakeResolver(table: ["example.com": [IPAddress.parseLiteral("93.184.216.34")!],
                                                    "other.example.net": [IPAddress.parseLiteral("93.184.216.35")!]])

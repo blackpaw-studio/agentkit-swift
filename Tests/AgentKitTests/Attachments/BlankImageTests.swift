@@ -1,5 +1,5 @@
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct BlankImageTests {
     private func pixels(_ count: Int, _ rgba: (UInt8, UInt8, UInt8, UInt8)) -> [UInt8] {

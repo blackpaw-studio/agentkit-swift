@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct AgentAppCheckTests {
     private func record(_ outcome: GuestLaunchRecord.Outcome) -> GuestLaunchRecord {

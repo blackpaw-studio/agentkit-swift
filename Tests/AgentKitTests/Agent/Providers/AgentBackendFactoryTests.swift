@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private let keys: [ModelProvider: String] = [
     .anthropic: "sk-ant-A", .openai: "sk-proj-O", .deepseek: "sk-D", .openrouter: "sk-or-R", .custom: "sk-C",

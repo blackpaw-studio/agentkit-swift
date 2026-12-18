@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 func makeAssetStore() throws -> (ProjectStore, Project, ProjectAssetStore) {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent("AssetStoreTests-\(UUID().uuidString)")

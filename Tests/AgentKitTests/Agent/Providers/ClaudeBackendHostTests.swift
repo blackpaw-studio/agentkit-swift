@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private let key = "ds-HOST-SENTINEL"
 private let deepSeekModel = ModelMetadataTable.resolve(provider: .deepseek, id: "deepseek-flash")

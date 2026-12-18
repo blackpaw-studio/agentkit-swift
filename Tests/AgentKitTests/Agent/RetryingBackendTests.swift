@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private let okTurn = AgentTurn(content: [.text("ok")], stopReason: .endTurn, usage: TokenUsage(), servedModel: "m")
 

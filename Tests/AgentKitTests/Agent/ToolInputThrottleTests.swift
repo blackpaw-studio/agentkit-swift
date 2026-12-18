@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import EditRunKit
+@testable import AgentKit
 
 private func preview(_ index: Int = 2, lines: Int = 1, isFinal: Bool = false) -> ToolInputPreview {
     ToolInputPreview(index: index, tool: "write_file", name: "A.swift", tailLines: ["x"], lineCount: lines, isFinal: isFinal)

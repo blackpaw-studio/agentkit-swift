@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import EditRunKit
+@testable import AgentKit
 
 @Suite struct PreviewScannerTests {
     private func body(_ block: PreviewBlock, in source: String) -> String {
