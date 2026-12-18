@@ -3,7 +3,7 @@ import Foundation
 @testable import AgentKit
 
 /// The default policy sends exactly what the agent sent before policies existed: the tool specs and the encoded `tools` of
-/// a Claude and an OpenAI request, for every web-search × build combination, byte for byte against the S1 goldens.
+/// a Claude and an OpenAI request, for every web-search × build combination, byte for byte against the recorded golden output.
 @MainActor
 @Suite struct ToolPolicyGoldenTests {
     private static let messages = [AgentMessage(role: .user, content: [.text("Build a tip calculator")])]
