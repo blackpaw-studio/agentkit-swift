@@ -113,8 +113,8 @@ private func makeStore() throws -> (ProjectStore, URL) {
     @Test func rejectsTheGeneratedTestMainsName() throws {
         let (store, _) = try makeStore()
         let p = try store.create(name: "Reserved")
-        #expect(throws: ProjectStoreError.self) { try store.addFile(p.id, name: BuildMode.testMainFileName) }
-        #expect(throws: ProjectStoreError.self) { try store.addFile(p.id, name: BuildMode.testMainFileName.lowercased()) }
+        #expect(throws: ProjectStoreError.self) { try store.addFile(p.id, name: ProjectLayout.testMainFileName) }
+        #expect(throws: ProjectStoreError.self) { try store.addFile(p.id, name: ProjectLayout.testMainFileName.lowercased()) }
     }
 
     @Test(arguments: ["Foo.txt", "a/b.swift", "..swift", ".hidden.swift", "x\u{7}.swift", "../x.swift", "", ".swift"])

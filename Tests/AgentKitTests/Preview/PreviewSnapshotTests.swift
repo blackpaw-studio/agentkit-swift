@@ -10,7 +10,7 @@ import Testing
         let store = ProjectStore(root: root)
         let project = try store.create(name: "Tips")
         try store.replaceSources(of: project.id, with: [(name: "App.swift", contents: text), (name: "Other.swift", contents: other)])
-        return try store.snapshotSources(of: project.id, to: root.appendingPathComponent("snap"), mode: .preview(file: "App.swift", index: index))
+        return try store.snapshotPreview(of: project.id, to: root.appendingPathComponent("snap"), file: "App.swift", index: index).urls
     }
 
     private func unclosed(line: Int, file: String = "App.swift") -> PreviewSnapshotError {

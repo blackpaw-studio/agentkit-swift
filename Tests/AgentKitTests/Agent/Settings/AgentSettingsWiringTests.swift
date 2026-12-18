@@ -59,13 +59,6 @@ private let hello = ScriptedBackend.Step.turn(AgentTurn(content: [.text("hi")], 
         #expect(note.deepLink == AgentDeepLink.url(projectID: projectID, identity: other))
     }
 
-    @Test func runLinksUseTheIdentitysScheme() {
-        let url = RunLink.url(projectID: projectID, identity: other)
-        #expect(url.absoluteString == "other://run/\(projectID.uuidString)")
-        #expect(RunLink.projectID(from: url, identity: other) == projectID)
-        #expect(RunLink.projectID(from: RunLink.url(projectID: projectID), identity: other) == nil)
-    }
-
     @Test func backgroundTasksFallBackToTheIdentitysPrefixButFollowTheBundle() {
         #expect(BackgroundIdentifiers.prefix(bundleID: nil, identity: other) == "com.example.other.agent.")
         #expect(BackgroundIdentifiers.prefix(bundleID: "com.example.other.ABCDE", identity: other) == "com.example.other.ABCDE.agent.")

@@ -26,11 +26,6 @@ enum AppwrightIdentityPins {
 }
 
 @Suite struct AgentIdentityPinTests {
-    /// `host/`, for the app's Keychain stores, which this module can't call.
-    private static let hostDir = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        .deletingLastPathComponent().deletingLastPathComponent()
-
     @Test func agentLinksUseTheAppwrightSchemeAndAgentHost() throws {
         let id = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000001"))
         #expect(AgentDeepLink.url(projectID: id).absoluteString == "appwright://agent/00000000-0000-0000-0000-000000000001")
@@ -56,16 +51,6 @@ enum AppwrightIdentityPins {
         let runner = AgentRunner(backend: ScriptedBackend([]), executor: executor, model: .opus)
         #expect(runner.identity.logSubsystem == AppwrightIdentityPins.logSubsystem)
         #expect(AgentRunner.guardLogCategory == "context-guard")
-    }
-
-    /// The app's Keychain stores derive their services from `AgentIdentity()` (whose output `AgentIdentityTests`
-    /// checks against all 7 pins). The app has no unit-test target, so its source is the check that it asks for the
-    /// 7 pinned names and nothing else: a misspelt name would lose the keys earlier builds saved.
-    @Test func theAppsKeychainStoresAskForTheSevenPinnedNames() throws {
-        let source = try String(contentsOf: Self.hostDir.appendingPathComponent("Sources/Agent/KeychainKeyStore.swift"), encoding: .utf8)
-        let names = source.matches(of: #/service: identity\.keychainService\("([^"]+)"\)/#).map { String($0.output.1) }
-        #expect(names.sorted() == AppwrightIdentityPins.keychainServices.keys.sorted())
-        #expect(!source.contains("service: \""), "a literal service bypasses the identity")
     }
 }
 

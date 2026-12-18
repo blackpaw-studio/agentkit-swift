@@ -87,7 +87,7 @@ private func make(keys: [ModelProvider: Keys] = [:], lists: FakeLists = FakeList
         let lists = FakeLists(now: now)
         let m = make(keys: [.openai: keys], lists: lists)
         #expect(!(await m.saveKey("two words", for: .openai)))
-        #expect(m.keyError(.openai) == AgentSettingsModel.malformedKeyMessage)
+        #expect(m.keyError(.openai) == AgentKeys.malformedKeyMessage)
         #expect(keys.key == nil)
         #expect(await lists.fetches.isEmpty)
     }

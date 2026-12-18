@@ -68,7 +68,7 @@ import Foundation
         var form = filledNewForm()
         form.set(\.key, to: "has a space", touching: .key)
         #expect(!form.canSave)
-        #expect(form.visibleErrors[.key] == AgentSettingsModel.malformedKeyMessage)
+        #expect(form.visibleErrors[.key] == AgentKeys.malformedKeyMessage)
     }
 
     @Test func optionalFieldErrorsShowOnlyOnceTheUserHasEditedThem() {

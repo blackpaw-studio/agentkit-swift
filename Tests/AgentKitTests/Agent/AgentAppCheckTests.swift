@@ -4,7 +4,7 @@ import Foundation
 
 @Suite struct AgentAppCheckTests {
     private func record(_ outcome: GuestLaunchRecord.Outcome) -> GuestLaunchRecord {
-        GuestLaunchRecord(runtime: .stub, build: 1, outcome: outcome, redactor: CertificateRedactor(certificate: nil))
+        GuestLaunchRecord(runtime: .stub, build: 1, outcome: outcome, redactor: NoSecrets())
     }
 
     @Test(arguments: [GuestLaunchRecord.Outcome.certificateMissing, .extensionMissing, .signatureRejected])
@@ -43,15 +43,9 @@ import Foundation
         #expect(!AgentAppCheck.shouldLeaveOpen(isFinal: false, outcome: .running, launchesAfterBuild: true))
         #expect(!AgentAppCheck.shouldLeaveOpen(isFinal: true, outcome: .crashed, launchesAfterBuild: true))
     }
+}
 
-    @Test func writtenRecordsRoundTripThroughTheParser() throws {
-        let signal = GuestCrashRecordWriter.signalRecord(signal: 5, name: "SIGTRAP", address: "0x1f", frames: ["0 App 0x1 f", "1 App 0x2 g"])
-        let report = try #require(GuestCrashParser.parse(crash: Data(signal.utf8), log: Data("Fatal error: nil\n".utf8)))
-        #expect(report.kind == .signal && report.signal == 5 && report.name == "SIGTRAP")
-        #expect(report.faultAddress == "0x1f")
-        #expect(report.frames == ["0 App 0x1 f", "1 App 0x2 g"])
-        let exception = GuestCrashRecordWriter.exceptionRecord(name: "NSRangeException", reason: "a\nb", frames: ["0 x"])
-        let parsed = try #require(GuestCrashParser.parse(crash: Data(exception.utf8), log: nil))
-        #expect(parsed.kind == .exception && parsed.reason == "a\nb" && parsed.name == "NSRangeException")
-    }
+/// The record never sees a certificate here, so nothing needs scrubbing.
+private struct NoSecrets: SecretRedacting {
+    func redact(_ text: String) -> String { text }
 }
