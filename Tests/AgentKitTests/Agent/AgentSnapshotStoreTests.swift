@@ -226,4 +226,32 @@ private func swiftNamesOnDisk(_ store: ProjectStore, _ project: Project) throws 
         #expect(!before)
         #expect(try snapshots.sourcesChanged(since: folder), "the folder still holds the first save")
     }
+
+    /// A caller can make a folder from sources of its own and restore it as the project's whole source.
+    @Test func aFolderMadeFromGivenSourcesRestoresExactlyThem() throws {
+        let (store, project, snapshots) = try makeProject()
+        try store.setAllowedDomains(project.id, ["one.example"])
+        let build = BuildSettings.default.withSDKVersion("26.0")
+        let folder = store.directory(project.id).deletingLastPathComponent().appendingPathComponent("given")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let sources = [(name: "Main.swift", data: Data("main".utf8)), (name: "Other.swift", data: Data("other".utf8))]
+        for file in try AgentSnapshotStore.folderFiles(sources: sources, build: build, date: Date()) {
+            try file.data.write(to: folder.appendingPathComponent(file.name))
+        }
+
+        let read = { (name: String) in try Data(contentsOf: folder.appendingPathComponent(name)) }
+        #expect(AgentSnapshotStore.sourceNames(decoding: try read(AgentSnapshotStore.orderFileName)) == ["Main.swift", "Other.swift"])
+        #expect(AgentSnapshotStore.buildSettings(decoding: try read(AgentSnapshotStore.settingsFileName)) == build)
+        #expect(try snapshots.restoreExactly(from: folder) == ["Main.swift", "Other.swift"])
+        let after = try store.load(project.id)
+        #expect(after.fileOrder == ["Main.swift", "Other.swift"])
+        #expect(after.build == build)
+        #expect(after.allowedDomains.isEmpty)
+        #expect(try store.read(file: "Other.swift", in: project.id) == "other")
+    }
+
+    @Test func damagedFolderPartsDecodeToNothing() {
+        #expect(AgentSnapshotStore.sourceNames(decoding: Data("{".utf8)) == nil)
+        #expect(AgentSnapshotStore.buildSettings(decoding: Data("[]".utf8)) == nil)
+    }
 }

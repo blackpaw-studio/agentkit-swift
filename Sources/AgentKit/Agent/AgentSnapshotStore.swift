@@ -19,11 +19,11 @@ public enum AgentSnapshotError: Error, Equatable, Sendable {
 /// sees them. A directory without `meta.json` predates checkpoints: it counts as an agent checkpoint, holds sources only,
 /// and restoring it leaves assets and packages as they are.
 public struct AgentSnapshotStore {
-    static let orderFileName = "order.json"
-    static let metaFileName = "meta.json"
+    public static let orderFileName = "order.json"
+    public static let metaFileName = "meta.json"
     /// Present only in a checkpoint that covers settings: the project's `build`, `allowedDomains`, `origin` and `assetOrder`. Such a checkpoint
     /// also holds the agent notes when there were any, and restoring it removes notes written since.
-    static let settingsFileName = "settings.json"
+    public static let settingsFileName = "settings.json"
 
     struct Settings: Codable, Equatable {
         let build: BuildSettings
@@ -41,8 +41,8 @@ public struct AgentSnapshotStore {
     private let projectID: UUID
     private let now: () -> Date
     /// Test seam: runs once a restore has replaced the sources and before it touches anything else, so a test can
-    /// leave a restore half done. Nil in production.
-    var afterSourcesApplied: (@Sendable () throws -> Void)?
+    /// leave a restore half done. Nil in production. Public so an app's own crash tests can stop a restore there.
+    public var afterSourcesApplied: (@Sendable () throws -> Void)?
 
     public init(store: ProjectStore, projectID: UUID, now: @escaping () -> Date = Date.init) {
         self.store = store; self.projectID = projectID; self.now = now
@@ -102,6 +102,28 @@ public struct AgentSnapshotStore {
 
     private static var encoder: JSONEncoder { let e = JSONEncoder(); e.dateEncodingStrategy = .iso8601; return e }
     private static var decoder: JSONDecoder { let d = JSONDecoder(); d.dateDecodingStrategy = .iso8601; return d }
+
+    // MARK: Folders made elsewhere
+
+    /// The files of a folder holding exactly `sources`, in that order, with `build` and default other settings, for a caller
+    /// that writes them itself and then restores the folder with `restoreExactly(from:)`.
+    public static func folderFiles(sources: [(name: String, data: Data)], build: BuildSettings,
+                                   date: Date) throws -> [(name: String, data: Data)] {
+        let settings = Settings(build: build, allowedDomains: [], origin: nil, assetOrder: [])
+        return try sources + [
+            (orderFileName, JSONEncoder().encode(sources.map(\.name))),
+            (settingsFileName, JSONEncoder().encode(settings)),
+            (metaFileName, encoder.encode(CheckpointMeta(date: date, kind: .agent, label: ""))),
+        ]
+    }
+
+    /// The source names a folder's `orderFileName` lists, or nil when it can't be read.
+    public static func sourceNames(decoding order: Data) -> [String]? { try? JSONDecoder().decode([String].self, from: order) }
+
+    /// The build settings a folder's `settingsFileName` holds, or nil when it can't be read.
+    public static func buildSettings(decoding settings: Data) -> BuildSettings? {
+        (try? JSONDecoder().decode(Settings.self, from: settings))?.build
+    }
 
     // MARK: Taking
 
