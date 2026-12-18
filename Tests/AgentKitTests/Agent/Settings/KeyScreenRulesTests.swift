@@ -69,18 +69,16 @@ import Foundation
         }
     }
 
-    /// An app that edits itself has no chats, and nothing there is called the agent.
-    @Test func aSelfEditingAppsWebSearchScreenIsWordedForIt() {
-        let there = KeyScreenSpec.for(.braveSearch), here = KeyScreenSpec.for(.braveSearch, isForBuildingApps: false)
-        #expect(here.title == there.title && here.host == there.host && here.keysURL == there.keysURL && !here.supportsCheck)
-        #expect(here.footer.contains(here.host))
-        for text in [here.footer, here.removeMessage] {
-            #expect(text.contains("AI") && !text.contains("agent") && !text.contains("hat"), "\(text)")
-        }
-        #expect(there.footer == "Sent only to api.search.brave.com; without a key the agent can read pages but can't search.", "Appwright's is as it was")
-        let off = KeyScreenSpec.for(.braveSearch, isForBuildingApps: false, offReason: "Off for now.")
-        #expect(off.footer == "Sent only to api.search.brave.com. Off for now.")
-        #expect(KeyScreenSpec.for(.anthropic, isForBuildingApps: false) == KeyScreenSpec.for(.anthropic))
+    /// An app can word the web-search screen itself; the defaults are Appwright's, as they were.
+    @Test func theWebSearchScreensWordsCanBeTheAppsOwn() {
+        let standard = KeyScreenSpec.for(.braveSearch)
+        #expect(standard.footer == "Sent only to api.search.brave.com; without a key the agent can read pages but can't search.")
+        #expect(standard.removeMessage == "The agent can still read pages, but it can't search the web.")
+        let own = KeyScreenSpec.for(.braveSearch, searchRemove: "Gone.", searchFooter: { "To \($0) only." })
+        #expect(own.removeMessage == "Gone." && own.footer == "To api.search.brave.com only.")
+        #expect(own.title == standard.title && own.host == standard.host && own.keysURL == standard.keysURL && !own.supportsCheck)
+        #expect(KeyScreenSpec.for(.anthropic, searchRemove: "Gone.", searchFooter: { $0 }) == KeyScreenSpec.for(.anthropic),
+                "only the web-search screen takes them")
     }
 
     @Test func everyKeyScreenHasATitleAndAGetAKeyLink() {
