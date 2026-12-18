@@ -1,0 +1,19 @@
+AgentKit
+Copyright (C) 2026 Blackpaw Studio
+
+License
+-------
+AgentKit is licensed under the GNU Affero General Public License version 3 only (AGPL-3.0-only); the
+full text is in LICENSE. It was extracted from Appwright (https://github.com/blackpaw-studio/appwright),
+which is licensed the same way.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
+even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+Affero General Public License for more details.
+
+Third-party components
+----------------------
+SwiftSoup — MIT
+  https://github.com/scinfu/SwiftSoup 2.14.5 (the HTML parser behind read_page).
+  Copyright (c) 2009-2025 Jonathan Hedley, 2016-2025 Nabil Chatbi (Swift port).
+  License: third-party-licenses/SwiftSoup-LICENSE

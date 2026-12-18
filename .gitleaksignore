@@ -1,0 +1,2 @@
+# Sentinel key fixture in a unit test (not a real secret)
+2e2c04d72bca761bc623a415d83dbb10cce95812:Tests/AgentKitTests/Web/BraveSearchClientTests.swift:generic-api-key:5
