@@ -7,6 +7,12 @@ public struct ResolvedResource: Equatable, Sendable {
     public let destination: String
     /// From a `.copy` rule (kept as it is) rather than `.process` (flattened, catalogs compiled).
     public let isCopy: Bool
+
+    public init(source: URL, destination: String, isCopy: Bool) {
+        self.source = source
+        self.destination = destination
+        self.isCopy = isCopy
+    }
 }
 
 /// Reads a target's `resources:` rules into the files to ship. Package contents are untrusted and end up inside the

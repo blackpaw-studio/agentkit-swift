@@ -12,7 +12,7 @@ public enum PreviewRewriter {
     /// Nested beside the user's own code, so it mustn't shadow a type of theirs.
     private static let contentType = "__AppwrightContent"
 
-    static func typeName(index: Int) -> String { "__AppwrightPreview_\(index)" }
+    public static func typeName(index: Int) -> String { "__AppwrightPreview_\(index)" }
 
     /// `blocks` come from scanning this same `source`; ones that don't fit it are ignored.
     public static func rewrite(_ source: String, blocks: [PreviewBlock]) -> PreviewRewrite {

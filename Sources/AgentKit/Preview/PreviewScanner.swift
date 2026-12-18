@@ -12,6 +12,14 @@ public struct PreviewBlock: Equatable, Sendable {
     public let macroRange: Range<Int>
     /// What is between the braces.
     public let bodyRange: Range<Int>
+
+    public init(index: Int, name: String?, line: Int, macroRange: Range<Int>, bodyRange: Range<Int>) {
+        self.index = index
+        self.name = name
+        self.line = line
+        self.macroRange = macroRange
+        self.bodyRange = bodyRange
+    }
 }
 
 /// Finds a file's `#Preview` blocks by reading the source, so nothing depends on what the macro expands to.

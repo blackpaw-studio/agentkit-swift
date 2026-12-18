@@ -6,8 +6,8 @@
 /// - SwiftUI's `@State` on a variable with neither a type nor a value (`@State var name`) traps in Apple's plugin.
 /// - A `#Preview` whose brackets aren't closed can't be rewritten, and the compiler dereferences null resolving the macro.
 public enum MacroTraps {
-    static let untypedMessage = "type annotation missing in pattern"
-    static let unclosedMessage = "expected '}' at end of closure"
+    public static let untypedMessage = "type annotation missing in pattern"
+    public static let unclosedMessage = "expected '}' at end of closure"
     private static let otherDeclarations: Set = ["let", "func", "struct", "class", "enum", "init", "extension", "actor", "protocol"]
     /// What the next line may start with when the name itself isn't typed yet.
     private static let notNames: Set = otherDeclarations.union(["_", "var", "private", "fileprivate", "internal", "public", "static", "some"])
@@ -25,7 +25,7 @@ public enum MacroTraps {
     }
 
     /// Whether a `#Preview` in `source` has brackets that aren't closed. `scan` then reports it, so no build of the file succeeds.
-    static func hasUnclosedPreview(_ source: String) -> Bool {
+    public static func hasUnclosedPreview(_ source: String) -> Bool {
         let lexer = SwiftLexer(source)
         let tokens = lexer.lexemes().filter { !$0.isTrivia }
         return tokens.indices.contains { isUnclosedPreview(at: $0, in: tokens, lexer: lexer) }

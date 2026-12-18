@@ -13,6 +13,14 @@ public struct ResourceBundleSpec: Equatable, Sendable {
 
     /// `<Package>_<Target>.bundle`, the name SwiftPM gives it.
     public var directoryName: String { "\(package)_\(target).bundle" }
+
+    public init(package: String, target: String, files: [ResolvedResource], defaultLocalization: String?, accessorSource: String) {
+        self.package = package
+        self.target = target
+        self.files = files
+        self.defaultLocalization = defaultLocalization
+        self.accessorSource = accessorSource
+    }
 }
 
 /// The source of `Bundle.module` for a target with resources, as SwiftPM would generate it: a lookup of the target's

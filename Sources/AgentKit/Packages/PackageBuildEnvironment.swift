@@ -26,6 +26,17 @@ public struct PackageModuleCompile: Equatable, Sendable {
     public let importPaths: [String]
     public let objectOut: String
     public let moduleOut: String
+
+    public init(sources: [URL], moduleName: String, swiftVersion: Int, settings: [String], importPaths: [String],
+                objectOut: String, moduleOut: String) {
+        self.sources = sources
+        self.moduleName = moduleName
+        self.swiftVersion = swiftVersion
+        self.settings = settings
+        self.importPaths = importPaths
+        self.objectOut = objectOut
+        self.moduleOut = moduleOut
+    }
 }
 
 /// Builds the frontend argv for one package module. The host supplies it (Appwright: `BuildArgs.module`).

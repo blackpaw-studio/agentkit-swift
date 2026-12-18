@@ -4,7 +4,7 @@ import Foundation
 /// the guest's scene. The app's own entry point is renamed and never runs, so neither does its `init`.
 public enum GuestPreviewMain {
     static let rootType = "__AppwrightPreviewRoot"
-    static let makeRoot = "__appwrightPreview"
+    public static let makeRoot = "__appwrightPreview"
 
     /// The line the guest prints once its first frame is committed. The scene's first appearance comes about 1.6 s before
     /// anything is on screen, so the host waits for this instead.
