@@ -137,6 +137,22 @@ import Testing
         #expect(throws: DecodingError.self) { try naming.load(project.id) }
     }
 
+    /// A built-in template's name would save a supplied project as that template, and the next load would open it as one.
+    @Test func aSuppliedTemplateNameMustNotBeABuiltInOne() {
+        for name in ["blank", "list", "timer", "game"] { #expect(!ProjectStore.isValidSuppliedTemplateName(name), "\(name)") }
+        #expect(ProjectStore.isValidSuppliedTemplateName("abacus-app"))
+        #expect(ProjectStore.isValidSuppliedTemplateName("supplied"), "the default name is harmless")
+        #expect(!ProjectStore.isValidSuppliedTemplateName(""))
+    }
+
+    #if os(macOS)
+    @Test func aStoreWithABuiltInSuppliedNameStops() async {
+        await #expect(processExitsWith: .failure) {
+            _ = ProjectStore(root: URL(fileURLWithPath: "/tmp/never-used"), suppliedTemplateName: "timer")
+        }
+    }
+    #endif
+
     @Test func knownTemplatesAreSavedAsBefore() throws {
         let project = try store.create(name: "Timer", template: .timer)
         #expect(try manifestTemplate(project.id) == "timer")

@@ -612,3 +612,6 @@ host/EditRunKit/Tests/EditRunKitTests/Fixtures/DocC/symbol.json	Tests/AgentKitTe
 # Sources/AgentKit/Agent/ToolPolicy.swift, Sources/AgentKit/Packages/PackagePins.swift, and their tests
 # Tests/AgentKitTests/Agent/{ToolPolicyTests,ToolPolicyGoldenTests,StrictToolCheckTests}.swift,
 # Tests/AgentKitTests/Packages/PackagePinsTests.swift, Tests/AgentKitTests/Project/ProjectStoreSuppliedFilesTests.swift.
+# Added on options/general, from a fork that carried them as general parts (nothing moved from Appwright):
+# Sources/AgentKit/Packages/{PackageFetch,ListedPackages}.swift and Tests/AgentKitTests/Packages/{PackageFetchTests,
+# ListedPackagesTests}.swift, Tests/AgentKitTests/Attachments/ConfinedFileRegularTests.swift.

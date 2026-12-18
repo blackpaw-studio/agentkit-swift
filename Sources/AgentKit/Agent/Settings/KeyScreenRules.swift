@@ -64,7 +64,9 @@ public struct KeyScreenSpec: Equatable, Sendable {
         self.host = host; self.footer = footer; self.removeMessage = removeMessage; self.noun = noun
     }
 
-    public static func `for`(_ kind: KeyScreenKind) -> KeyScreenSpec {
+    /// `isForBuildingApps` is false in an app that edits itself: it has no chats and calls the agent the AI.
+    /// `offReason`: why the AI can't search now, whatever key there is.
+    public static func `for`(_ kind: KeyScreenKind, isForBuildingApps: Bool = true, offReason: String? = nil) -> KeyScreenSpec {
         switch kind {
         case .anthropic:
             // The keys page is from platform.claude.com/docs/en/get-api-key, checked 2026-12-09.
@@ -73,8 +75,10 @@ public struct KeyScreenSpec: Equatable, Sendable {
         case .braveSearch:
             return make("Web Search", label: "Brave Search key", host: URL(string: BraveSearchClient.endpoint)?.host,
                         keys: "https://api-dashboard.search.brave.com/", check: false,
-                        remove: "The agent can still read pages, but it can't search the web.",
-                        footer: { "Sent only to \($0); without a key the agent can read pages but can't search." })
+                        remove: isForBuildingApps ? "The agent can still read pages, but it can't search the web."
+                            : "The AI won't be able to search the web for your changes.",
+                        footer: { isForBuildingApps ? "Sent only to \($0); without a key the agent can read pages but can't search."
+                            : "Sent only to \($0). \(offReason ?? "With a key, the AI can search the web when a change needs it.")" })
         case .provider(let provider):
             let keys: String
             switch provider {

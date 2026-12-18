@@ -69,6 +69,20 @@ import Foundation
         }
     }
 
+    /// An app that edits itself has no chats, and nothing there is called the agent.
+    @Test func aSelfEditingAppsWebSearchScreenIsWordedForIt() {
+        let there = KeyScreenSpec.for(.braveSearch), here = KeyScreenSpec.for(.braveSearch, isForBuildingApps: false)
+        #expect(here.title == there.title && here.host == there.host && here.keysURL == there.keysURL && !here.supportsCheck)
+        #expect(here.footer.contains(here.host))
+        for text in [here.footer, here.removeMessage] {
+            #expect(text.contains("AI") && !text.contains("agent") && !text.contains("hat"), "\(text)")
+        }
+        #expect(there.footer == "Sent only to api.search.brave.com; without a key the agent can read pages but can't search.", "Appwright's is as it was")
+        let off = KeyScreenSpec.for(.braveSearch, isForBuildingApps: false, offReason: "Off for now.")
+        #expect(off.footer == "Sent only to api.search.brave.com. Off for now.")
+        #expect(KeyScreenSpec.for(.anthropic, isForBuildingApps: false) == KeyScreenSpec.for(.anthropic))
+    }
+
     @Test func everyKeyScreenHasATitleAndAGetAKeyLink() {
         for kind in [KeyScreenKind.anthropic, .provider(.openai), .provider(.deepseek), .provider(.openrouter), .braveSearch] {
             let spec = KeyScreenSpec.for(kind)

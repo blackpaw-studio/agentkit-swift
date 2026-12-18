@@ -85,6 +85,8 @@ private let fetched = Date(timeIntervalSince1970: 1_800_000_000)
 
     @Test func webSearchIsOnWithAKey() {
         #expect(RowStatus.webSearch(hasKey: true) == RowStatus(text: "On", tone: .secondary))
+        #expect(RowStatus.webSearch(hasKey: true, isOff: true) == RowStatus(text: "Off"))
+        #expect(RowStatus.webSearch(hasKey: false, isOff: true) == RowStatus(text: "Off"))
         #expect(RowStatus.webSearch(hasKey: false) == RowStatus(text: "Add Key", tone: .secondary))
     }
 

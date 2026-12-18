@@ -167,3 +167,63 @@ private func swiftNamesOnDisk(_ store: ProjectStore, _ project: Project) throws 
         }
     }
 }
+
+/// Checkpoints written to a folder of the caller's choosing, for the version history.
+@Suite struct AgentSnapshotFolderTests {
+    @Test func aFolderBringsBackSourcesSettingsNotesAndAssets() throws {
+        let (store, project, snapshots) = try makeProject()
+        let directory = store.directory(project.id)
+        let notes = directory.appendingPathComponent("agent/\(ProjectNotes.fileName)")
+        let asset = store.assetStore(for: project.id).directory.appendingPathComponent("a.txt")
+        func put(_ text: String, _ url: URL) throws {
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data(text.utf8).write(to: url)
+        }
+        try put("notes", notes)
+        try put("asset", asset)
+        try store.setAllowedDomains(project.id, ["one.example"])
+        let before = try store.load(project.id)
+        let folder = directory.deletingLastPathComponent().appendingPathComponent("saved/source")
+
+        try snapshots.write(to: folder)
+        #expect(try !snapshots.sourcesChanged(since: folder))
+        #expect(snapshots.list().isEmpty, "it isn't one of the project's checkpoints")
+
+        try store.write(file: "ContentView.swift", contents: "changed", in: project.id)
+        _ = try store.addFile(project.id, name: "Extra.swift", contents: "extra")
+        try store.setAllowedDomains(project.id, [])
+        try put("other", notes)
+        try FileManager.default.removeItem(at: asset)
+        #expect(try snapshots.sourcesChanged(since: folder))
+
+        for _ in 0..<2 {
+            #expect(try snapshots.restoreExactly(from: folder) == before.fileOrder)
+            #expect(try !snapshots.sourcesChanged(since: folder))
+            #expect(try store.load(project.id).allowedDomains == ["one.example"])
+            #expect(try String(contentsOf: notes, encoding: .utf8) == "notes")
+            #expect(try String(contentsOf: asset, encoding: .utf8) == "asset")
+        }
+    }
+
+    @Test(arguments: [AgentSnapshotStore.metaFileName, AgentSnapshotStore.settingsFileName, AgentSnapshotStore.orderFileName, "ContentView.swift"])
+    func aFolderMissingAPartIsCorruptAndChangesNothing(_ missing: String) throws {
+        let (store, project, snapshots) = try makeProject()
+        let folder = store.directory(project.id).deletingLastPathComponent().appendingPathComponent("saved")
+        try snapshots.write(to: folder)
+        try FileManager.default.removeItem(at: folder.appendingPathComponent(missing))
+        try store.write(file: "App.swift", contents: "now", in: project.id)
+        #expect(throws: AgentSnapshotError.self) { try snapshots.restoreExactly(from: folder) }
+        #expect(try store.read(file: "App.swift", in: project.id) == "now")
+    }
+
+    @Test func anExistingFolderIsNotOverwritten() throws {
+        let (store, project, snapshots) = try makeProject()
+        let folder = store.directory(project.id).deletingLastPathComponent().appendingPathComponent("saved")
+        try snapshots.write(to: folder)
+        let before = try snapshots.sourcesChanged(since: folder)
+        try store.write(file: "ContentView.swift", contents: "changed", in: project.id)
+        #expect(throws: (any Error).self) { try snapshots.write(to: folder) }
+        #expect(!before)
+        #expect(try snapshots.sourcesChanged(since: folder), "the folder still holds the first save")
+    }
+}
