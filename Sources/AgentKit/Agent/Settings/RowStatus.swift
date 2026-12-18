@@ -60,7 +60,10 @@ public struct RowStatus: Equatable, Sendable {
         return provider(status)
     }
 
-    public static func webSearch(hasKey: Bool) -> RowStatus { hasKey ? RowStatus(text: "On") : .addKey }
+    /// `isOff`: the app doesn't let the AI search now, whatever key there is.
+    public static func webSearch(hasKey: Bool, isOff: Bool = false) -> RowStatus {
+        isOff ? RowStatus(text: "Off") : hasKey ? RowStatus(text: "On") : .addKey
+    }
 
     public static func signing(hasCertificate: Bool, isRuntimeInstalled: Bool) -> RowStatus {
         hasCertificate && isRuntimeInstalled

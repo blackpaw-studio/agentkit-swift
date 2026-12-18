@@ -19,11 +19,11 @@ public enum AgentSnapshotError: Error, Equatable, Sendable {
 /// sees them. A directory without `meta.json` predates checkpoints: it counts as an agent checkpoint, holds sources only,
 /// and restoring it leaves assets and packages as they are.
 public struct AgentSnapshotStore {
-    static let orderFileName = "order.json"
-    static let metaFileName = "meta.json"
+    public static let orderFileName = "order.json"
+    public static let metaFileName = "meta.json"
     /// Present only in a checkpoint that covers settings: the project's `build`, `allowedDomains`, `origin` and `assetOrder`. Such a checkpoint
     /// also holds the agent notes when there were any, and restoring it removes notes written since.
-    static let settingsFileName = "settings.json"
+    public static let settingsFileName = "settings.json"
 
     struct Settings: Codable, Equatable {
         let build: BuildSettings
@@ -40,6 +40,9 @@ public struct AgentSnapshotStore {
     private let store: ProjectStore
     private let projectID: UUID
     private let now: () -> Date
+    /// Test seam: runs once a restore has replaced the sources and before it touches anything else, so a test can
+    /// leave a restore half done. Nil in production. Public so an app's own crash tests can stop a restore there.
+    public var afterSourcesApplied: (@Sendable () throws -> Void)?
 
     public init(store: ProjectStore, projectID: UUID, now: @escaping () -> Date = Date.init) {
         self.store = store; self.projectID = projectID; self.now = now
@@ -97,12 +100,30 @@ public struct AgentSnapshotStore {
         return CheckpointMeta(date: modified ?? .distantPast, kind: .agent, label: "")
     }
 
-    private func hasMeta(_ n: Int) -> Bool {
-        FileManager.default.fileExists(atPath: directory(n).appendingPathComponent(Self.metaFileName).path)
-    }
-
     private static var encoder: JSONEncoder { let e = JSONEncoder(); e.dateEncodingStrategy = .iso8601; return e }
     private static var decoder: JSONDecoder { let d = JSONDecoder(); d.dateDecodingStrategy = .iso8601; return d }
+
+    // MARK: Folders made elsewhere
+
+    /// The files of a folder holding exactly `sources`, in that order, with `build` and default other settings, for a caller
+    /// that writes them itself and then restores the folder with `restoreExactly(from:)`.
+    public static func folderFiles(sources: [(name: String, data: Data)], build: BuildSettings,
+                                   date: Date) throws -> [(name: String, data: Data)] {
+        let settings = Settings(build: build, allowedDomains: [], origin: nil, assetOrder: [])
+        return try sources + [
+            (orderFileName, JSONEncoder().encode(sources.map(\.name))),
+            (settingsFileName, JSONEncoder().encode(settings)),
+            (metaFileName, encoder.encode(CheckpointMeta(date: date, kind: .agent, label: ""))),
+        ]
+    }
+
+    /// The source names a folder's `orderFileName` lists, or nil when it can't be read.
+    public static func sourceNames(decoding order: Data) -> [String]? { try? JSONDecoder().decode([String].self, from: order) }
+
+    /// The build settings a folder's `settingsFileName` holds, or nil when it can't be read.
+    public static func buildSettings(decoding settings: Data) -> BuildSettings? {
+        (try? JSONDecoder().decode(Settings.self, from: settings))?.build
+    }
 
     // MARK: Taking
 
@@ -123,23 +144,7 @@ public struct AgentSnapshotStore {
         let temp = root.appendingPathComponent("\(Self.tempPrefix)\(n)")
         try fm.createDirectory(at: temp, withIntermediateDirectories: true)
         do {
-            for name in project.fileOrder {
-                try Data(store.read(file: name, in: projectID).utf8).write(to: temp.appendingPathComponent(name))
-            }
-            try JSONEncoder().encode(project.fileOrder).write(to: temp.appendingPathComponent(Self.orderFileName))
-            try cloneAssets(to: temp.appendingPathComponent(ProjectAssetStore.folderName))
-            if fm.fileExists(atPath: packagesFile.path) {
-                try Self.clone(packagesFile, to: temp.appendingPathComponent(PackagesResolved.fileName))
-            }
-            if includesSettings {
-                let settings = Settings(build: project.build, allowedDomains: project.allowedDomains, origin: project.origin, assetOrder: project.assetOrder)
-                try JSONEncoder().encode(settings).write(to: temp.appendingPathComponent(Self.settingsFileName))
-                if fm.fileExists(atPath: notesFile.path) {
-                    try Self.clone(notesFile, to: temp.appendingPathComponent(ProjectNotes.fileName))
-                }
-            }
-            let meta = CheckpointMeta(date: now(), kind: kind, label: Checkpoint.clean(label))
-            try Self.encoder.encode(meta).write(to: temp.appendingPathComponent(Self.metaFileName))
+            try fill(temp, from: project, kind: kind, label: label, includesSettings: includesSettings)
             try? fm.removeItem(at: directory(id))
             try fm.moveItem(at: temp, to: directory(id))
         } catch {
@@ -147,6 +152,41 @@ public struct AgentSnapshotStore {
             throw error
         }
         return id
+    }
+
+    /// Writes everything a checkpoint holds into `folder`, which exists and is empty. `meta.json` comes last.
+    private func fill(_ folder: URL, from project: Project, kind: CheckpointKind, label: String, includesSettings: Bool) throws {
+        let fm = FileManager.default
+        for name in project.fileOrder {
+            try Data(store.read(file: name, in: projectID).utf8).write(to: folder.appendingPathComponent(name))
+        }
+        try JSONEncoder().encode(project.fileOrder).write(to: folder.appendingPathComponent(Self.orderFileName))
+        try cloneAssets(to: folder.appendingPathComponent(ProjectAssetStore.folderName))
+        if fm.fileExists(atPath: packagesFile.path) {
+            try Self.clone(packagesFile, to: folder.appendingPathComponent(PackagesResolved.fileName))
+        }
+        if includesSettings {
+            let settings = Settings(build: project.build, allowedDomains: project.allowedDomains, origin: project.origin, assetOrder: project.assetOrder)
+            try JSONEncoder().encode(settings).write(to: folder.appendingPathComponent(Self.settingsFileName))
+            if fm.fileExists(atPath: notesFile.path) {
+                try Self.clone(notesFile, to: folder.appendingPathComponent(ProjectNotes.fileName))
+            }
+        }
+        let meta = CheckpointMeta(date: now(), kind: kind, label: Checkpoint.clean(label))
+        try Self.encoder.encode(meta).write(to: folder.appendingPathComponent(Self.metaFileName))
+    }
+
+    /// Writes a checkpoint of the whole project, settings and notes included, to a new folder that isn't one of the
+    /// project's checkpoints: the version history keeps its own. Fails when `folder` exists. A failure leaves nothing.
+    public func write(to folder: URL) throws {
+        let fm = FileManager.default
+        let project = try store.load(projectID)
+        try fm.createDirectory(at: folder.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try fm.createDirectory(at: folder, withIntermediateDirectories: false)
+        do { try fill(folder, from: project, kind: .agent, label: "", includesSettings: true) } catch {
+            try? fm.removeItem(at: folder)
+            throw error
+        }
     }
 
     /// Takes a checkpoint under the next free number of its store and returns its id.
@@ -256,8 +296,71 @@ public struct AgentSnapshotStore {
         return RestoreResult(label: prepared.title, order: prepared.order, beforeRestoreID: before)
     }
 
-    /// The source files of a folder in checkpoint form (`order.json` and the sources it names), by name; nil when it has no
+    /// Puts the project back exactly as checkpoint `id` held it (sources and their order, assets, packages and, for a
+    /// checkpoint that covers settings, notes and settings) and keeps the checkpoint. Unlike `restore(id:)` it takes no
+    /// before-restore checkpoint, so running it again after an interruption gives the same result and costs no space.
+    /// The checkpoint is read and validated before anything is touched. Returns the restored file order.
+    @discardableResult
+    public func restoreExactly(id: Int) throws -> [String] {
+        try requireExists(id)
+        let prepared = try prepare(id)
+        try apply(prepared)
+        return prepared.order
+    }
+
+    /// Whether a folder made by `write(to:)` still has every part a restore can't do without. It looks, but reads only the
     /// file order.
+    public static func isComplete(_ folder: URL) -> Bool {
+        guard let data = try? Data(contentsOf: folder.appendingPathComponent(orderFileName)),
+              let order = try? JSONDecoder().decode([String].self, from: data) else { return false }
+        return ([metaFileName, settingsFileName] + order).allSatisfy {
+            (try? FileManager.default.attributesOfItem(atPath: folder.appendingPathComponent($0).path))?[.type] as? FileAttributeType == .typeRegular
+        }
+    }
+
+    /// `restoreExactly(id:)` for a folder made by `write(to:)`. Such a folder always has its `meta.json` and settings, so
+    /// one without them is damaged and nothing is restored.
+    @discardableResult
+    public func restoreExactly(from folder: URL) throws -> [String] {
+        for name in [Self.metaFileName, Self.settingsFileName]
+        where !FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).path) {
+            throw AgentSnapshotError.corrupt("\(name) is missing")
+        }
+        let prepared = try prepare(in: folder, title: "")
+        try apply(prepared)
+        return prepared.order
+    }
+
+    /// Whether what a build is made from differs from checkpoint `id`'s: the sources (files, their order and their text),
+    /// and, when the checkpoint recorded them, the assets, `Packages.resolved` and the build settings. Notes aren't
+    /// compared: they never reach a build.
+    public func sourcesChanged(since id: Int) throws -> Bool {
+        guard exists(id) else { throw AgentSnapshotError.notFound(id) }
+        return try sourcesChanged(since: directory(id))
+    }
+
+    /// `sourcesChanged(since:)` for a folder made by `write(to:)`.
+    public func sourcesChanged(since folder: URL) throws -> Bool {
+        guard let then = try readSources(in: folder) else { throw AgentSnapshotError.corrupt("order.json is missing") }
+        let order = try store.load(projectID).fileOrder
+        guard order == then.order else { return true }
+        for name in order where try store.read(file: name, in: projectID) != then.files[name] { return true }
+        return try nonSourceInputsChanged(since: folder)
+    }
+
+    /// The part of a build's input that isn't Swift: assets, packages and build settings. A checkpoint older than the ones
+    /// that recorded them (no `meta.json`) holds sources only, so nothing else can be said to differ; one without
+    /// `settings.json` says nothing about the build settings.
+    private func nonSourceInputsChanged(since folder: URL) throws -> Bool {
+        guard FileManager.default.fileExists(atPath: folder.appendingPathComponent(Self.metaFileName).path) else { return false }
+        if Self.differences(between: assetsDirectory, and: folder.appendingPathComponent(ProjectAssetStore.folderName)) > 0 { return true }
+        if Self.filesDiffer(packagesFile, folder.appendingPathComponent(PackagesResolved.fileName)) { return true }
+        guard let data = try Self.optionalFile(folder.appendingPathComponent(Self.settingsFileName)) else { return false }
+        let then = try Self.reading(Self.settingsFileName) { try JSONDecoder().decode(Settings.self, from: data) }
+        return try store.load(projectID).build != then.build
+    }
+
+    /// The source files of a folder made by `write(to:)`, by name; nil when it has no file order.
     public func sourceFiles(in folder: URL) throws -> [String: String]? { try readSources(in: folder)?.files }
 
     /// The text of the project's source files now, in file order. A file that can't be read is left out.
@@ -309,39 +412,64 @@ public struct AgentSnapshotStore {
 
     /// Reads and validates everything a restore will write. Nothing in the project changes.
     private func prepare(_ n: Int, stagingAssets: Bool = true) throws -> Prepared {
-        let dir = directory(n)
-        let order: [String]
-        do {
-            order = try JSONDecoder().decode([String].self, from: Data(contentsOf: dir.appendingPathComponent(Self.orderFileName)))
-        } catch { throw AgentSnapshotError.corrupt("order.json: \(error.localizedDescription)") }
+        try prepare(in: directory(n), title: Checkpoint(id: n, meta: meta(of: n)).title, stagingAssets: stagingAssets)
+    }
+
+    private func prepare(in dir: URL, title: String, stagingAssets: Bool = true) throws -> Prepared {
+        let order = try Self.reading(Self.orderFileName) {
+            try JSONDecoder().decode([String].self, from: Data(contentsOf: dir.appendingPathComponent(Self.orderFileName)))
+        }
         var sources: [(name: String, contents: String)] = []
         for name in order {
-            try store.checkFileName(name, existing: sources.map(\.name))
-            sources.append((name, try String(contentsOf: dir.appendingPathComponent(name), encoding: .utf8)))
-        }
-        let isFull = hasMeta(n)
-        let title = Checkpoint(id: n, meta: meta(of: n)).title
-        guard isFull else { return Prepared(title: title, order: order, sources: sources, isFull: false, stagedAssets: nil, packages: nil) }
-        let packagesURL = dir.appendingPathComponent(PackagesResolved.fileName)
-        let packages = FileManager.default.fileExists(atPath: packagesURL.path) ? try Data(contentsOf: packagesURL) : nil
-        let settingsURL = dir.appendingPathComponent(Self.settingsFileName)
-        var settings: Settings?
-        var notes: Data?
-        if FileManager.default.fileExists(atPath: settingsURL.path) {
-            do { settings = try JSONDecoder().decode(Settings.self, from: Data(contentsOf: settingsURL)) } catch {
-                throw AgentSnapshotError.corrupt("\(Self.settingsFileName): \(error.localizedDescription)")
+            try Self.reading("sources") {
+                try store.checkFileName(name, existing: sources.map(\.name))
+                let data = try Data(contentsOf: dir.appendingPathComponent(name))
+                guard let contents = String(data: data, encoding: .utf8) else { throw AgentSnapshotError.corrupt("\(name) isn't UTF-8") }
+                sources.append((name, contents))
             }
-            let notesURL = dir.appendingPathComponent(ProjectNotes.fileName)
-            notes = FileManager.default.fileExists(atPath: notesURL.path) ? try Data(contentsOf: notesURL) : nil
         }
+        let isFull = FileManager.default.fileExists(atPath: dir.appendingPathComponent(Self.metaFileName).path)
+        guard isFull else { return Prepared(title: title, order: order, sources: sources, isFull: false, stagedAssets: nil, packages: nil) }
+        let packages = try Self.optionalFile(dir.appendingPathComponent(PackagesResolved.fileName))
+        let settings = try Self.reading(Self.settingsFileName) {
+            try Self.optionalFile(dir.appendingPathComponent(Self.settingsFileName)).map { try JSONDecoder().decode(Settings.self, from: $0) }
+        }
+        let notes = settings == nil ? nil : try Self.optionalFile(dir.appendingPathComponent(ProjectNotes.fileName))
         let staged = stagingAssets ? try stageAssets(from: dir.appendingPathComponent(ProjectAssetStore.folderName)) : nil
         return Prepared(title: title, order: order, sources: sources, isFull: true, stagedAssets: staged, packages: packages,
                         settings: settings, notes: notes)
     }
 
+    /// Runs one step of reading a checkpoint. Only what says the checkpoint itself is damaged (a missing file, text or JSON
+    /// that doesn't decode, a bad name) becomes `corrupt`. Any other read error may pass, so it is rethrown as it is and the
+    /// caller can try again later.
+    private static func reading<T>(_ what: String, _ step: () throws -> T) throws -> T {
+        do { return try step() } catch where isDamage(error) { throw AgentSnapshotError.corrupt("\(what): \(error.localizedDescription)") }
+    }
+
+    private static func isDamage(_ error: any Error) -> Bool { error is DecodingError || error is ProjectStoreError || isMissingFile(error) }
+
+    private static func isMissingFile(_ error: any Error) -> Bool {
+        let code = (error as? CocoaError)?.code
+        return code == .fileReadNoSuchFile || code == .fileNoSuchFile
+    }
+
+    /// The file's bytes, or nil when there is no such file.
+    private static func optionalFile(_ url: URL) throws -> Data? {
+        do { return try Data(contentsOf: url) } catch where isMissingFile(error) { return nil }
+    }
+
+    /// Throws `notFound` only when checkpoint `id` is really absent, and the read error when it can't be looked up.
+    private func requireExists(_ id: Int) throws {
+        do { _ = try FileManager.default.attributesOfItem(atPath: directory(id).path) } catch where Self.isMissingFile(error) {
+            throw AgentSnapshotError.notFound(id)
+        }
+    }
+
     private func apply(_ prepared: Prepared) throws {
         let fm = FileManager.default
         _ = try store.replaceSources(of: projectID, with: prepared.sources)
+        try afterSourcesApplied?()
         guard prepared.isFull else { return }
         if let staged = prepared.stagedAssets {
             if fm.fileExists(atPath: assetsDirectory.path) {

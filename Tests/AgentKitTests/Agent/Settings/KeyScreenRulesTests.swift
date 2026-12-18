@@ -69,6 +69,18 @@ import Foundation
         }
     }
 
+    /// An app can word the web-search screen itself; the defaults are Appwright's, as they were.
+    @Test func theWebSearchScreensWordsCanBeTheAppsOwn() {
+        let standard = KeyScreenSpec.for(.braveSearch)
+        #expect(standard.footer == "Sent only to api.search.brave.com; without a key the agent can read pages but can't search.")
+        #expect(standard.removeMessage == "The agent can still read pages, but it can't search the web.")
+        let own = KeyScreenSpec.for(.braveSearch, searchRemove: "Gone.", searchFooter: { "To \($0) only." })
+        #expect(own.removeMessage == "Gone." && own.footer == "To api.search.brave.com only.")
+        #expect(own.title == standard.title && own.host == standard.host && own.keysURL == standard.keysURL && !own.supportsCheck)
+        #expect(KeyScreenSpec.for(.anthropic, searchRemove: "Gone.", searchFooter: { $0 }) == KeyScreenSpec.for(.anthropic),
+                "only the web-search screen takes them")
+    }
+
     @Test func everyKeyScreenHasATitleAndAGetAKeyLink() {
         for kind in [KeyScreenKind.anthropic, .provider(.openai), .provider(.deepseek), .provider(.openrouter), .braveSearch] {
             let spec = KeyScreenSpec.for(kind)

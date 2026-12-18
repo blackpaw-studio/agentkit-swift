@@ -51,6 +51,15 @@ public enum ConfinedFile {
         return (file, info.st_size)
     }
 
+    /// Whether `root/<path…>` is a regular file (empty or not), looked at by name: the folder is not listed and the file
+    /// is not read, so a guest that fills its folder with entries or makes the file huge costs no more than one `openat`.
+    /// Every component is opened with `O_NOFOLLOW`, as in `read`.
+    public static func regularFileExists(under root: URL, path: [String]) -> Bool {
+        guard let opened = openRegular(under: root, path: path) else { return false }
+        close(opened.descriptor)
+        return true
+    }
+
     /// Creates an empty regular file `root/<path…>` that must not exist yet, opening each directory on the way with
     /// `O_NOFOLLOW`, so a link the guest planted can't send the write elsewhere. True when it was created.
     public static func createEmpty(under root: URL, path: [String]) -> Bool {

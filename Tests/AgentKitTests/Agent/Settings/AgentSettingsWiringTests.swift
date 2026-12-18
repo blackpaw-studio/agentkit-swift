@@ -138,4 +138,42 @@ private let hello = ScriptedBackend.Step.turn(AgentTurn(content: [.text("hi")], 
         #expect(second.requests.first?.system == first.requests.first?.system)
         #expect(second.requests.first?.system == "OTHER web=false minOS=- [no images]")
     }
+
+    /// A custom `prefix:` closure should be built with the chat's policy, but one that isn't (here every tool, with the
+    /// default policy) still can't let a run call a tool the chat's policy doesn't offer.
+    @Test func aPrefixClosureThatIgnoresThePolicyCantWidenIt() async throws {
+        let (store, project) = try project()
+        let policy = ToolPolicy(offered: ["list_files", "read_file", "write_file"], refusesUnoffered: true)
+        let input = #"{"name":"Renamed"}"#
+        let rename = ScriptedBackend.Step.turn(AgentTurn(content: [.toolUse(id: "r", name: "rename_app", input: try? JSONValue.parse(input),
+                                                                            rawInput: input)],
+                                                         stopReason: .toolUse, usage: TokenUsage(), servedModel: "text-only"))
+        let backend = ScriptedBackend([rename, hello])
+        let chat = AgentChat(store: store, projectID: project.id, builder: StubBuilder(), isKnownSymbol: { _ in true },
+                             backend: { _ in backend }, resolveModel: { _, _ in textOnly },
+                             prefix: { AgentPrefix.current(webSearch: false) }, policy: policy)
+        _ = try await chat.send("rename it", model: textOnly.id)
+        #expect(backend.requests.first?.tools.contains { $0.name == "rename_app" } == true, "the closure offered it")
+        #expect(try store.load(project.id).name == "T", "the chat's policy refused it")
+    }
+
+    /// The same for a runner given tools its policy doesn't offer, as a thread resumed under a narrower policy has.
+    @Test func aRunnerRefusesItsPrefixsToolsThatThePolicyDoesntOffer() async throws {
+        let (store, project) = try project()
+        let wide = AgentPrefix.current(webSearch: false)
+        let narrow = AgentPrefix(system: wide.system, tools: wide.tools,
+                                 policy: ToolPolicy(offered: ["list_files", "read_file", "write_file"], refusesUnoffered: true))
+        let input = #"{"name":"Renamed"}"#
+        let rename = ScriptedBackend.Step.turn(AgentTurn(content: [.toolUse(id: "r", name: "rename_app", input: try? JSONValue.parse(input),
+                                                                            rawInput: input)],
+                                                         stopReason: .toolUse, usage: TokenUsage(), servedModel: "opus"))
+        let executor = ProjectToolExecutor(store: store, projectID: project.id, builder: StubBuilder(), isKnownSymbol: { _ in true })
+        let backend = ScriptedBackend([rename, hello])
+        await AgentRunner(backend: backend, executor: executor, model: .opus, prefix: narrow).run(prompt: "rename it")
+        #expect(try store.load(project.id).name == "T")
+        guard case .toolResult(_, let text, let isError, _, _)? = backend.requests.last?.messages.last?.content.first else {
+            Issue.record("no result"); return
+        }
+        #expect(isError && text.hasPrefix("Unknown tool \"rename_app\""))
+    }
 }

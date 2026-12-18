@@ -22,10 +22,18 @@ public struct ProjectStore {
     /// `.supplied`. Nil saves them as `supplied`, and an unknown template name fails to load, as it always has.
     private let suppliedTemplateName: String?
 
+    /// Whether `name` can stand for `.supplied` on disk: not empty, and not another template's name, which would reopen a
+    /// supplied project as that template.
+    public static func isValidSuppliedTemplateName(_ name: String) -> Bool {
+        !name.isEmpty && ProjectTemplate(rawValue: name).map { $0 == .supplied } ?? true
+    }
+
     public init(root: URL, makeUUID: @escaping () -> UUID = UUID.init, now: @escaping () -> Date = Date.init,
                 didChangeProjects: @escaping @Sendable () -> Void = {},
                 defaultSDKVersion: @escaping @Sendable () -> String = { BuildSettings.legacySDKVersion },
                 reservedFileNames: [String] = [], suppliedTemplateName: String? = nil) {
+        precondition(suppliedTemplateName.map(Self.isValidSuppliedTemplateName) ?? true,
+                     "suppliedTemplateName must not be empty or a built-in template's name")
         self.reservedFileNames = reservedFileNames
         self.suppliedTemplateName = suppliedTemplateName
         self.didChangeProjects = didChangeProjects

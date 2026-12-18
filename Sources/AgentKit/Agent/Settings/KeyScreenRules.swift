@@ -64,7 +64,16 @@ public struct KeyScreenSpec: Equatable, Sendable {
         self.host = host; self.footer = footer; self.removeMessage = removeMessage; self.noun = noun
     }
 
-    public static func `for`(_ kind: KeyScreenKind) -> KeyScreenSpec {
+    /// What the web-search screen says when its key is removed, unless the app says otherwise.
+    public static let searchRemove = "The agent can still read pages, but it can't search the web."
+    /// The web-search screen's footer for `host`, unless the app says otherwise.
+    public static func searchFooter(host: String) -> String {
+        "Sent only to \(host); without a key the agent can read pages but can't search."
+    }
+
+    /// `searchRemove` and `searchFooter` (given the host) word the web-search screen; other screens ignore them.
+    public static func `for`(_ kind: KeyScreenKind, searchRemove: String = KeyScreenSpec.searchRemove,
+                             searchFooter: @escaping (_ host: String) -> String = KeyScreenSpec.searchFooter(host:)) -> KeyScreenSpec {
         switch kind {
         case .anthropic:
             // The keys page is from platform.claude.com/docs/en/get-api-key, checked 2026-12-09.
@@ -73,8 +82,7 @@ public struct KeyScreenSpec: Equatable, Sendable {
         case .braveSearch:
             return make("Web Search", label: "Brave Search key", host: URL(string: BraveSearchClient.endpoint)?.host,
                         keys: "https://api-dashboard.search.brave.com/", check: false,
-                        remove: "The agent can still read pages, but it can't search the web.",
-                        footer: { "Sent only to \($0); without a key the agent can read pages but can't search." })
+                        remove: searchRemove, footer: searchFooter)
         case .provider(let provider):
             let keys: String
             switch provider {
