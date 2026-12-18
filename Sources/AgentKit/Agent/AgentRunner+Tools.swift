@@ -18,7 +18,7 @@ extension AgentRunner {
                 continue
             }
             switch screened(ToolValidator.validate(name: call.name, input: call.input,
-                                                   offering: prefix.policy.refusesUnoffered ? prefix.tools.map(\.name) : nil)) {
+                                                   offering: offeredToolNames)) {
             case .failure(let error):
                 pendingResults.append(.toolResult(toolUseID: call.id, text: error.message, isError: true))
                 append(.toolError(name: call.name, message: error.message))
@@ -389,5 +389,14 @@ extension AgentRunner {
             append(.assetDownloaded(name: stored, bytes: bytes, host: host))
             return ("Downloaded \(stored) (\(AssetSize.label(bytes))) from \(host).", false)
         }
+    }
+}
+
+extension AgentRunner {
+    /// The tools a call may name when the policy refuses the rest: the prefix's tools that the policy offers. A prefix can
+    /// hold more than its policy offers (a thread resumed under a narrower policy, or a `prefix:` closure built without
+    /// the chat's policy); those stay in the request, since the thread's signatures are bound to them, but are refused.
+    var offeredToolNames: [String]? {
+        prefix.policy.refusesUnoffered ? prefix.policy.tools(from: prefix.tools).map(\.name) : nil
     }
 }
