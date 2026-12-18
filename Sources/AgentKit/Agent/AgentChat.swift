@@ -137,8 +137,9 @@ public final class AgentChat {
     /// `prepare` runs at the start of every `send`, before the files are hashed or snapshotted (the host flushes the
     /// editor there); if it throws, the send aborts with that error and nothing changes.
     /// `persist` defaults to an atomic write of `agent/thread.json`.
-    /// `prefix` replaces the default prompt prefix wholesale and is not filtered by `policy:`; a caller passing both must
-    /// build the closure with that same `policy:` (`AgentPrefix.current(webSearch:prompt:policy:)`).
+    /// `prefix` replaces the default prompt prefix wholesale; the tools it offers the model are not filtered by `policy:`,
+    /// so a caller passing both should build the closure with that same `policy:` (`AgentPrefix.current(webSearch:prompt:policy:)`).
+    /// With `policy.refusesUnoffered`, a call to a prefix tool the policy doesn't offer is still refused.
     public init(store: ProjectStore, projectID: UUID, builder: any AgentBuilding,
                 isKnownSymbol: @escaping @Sendable (String) -> Bool,
                 backend: @escaping @MainActor (AgentModel) -> any AgentBackend,
