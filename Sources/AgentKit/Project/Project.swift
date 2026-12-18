@@ -22,11 +22,15 @@ public struct Project: Codable, Equatable, Sendable, Identifiable {
     public var build: BuildSettings
     /// The GitHub repo the project was imported from; nil for projects made here or imported from a zip.
     public var origin: ProjectOrigin?
+    /// What a `.supplied` template is saved as: the app's own name for it (`ProjectStore(suppliedTemplateName:)`). Nil saves
+    /// it as `supplied`; never set for the other templates.
+    public var suppliedTemplateName: String?
 
     public init(id: UUID, name: String, displayName: String, bundleID: String, fileOrder: [String],
                 icon: AppIcon? = nil, assetOrder: [String] = [], nameIsAutomatic: Bool = false,
                 allowedDomains: [String] = [], template: ProjectTemplate? = nil,
-                build: BuildSettings = .default, origin: ProjectOrigin? = nil) {
+                build: BuildSettings = .default, origin: ProjectOrigin? = nil, suppliedTemplateName: String? = nil) {
+        self.suppliedTemplateName = template == .supplied ? suppliedTemplateName : nil
         self.build = build
         self.origin = origin
         self.allowedDomains = allowedDomains
@@ -45,10 +49,24 @@ public struct Project: Codable, Equatable, Sendable, Identifiable {
         case id, name, displayName, bundleID, fileOrder, icon, assetOrder, nameIsAutomatic, allowedDomains, template, build, origin
     }
 
+    /// The `userInfo` key of a decoder that should open this name as `.supplied` (a `String`). Without it, as for any name
+    /// this version doesn't know, the decode fails.
+    public static let suppliedTemplateNameKey = CodingUserInfoKey(rawValue: "suppliedTemplateName")!
+
     /// Manifests written before the home screen have no `icon`; derive one from the name.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let name = try c.decode(String.self, forKey: .name)
+        let templateName = try c.decodeIfPresent(String.self, forKey: .template)
+        let suppliedName = decoder.userInfo[Self.suppliedTemplateNameKey] as? String
+        let template = try templateName.map { raw -> ProjectTemplate in
+            if let known = ProjectTemplate(rawValue: raw) { return known }
+            guard raw == suppliedName else {
+                throw DecodingError.dataCorruptedError(forKey: .template, in: c,
+                                                       debugDescription: "Cannot initialize ProjectTemplate from invalid String value \(raw)")
+            }
+            return .supplied
+        }
         self.init(id: try c.decode(UUID.self, forKey: .id),
                   name: name,
                   displayName: try c.decode(String.self, forKey: .displayName),
@@ -58,9 +76,27 @@ public struct Project: Codable, Equatable, Sendable, Identifiable {
                   assetOrder: try c.decodeIfPresent([String].self, forKey: .assetOrder) ?? [],
                   nameIsAutomatic: try c.decodeIfPresent(Bool.self, forKey: .nameIsAutomatic) ?? false,
                   allowedDomains: try c.decodeIfPresent([String].self, forKey: .allowedDomains) ?? [],
-                  template: try c.decodeIfPresent(ProjectTemplate.self, forKey: .template),
+                  template: template,
                   build: try c.decodeIfPresent(BuildSettings.self, forKey: .build) ?? .default,
-                  origin: try c.decodeIfPresent(ProjectOrigin.self, forKey: .origin))
+                  origin: try c.decodeIfPresent(ProjectOrigin.self, forKey: .origin),
+                  suppliedTemplateName: template == .supplied && templateName != ProjectTemplate.supplied.rawValue ? templateName : nil)
+    }
+
+    /// As the synthesized encoding, except that a `.supplied` template is written under `suppliedTemplateName` when set.
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(name, forKey: .name)
+        try c.encode(displayName, forKey: .displayName)
+        try c.encode(bundleID, forKey: .bundleID)
+        try c.encode(fileOrder, forKey: .fileOrder)
+        try c.encode(icon, forKey: .icon)
+        try c.encode(assetOrder, forKey: .assetOrder)
+        try c.encode(nameIsAutomatic, forKey: .nameIsAutomatic)
+        try c.encode(allowedDomains, forKey: .allowedDomains)
+        try c.encodeIfPresent(template.map { $0 == .supplied ? suppliedTemplateName ?? $0.rawValue : $0.rawValue }, forKey: .template)
+        try c.encode(build, forKey: .build)
+        try c.encodeIfPresent(origin, forKey: .origin)
     }
 }
 
@@ -109,6 +145,8 @@ public enum ProjectStoreError: Error, Equatable, LocalizedError {
     case fileNotFound(String)
     case projectNotFound(UUID)
     case invalidFileOrder
+    /// A new project with no files at all (a template that supplies none, and no `files:` given).
+    case noFiles
     /// A `Tests/` file named like an app file: tests compile into the app module, so the names would collide.
     case testNameClash(String)
     /// A `Tests/` file with `@main`: a tests build has its own entry point.
@@ -124,6 +162,7 @@ public enum ProjectStoreError: Error, Equatable, LocalizedError {
         case .fileNotFound(let n): "No file named “\(n)”."
         case .projectNotFound: "Project not found."
         case .invalidFileOrder: "The new file order doesn't match the project's files."
+        case .noFiles: "A new project needs at least one file."
         }
     }
 }
@@ -131,6 +170,11 @@ public enum ProjectStoreError: Error, Equatable, LocalizedError {
 /// A starter project: the files a new project begins with. Each is two to four idiomatic SwiftUI files.
 public enum ProjectTemplate: String, Codable, CaseIterable, Sendable {
     case blank, list, timer, game
+    /// Files the app supplies (`ProjectStore.create(files:)`), not a starter from here. Not offered by a template picker:
+    /// `allCases` stays the four starters. A store can save it under the app's own name (`suppliedTemplateName`).
+    case supplied
+
+    public static var allCases: [ProjectTemplate] { [.blank, .list, .timer, .game] }
 
     public var name: String {
         switch self {
@@ -138,6 +182,7 @@ public enum ProjectTemplate: String, Codable, CaseIterable, Sendable {
         case .list: "List"
         case .timer: "Timer"
         case .game: "Game"
+        case .supplied: "Supplied"
         }
     }
 
@@ -148,6 +193,7 @@ public enum ProjectTemplate: String, Codable, CaseIterable, Sendable {
         case .list: "A SwiftData list with add, edit and delete, and a detail screen."
         case .timer: "A countdown with start, pause and reset."
         case .game: "A SpriteKit game: tap the orbs and keep score."
+        case .supplied: "Files the app supplied."
         }
     }
 
@@ -158,6 +204,7 @@ public enum ProjectTemplate: String, Codable, CaseIterable, Sendable {
         case .list: Self.listFiles
         case .timer: Self.timerFiles
         case .game: Self.gameFiles
+        case .supplied: []
         }
     }
 

@@ -303,7 +303,11 @@ public enum ToolValidator {
     }
 
     /// Checks a tool call's input against its schema. The message is written for the model to act on.
-    public static func validate(name: String, input: JSONValue?) -> Result<ToolCall, ToolInputError> {
+    /// With `offering`, a tool outside that list is refused as unknown, whatever else the app knows.
+    public static func validate(name: String, input: JSONValue?, offering: [String]? = nil) -> Result<ToolCall, ToolInputError> {
+        if let offering, !offering.contains(name) {
+            return .failure(ToolInputError("Unknown tool \"\(name)\". Available tools: " + offering.joined(separator: ", ") + "."))
+        }
         if name == AskUser.name { return AskUser.validate(input).map(ToolCall.askUser) }
         if name == RequestNetworkAccess.name { return RequestNetworkAccess.validate(input).map(ToolCall.requestNetworkAccess) }
         guard let definition = AgentTools.definitions.first(where: { $0.name == name }) else {

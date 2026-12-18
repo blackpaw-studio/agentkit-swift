@@ -98,7 +98,8 @@ private let hello = ScriptedBackend.Step.turn(AgentTurn(content: [.text("hi")], 
         let (store, project) = try project()
         let executor = ProjectToolExecutor(store: store, projectID: project.id, builder: StubBuilder(), isKnownSymbol: { _ in true })
         let backend = ScriptedBackend([hello])
-        await AgentRunner(backend: backend, executor: executor, model: .opus, prompt: otherPrompt).run(prompt: "a counter")
+        await AgentRunner(backend: backend, executor: executor, model: .opus,
+                          prefix: AgentPrefix.current(webSearch: false, prompt: otherPrompt)).run(prompt: "a counter")
         let first = try #require(backend.requests.first?.messages.first?.content.first)
         guard case .text(let text) = first else { Issue.record("expected text"); return }
         #expect(text.hasPrefix("Change this app:\n\na counter\n\n"))
@@ -111,5 +112,30 @@ private let hello = ScriptedBackend.Step.turn(AgentTurn(content: [.text("hi")], 
                              backend: { _ in backend }, resolveModel: { _, _ in textOnly }, prompt: otherPrompt)
         _ = try await chat.send("hello", model: textOnly.id)
         #expect(backend.requests.first?.system == "OTHER web=false minOS=- [no images]")
+    }
+
+    // MARK: Tool policy
+
+    /// A thread stores only its system prompt and tools, so a reopened chat must put its own policy and prompt back on them.
+    @Test func aReopenedThreadRunsWithTheChatsPolicyAndPrompt() async throws {
+        let (store, project) = try project()
+        let policy = ToolPolicy(offered: ["list_files", "read_file", "write_file"], refusesUnoffered: true)
+        func chat(_ backend: ScriptedBackend) -> AgentChat {
+            AgentChat(store: store, projectID: project.id, builder: StubBuilder(), isKnownSymbol: { _ in true },
+                      backend: { _ in backend }, resolveModel: { _, _ in textOnly }, prompt: otherPrompt, policy: policy)
+        }
+        let first = ScriptedBackend([hello])
+        _ = try await chat(first).send("hello", model: textOnly.id)
+        #expect(first.requests.first?.tools.map(\.name) == ["list_files", "read_file", "write_file"])
+
+        let input = #"{"name":"Renamed"}"#
+        let rename = ScriptedBackend.Step.turn(AgentTurn(content: [.toolUse(id: "r", name: "rename_app", input: try? JSONValue.parse(input),
+                                                                            rawInput: input)],
+                                                         stopReason: .toolUse, usage: TokenUsage(), servedModel: "text-only"))
+        let second = ScriptedBackend([rename, hello])
+        _ = try await chat(second).send("rename it", model: textOnly.id)
+        #expect(try store.load(project.id).name == "T", "the unoffered call is refused after the reopen too")
+        #expect(second.requests.first?.system == first.requests.first?.system)
+        #expect(second.requests.first?.system == "OTHER web=false minOS=- [no images]")
     }
 }

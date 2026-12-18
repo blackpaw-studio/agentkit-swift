@@ -113,9 +113,11 @@ public final class AgentChat {
     @ObservationIgnored private let screenshotExpander: ScreenshotExpander?
     /// What a new thread (or a pre-snapshot one) starts with; the thread keeps it from then on.
     @ObservationIgnored private let currentPrefix: @Sendable () -> AgentPrefix
-    /// The app's names and prompt, handed to every runner this chat makes.
+    /// The app's names, prompt and tool policy, handed to every runner this chat makes. The prompt and policy ride on the
+    /// runner's prefix, a thread's stored one included (a thread stores only the system prompt and tools).
     @ObservationIgnored let identity: AgentIdentity
     @ObservationIgnored private let promptConfig: AgentPromptConfig
+    @ObservationIgnored private let policy: ToolPolicy
     @ObservationIgnored let snapshots: AgentSnapshotStore
     @ObservationIgnored private let archive: AgentChatArchive
     @ObservationIgnored private let threadURL: URL
@@ -147,14 +149,15 @@ public final class AgentChat {
                 foregroundGate: (any AgentForegroundGate)? = nil, assets: (any AssetDownloading)? = nil,
                 web: AgentWeb? = nil, packages: (any AgentPackageManaging)? = nil, prefix: (@Sendable () -> AgentPrefix)? = nil,
                 imageReencoder: any ImageReencoding = ImageIOReencoder(), screenshotStore: (any ScreenshotStore)? = nil,
-                test: AgentTestHandler? = nil, identity: AgentIdentity = AgentIdentity(), prompt: AgentPromptConfig = AgentPromptConfig()) {
+                test: AgentTestHandler? = nil, identity: AgentIdentity = AgentIdentity(), prompt: AgentPromptConfig = AgentPromptConfig(),
+                policy: ToolPolicy = .default) {
         self.runTests = test
-        self.identity = identity; self.promptConfig = prompt
+        self.identity = identity; self.promptConfig = prompt; self.policy = policy
         self.screenshotExpander = screenshotStore.map(ScreenshotExpander.init(store:))
         self.attachmentExpander = AttachmentExpander(store: store.attachmentStore(for: projectID), reencoder: imageReencoder)
         self.web = web
         self.packages = packages
-        self.currentPrefix = prefix ?? { AgentPrefix.current(webSearch: false, prompt: prompt) }
+        self.currentPrefix = prefix ?? { AgentPrefix.current(webSearch: false, prompt: prompt, policy: policy) }
         self.runApp = runApp; self.reference = reference; self.foregroundGate = foregroundGate; self.assets = assets
         let url = Self.threadURL(store: store, projectID: projectID)
         self.store = store; self.projectID = projectID; self.builder = builder; self.makeBackend = backend; self.resolveModel = resolveModel
@@ -240,7 +243,7 @@ public final class AgentChat {
         next.failedRequest = nil
         // Frozen on the first request after the thread exists (or on the first one after an update, for older threads).
         let settings = (try? store.load(projectID).build) ?? .default
-        if next.prefix == nil { next.prefix = currentPrefix(); next.buildSettings = settings }
+        if next.prefix == nil { next.prefix = currentPrefix().stored; next.buildSettings = settings }
         // The frozen prompt can't change, so a setting changed since the agent was told rides on this message.
         let settingsChange = (next.buildSettings ?? .default) == settings ? nil : settings
         next.buildSettings = settings
@@ -346,9 +349,9 @@ public final class AgentChat {
             },
             onCheckpoint: { [weak self] messages in self?.checkpoint(messages) },
             runApp: runApp, reference: reference, foregroundGate: foregroundGate, assets: assets,
-            web: web, requestStart: requestStart, prefix: thread.prefix ?? currentPrefix(), dropsMismatchedThinking: thread.dropsMismatchedThinking,
+            web: web, requestStart: requestStart, prefix: (thread.prefix ?? currentPrefix()).with(policy: policy, prompt: promptConfig), dropsMismatchedThinking: thread.dropsMismatchedThinking,
             attachments: attachmentExpander, screenshots: screenshotExpander, test: runTests,
-            identity: identity, prompt: promptConfig)
+            identity: identity)
     }
 
     /// Cancels the running request, or, when the chat was reloaded mid-ask or mid-pause and has no runner, closes the

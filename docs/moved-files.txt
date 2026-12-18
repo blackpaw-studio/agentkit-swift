@@ -606,3 +606,9 @@ host/EditRunKit/Tests/EditRunKitTests/Fixtures/Packages/manifests/rejects/too-ne
 host/EditRunKit/Tests/EditRunKitTests/Fixtures/DocC/article.json	Tests/AgentKitTests/Fixtures/DocC/article.json
 host/EditRunKit/Tests/EditRunKitTests/Fixtures/DocC/minimal.json	Tests/AgentKitTests/Fixtures/DocC/minimal.json
 host/EditRunKit/Tests/EditRunKitTests/Fixtures/DocC/symbol.json	Tests/AgentKitTests/Fixtures/DocC/symbol.json
+
+## Not from Appwright
+# Added with ToolPolicy as general options whose defaults are Appwright's behaviour; nothing moved:
+# Sources/AgentKit/Agent/ToolPolicy.swift, Sources/AgentKit/Packages/PackagePins.swift, and their tests
+# Tests/AgentKitTests/Agent/{ToolPolicyTests,ToolPolicyGoldenTests,StrictToolCheckTests}.swift,
+# Tests/AgentKitTests/Packages/PackagePinsTests.swift, Tests/AgentKitTests/Project/ProjectStoreSuppliedFilesTests.swift.

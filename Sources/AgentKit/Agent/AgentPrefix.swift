@@ -6,8 +6,31 @@ import Foundation
 public struct AgentPrefix: Equatable, Sendable {
     public let system: String
     public let tools: [ToolSpec]
+    /// What the tools may do. Not stored in a thread: `AgentChat` gives a reloaded thread's prefix the chat's policy.
+    public let policy: ToolPolicy
+    /// The app's instructions; the runner takes the first message's lead and the no-images line from it. Not stored in a
+    /// thread: `AgentChat` gives a reloaded thread's prefix the chat's prompt.
+    public let prompt: AgentPromptConfig
 
-    public init(system: String, tools: [ToolSpec]) { self.system = system; self.tools = tools }
+    /// `tools` should be `policy.tools(from:)` of what the build offers, so the two can't disagree.
+    public init(system: String, tools: [ToolSpec], policy: ToolPolicy = .default, prompt: AgentPromptConfig = .init()) {
+        self.system = system; self.tools = tools; self.policy = policy; self.prompt = prompt
+    }
+
+    /// The prompt's closure can't be compared, so its text fields stand for it.
+    public static func == (lhs: AgentPrefix, rhs: AgentPrefix) -> Bool {
+        lhs.system == rhs.system && lhs.tools == rhs.tools && lhs.policy == rhs.policy
+            && lhs.prompt.seedLead == rhs.prompt.seedLead && lhs.prompt.buildUnavailableNote == rhs.prompt.buildUnavailableNote
+            && lhs.prompt.noImagesLine == rhs.prompt.noImagesLine
+    }
+
+    /// What a thread stores and reads back: the system prompt and tools, with the default policy and prompt.
+    var stored: AgentPrefix { AgentPrefix(system: system, tools: tools) }
+
+    /// The same system prompt and tools, with `policy` and `prompt`: what a thread's stored prefix runs with.
+    func with(policy: ToolPolicy, prompt: AgentPromptConfig) -> AgentPrefix {
+        AgentPrefix(system: system, tools: tools, policy: policy, prompt: prompt)
+    }
 
     /// What this build offers a new thread when no Brave key is set.
     public static var current: AgentPrefix { current(webSearch: false) }
@@ -15,11 +38,13 @@ public struct AgentPrefix: Equatable, Sendable {
     /// What this build offers a new thread. Without the iOS SDK, `build` and `run` are left out and the prompt says why.
     /// `web_search` and its prompt lines are in only when `webSearch` is true, which
     /// the caller decides from whether a Brave key exists at the moment the chat starts.
-    /// The text comes from the app's `prompt`; the default is Appwright's.
+    /// The text comes from the app's `prompt`; the default is Appwright's. `policy` then removes the tools it doesn't offer;
+    /// which tools go out strict is decided on that list when a request is encoded, so a policy can't raise the count.
     public static func current(webSearch: Bool, buildAvailable: Bool = true,
                                build: AgentPrompt.BuildContext = .unspecified,
-                               prompt: AgentPromptConfig = AgentPromptConfig()) -> AgentPrefix {
+                               prompt: AgentPromptConfig = AgentPromptConfig(), policy: ToolPolicy = .default) -> AgentPrefix {
         AgentPrefix(system: prompt.system(webSearch, build) + (buildAvailable ? "" : prompt.buildUnavailableNote),
-                    tools: AgentTools.specs(webSearch: webSearch, buildAvailable: buildAvailable))
+                    tools: policy.tools(from: AgentTools.specs(webSearch: webSearch, buildAvailable: buildAvailable)),
+                    policy: policy, prompt: prompt)
     }
 }

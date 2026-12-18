@@ -32,7 +32,11 @@ public struct ToolOutcome: Equatable, Sendable {
         case deletedFile(name: String)
         /// `change` is set for text writes only.
         case wroteAsset(name: String, bytes: Int, change: LineChange?)
+        /// A write that left the asset with the bytes it already had.
+        case keptAsset(name: String, bytes: Int, change: LineChange?)
         case deletedAsset(name: String)
+        /// A build setting really changed; the last build no longer matches the project's settings.
+        case changedBuildSetting
         case built(AgentBuildResult)
         /// `name` is set only when the app was actually renamed.
         case setIcon(AppIcon, name: String?)
@@ -113,7 +117,7 @@ public struct ProjectToolExecutor {
                                    + "\n\n" + (await packageListing()) + "\n\n" + attachmentListing(),
                                    isError: false)
             case .readFile(let name):
-                if Self.isTestPath(name) { return ToolOutcome(text: try store.read(path: name, in: projectID), isError: false) }
+                if isTestPath(name) { return ToolOutcome(text: try store.read(path: name, in: projectID), isError: false) }
                 if try store.load(projectID).fileOrder.contains(name) {
                     return ToolOutcome(text: try store.read(file: name, in: projectID), isError: false)
                 }
@@ -122,7 +126,7 @@ public struct ProjectToolExecutor {
                 return try write(name: name, contents: contents)
             case .editFile(let name, let edits):
                 return try edit(name: name, edits: edits)
-            case .deleteFile(let name) where Self.isTestPath(name):
+            case .deleteFile(let name) where isTestPath(name):
                 try store.delete(path: name, in: projectID)
                 return ToolOutcome(text: "Deleted \(name).", isError: false, effect: .deletedFile(name: name))
             case .deleteFile(let name):
@@ -203,16 +207,17 @@ public struct ProjectToolExecutor {
         try store.setBuildSettings(projectID, updated)
         let removed = key == .customFlags ? current.customFlags.filter { !updated.customFlags.contains($0) } : []
         let removal = removed.isEmpty ? "" : " Removed \(removed.joined(separator: ", "))."
-        return ToolOutcome(text: "\(key.title) is now \(shown).\(removal) The next build uses it.", isError: false)
+        return ToolOutcome(text: "\(key.title) is now \(shown).\(removal) The next build uses it.", isError: false,
+                           effect: .changedBuildSetting)
     }
 
     /// `Tests/<name>.swift`: a test file (`ProjectPath.test`), outside the manifest.
-    static func isTestPath(_ name: String) -> Bool { (try? ProjectPath(name))?.isTest == true }
+    func isTestPath(_ name: String) -> Bool { (try? store.projectPath(name))?.isTest == true }
 
     private func write(name: String, contents: String) throws -> ToolOutcome {
         let bytes = contents.utf8.count
         let change: LineChange
-        if Self.isTestPath(name) {
+        if isTestPath(name) {
             let old = try? store.read(path: name, in: projectID)
             try store.write(path: name, contents: contents, in: projectID)
             change = LineDiff.compute(old: old, new: contents)
@@ -231,7 +236,7 @@ public struct ProjectToolExecutor {
     /// `edit_file`: the edits apply to the file's current text, all or nothing, and the result is reported exactly
     /// like a `write_file` of the edited text. A failed edit writes nothing.
     private func edit(name: String, edits: [FileEdit]) throws -> ToolOutcome {
-        let exists = Self.isTestPath(name) ? try store.testFiles(of: projectID).contains(name)
+        let exists = isTestPath(name) ? try store.testFiles(of: projectID).contains(name)
             : try store.load(projectID).fileOrder.contains(name)
         guard exists else {
             return ToolOutcome(text: "\(name) doesn't exist; use write_file to create it.", isError: true)
@@ -279,9 +284,13 @@ public struct ProjectToolExecutor {
         }
         let change = encoding == .text ? textChange(replacing: existing.first { $0.name == validated.name },
                                                     in: store, new: contents) : nil
+        let isSame = existing.first { $0.name == validated.name }.map { old in
+            old.bytes == data.count && (try? store.read(name: old.name, limit: old.bytes)) == data
+        } ?? false
         try store.write(name: validated.name, data: data)
         return ToolOutcome(text: "Wrote \(validated.name) (\(AssetSize.label(data.count))).", isError: false,
-                           effect: .wroteAsset(name: validated.name, bytes: data.count, change: change))
+                           effect: isSame ? .keptAsset(name: validated.name, bytes: data.count, change: change)
+                               : .wroteAsset(name: validated.name, bytes: data.count, change: change))
     }
 
     /// Largest old text asset worth reading in full to count a write's changed lines.

@@ -63,7 +63,8 @@ extension ToolOutcome.Effect {
         switch self {
         case .wroteFile, .deletedFile, .wroteAsset, .deletedAsset, .setIcon, .addedToApp, .addedPackage, .removedPackage,
              .renamedApp: true
-        case .none, .built, .updatedNotes: false
+        // `keptAsset` and `changedBuildSetting` count only when the run's `StalenessRules` say so; the runner decides.
+        case .none, .built, .updatedNotes, .keptAsset, .changedBuildSetting: false
         }
     }
 }

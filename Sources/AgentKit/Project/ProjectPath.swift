@@ -8,14 +8,15 @@ public enum ProjectPath: Equatable, Hashable, Sendable {
 
     /// Parses an agent- or user-supplied path. Anything but a plain file name or `Tests/<plain file name>` is rejected,
     /// so no path can climb out of the project or into another folder.
-    public init(_ raw: String) throws {
+    /// `reserved`: file names the store keeps for the app (`ProjectStore.reservedFileNames`).
+    public init(_ raw: String, reserved: [String] = []) throws {
         let prefix = ProjectLayout.testsFolder + "/"
         if raw.hasPrefix(prefix) {
             let name = String(raw.dropFirst(prefix.count))
-            try ProjectStore.validateFileName(name, existing: [])
+            try ProjectStore.validateFileName(name, existing: [], reserved: reserved)
             self = .test(name)
         } else {
-            try ProjectStore.validateFileName(raw, existing: [])
+            try ProjectStore.validateFileName(raw, existing: [], reserved: reserved)
             self = .app(raw)
         }
     }

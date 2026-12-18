@@ -17,7 +17,8 @@ extension AgentRunner {
                 append(.toolError(name: call.name, message: Self.cutOffCall))
                 continue
             }
-            switch ToolValidator.validate(name: call.name, input: call.input) {
+            switch screened(ToolValidator.validate(name: call.name, input: call.input,
+                                                   offering: prefix.policy.refusesUnoffered ? prefix.tools.map(\.name) : nil)) {
             case .failure(let error):
                 pendingResults.append(.toolResult(toolUseID: call.id, text: error.message, isError: true))
                 append(.toolError(name: call.name, message: error.message))
@@ -98,6 +99,14 @@ extension AgentRunner {
         pendingResults = []
         onCheckpoint(messages)
         return nil
+    }
+
+    /// A valid call the prefix's policy refuses becomes an error for the model (`ToolPolicy.refusal`).
+    func screened(_ result: Result<ToolCall, ToolInputError>) -> Result<ToolCall, ToolInputError> {
+        guard case .success(let tool) = result,
+              let refusal = prefix.policy.refusal(for: tool, path: { [executor] in try? executor.store.projectPath($0) })
+        else { return result }
+        return .failure(refusal)
     }
 
     enum AskResult {
@@ -203,6 +212,13 @@ extension AgentRunner {
         case .wroteAsset(let name, let bytes, let change):
             state.dirty = true  // the guest bundle must be repackaged with the new assets
             append(.assetWritten(name: name, bytes: bytes, linesAdded: change?.added, linesRemoved: change?.removed))
+        case .keptAsset(let name, let bytes, let change):
+            // The same bytes: a change only when the policy says so (by default it is, like any write).
+            if prefix.policy.staleness.sameBytesAssetIsChange { state.dirty = true; state.changedProject = true }
+            append(.assetWritten(name: name, bytes: bytes, linesAdded: change?.added, linesRemoved: change?.removed))
+        case .changedBuildSetting:
+            // The last build was made with the old value. Stale only when the policy says so (not by default).
+            if prefix.policy.staleness.buildSettingMakesStale { state.dirty = true; state.changedProject = true }
         case .deletedAsset(let name):
             state.dirty = true
             append(.assetDeleted(name: name))
@@ -210,6 +226,8 @@ extension AgentRunner {
             state.dirty = true  // the guest bundle must be repackaged with the copied asset
             append(.addedToApp(attachment: attachment, asset: asset, bytes: bytes))
         case .addedPackage(let package, let project):
+            // The last build was made without it. Stale only when the policy says so (not by default).
+            if prefix.policy.staleness.addedPackageMakesStale { state.dirty = true }
             packageRecords = project.map(PackageRecord.init)
             append(.addedPackage(name: package.name, tag: package.tag, license: package.license))
         case .removedPackage(let name, let project):

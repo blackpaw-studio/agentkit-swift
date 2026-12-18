@@ -54,7 +54,8 @@ public struct AgentSnapshotStore {
     private func root(for id: Int) -> URL { Self.isProjectLevel(id) ? projectRoot : root }
     private func folderName(_ id: Int) -> String { String(Self.isProjectLevel(id) ? -(id + 1) : id) }
     private func directory(_ id: Int) -> URL { root(for: id).appendingPathComponent(folderName(id)) }
-    private var projectDirectory: URL { store.directory(projectID) }
+    /// The project's folder, where its `Packages.resolved` is.
+    public var projectDirectory: URL { store.directory(projectID) }
     private var assetsDirectory: URL { store.assetStore(for: projectID).directory }
     private var packagesFile: URL { projectDirectory.appendingPathComponent(PackagesResolved.fileName) }
     private var notesFile: URL { projectDirectory.appendingPathComponent("agent").appendingPathComponent(ProjectNotes.fileName) }
@@ -206,7 +207,7 @@ public struct AgentSnapshotStore {
         do { order = try JSONDecoder().decode([String].self, from: data) } catch { throw AgentSnapshotError.corrupt("order.json: \(error.localizedDescription)") }
         var files: [String: String] = [:]
         for name in order {
-            try ProjectStore.validateFileName(name, existing: Array(files.keys))
+            try store.checkFileName(name, existing: Array(files.keys))
             files[name] = try String(contentsOf: dir.appendingPathComponent(name), encoding: .utf8)
         }
         return Sources(order: order, files: files)
@@ -254,6 +255,18 @@ public struct AgentSnapshotStore {
         try prune(protecting: [id, before])
         return RestoreResult(label: prepared.title, order: prepared.order, beforeRestoreID: before)
     }
+
+    /// The source files of a folder in checkpoint form (`order.json` and the sources it names), by name; nil when it has no
+    /// file order.
+    public func sourceFiles(in folder: URL) throws -> [String: String]? { try readSources(in: folder)?.files }
+
+    /// The text of the project's source files now, in file order. A file that can't be read is left out.
+    public func currentSourceTexts() -> [String] {
+        ((try? store.load(projectID).fileOrder) ?? []).compactMap { try? store.read(file: $0, in: projectID) }
+    }
+
+    /// The packages pinned in `directory`; none when it has no readable `Packages.resolved`.
+    public static func pins(in directory: URL) -> PackagesResolved { (try? PackagesResolved.load(from: directory)) ?? PackagesResolved() }
 
     /// How many files differ between the project now and checkpoint `id`: sources, assets and `Packages.resolved`
     /// that are changed, added or removed since.
@@ -303,7 +316,7 @@ public struct AgentSnapshotStore {
         } catch { throw AgentSnapshotError.corrupt("order.json: \(error.localizedDescription)") }
         var sources: [(name: String, contents: String)] = []
         for name in order {
-            try ProjectStore.validateFileName(name, existing: sources.map(\.name))
+            try store.checkFileName(name, existing: sources.map(\.name))
             sources.append((name, try String(contentsOf: dir.appendingPathComponent(name), encoding: .utf8)))
         }
         let isFull = hasMeta(n)

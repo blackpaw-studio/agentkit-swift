@@ -211,15 +211,14 @@ public final class AgentRunner {
     @ObservationIgnored var carriedRunningSeconds = 0.0
     @ObservationIgnored var askingSeconds = 0.0
     @ObservationIgnored let foregroundGate: (any AgentForegroundGate)?
-    /// The system prompt and tools every request of this run sends; a chat passes its thread's frozen pair.
+    /// The system prompt and tools every request of this run sends; a chat passes its thread's frozen pair, with the
+    /// chat's policy and prompt. The policy screens the model's calls; the prompt gives the seed's lead and the no-images line.
     @ObservationIgnored let prefix: AgentPrefix
     /// The system prompt as sent: the prefix's, plus `noImagesLine` for a model without image input. The model is fixed
     /// for a thread, so this stays the same on every request.
-    var system: String { model.supportsImages ? prefix.system : prefix.system + promptConfig.noImagesLine }
+    var system: String { model.supportsImages ? prefix.system : prefix.system + prefix.prompt.noImagesLine }
     /// The app's names; the context guard logs under its subsystem.
     @ObservationIgnored let identity: AgentIdentity
-    /// The app's prompt text beyond the frozen prefix: the seed's lead and the no-images line.
-    @ObservationIgnored let promptConfig: AgentPromptConfig
     @ObservationIgnored let guardLog: Logger
     nonisolated public static let noImagesLine = "\n\nThis model can't see images: screenshots and attached images aren't sent to you. "
         + "The run tool still runs the app and returns its text and screen summary."
@@ -256,9 +255,9 @@ public final class AgentRunner {
                 web: AgentWeb? = nil, requestStart: Int = 0, prefix: AgentPrefix = .current,
                 dropsMismatchedThinking: Bool = false, attachments: AttachmentExpander? = nil,
                 screenshots: ScreenshotExpander? = nil, test: AgentTestHandler? = nil,
-                identity: AgentIdentity = AgentIdentity(), prompt: AgentPromptConfig = AgentPromptConfig()) {
+                identity: AgentIdentity = AgentIdentity()) {
         self.runTests = test
-        self.identity = identity; self.promptConfig = prompt
+        self.identity = identity
         self.guardLog = Logger(subsystem: identity.logSubsystem, category: Self.guardLogCategory)
         self.attachments = attachments; self.screenshotExpander = screenshots
         self.web = web; self.requestStart = requestStart
@@ -339,7 +338,7 @@ public final class AgentRunner {
             messages = thread
         } else {
             messages = [AgentMessage(role: .user, content: [.text(Self.seed(
-                prompt, files: executor.fileNames(), approvedDomains: executor.approvedDomains(), lead: promptConfig.seedLead))])]
+                prompt, files: executor.fileNames(), approvedDomains: executor.approvedDomains(), lead: prefix.prompt.seedLead))])]
         }
         var state = loopSnapshot
         var resuming = pause
@@ -800,6 +799,10 @@ public final class AgentRunner {
         }
     }
 
+    /// The project's file names, as the first message lists them.
+    public func projectFileNames() -> [String] { executor.fileNames() }
+
+    /// The first message: `lead` (the prompt's `seedLead`), the request and the project's files.
     static func seed(_ prompt: String, files: [String], approvedDomains: [String],
                      lead: String = AgentPromptConfig().seedLead) -> String {
         let listing = "\(lead)\n\n\(prompt)\n\nThe project currently contains these files:\n"

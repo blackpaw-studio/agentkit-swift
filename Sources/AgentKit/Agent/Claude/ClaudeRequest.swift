@@ -152,6 +152,11 @@ public enum ClaudeRequest {
         return Set(strict)
     }
 
+    /// What the strict schemas at `indices` cost together.
+    static func strictBudget(of tools: [ToolSpec], at indices: Set<Int>) -> StrictSchemaBudget {
+        indices.reduce(StrictSchemaBudget()) { $0 + StrictSchemaBudget(schema: closed(tools[$1].inputSchema)) }
+    }
+
     private static func encode(_ tool: ToolSpec, strict: Bool, cached: Bool, cacheControl: JSONValue) -> JSONValue {
         var members: [JSONValue.Member] = [
             .init(key: "name", value: .string(tool.name)),

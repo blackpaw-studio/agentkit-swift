@@ -15,10 +15,19 @@ public struct ProjectStore {
     private let didChangeProjects: @Sendable () -> Void
     /// The global default SDK, read when a project is created so the project keeps it from then on.
     private let defaultSDKVersion: @Sendable () -> String
+    /// File names (compared without case) no project file may have, besides the tests build's own main: the app keeps them
+    /// for sources it adds to every build. Every name the store takes is checked against them.
+    public let reservedFileNames: [String]
+    /// The app's own name for `.supplied`: projects created here are saved under it, and manifests that use it open as
+    /// `.supplied`. Nil saves them as `supplied`, and an unknown template name fails to load, as it always has.
+    private let suppliedTemplateName: String?
 
     public init(root: URL, makeUUID: @escaping () -> UUID = UUID.init, now: @escaping () -> Date = Date.init,
                 didChangeProjects: @escaping @Sendable () -> Void = {},
-                defaultSDKVersion: @escaping @Sendable () -> String = { BuildSettings.legacySDKVersion }) {
+                defaultSDKVersion: @escaping @Sendable () -> String = { BuildSettings.legacySDKVersion },
+                reservedFileNames: [String] = [], suppliedTemplateName: String? = nil) {
+        self.reservedFileNames = reservedFileNames
+        self.suppliedTemplateName = suppliedTemplateName
         self.didChangeProjects = didChangeProjects
         self.defaultSDKVersion = defaultSDKVersion
         self.root = root
@@ -29,17 +38,28 @@ public struct ProjectStore {
     // MARK: Projects
 
     /// `isAutomaticName` marks a placeholder name the agent may replace (see `applyAgentName`).
-    public func create(name: String, isAutomaticName: Bool = false, template: ProjectTemplate = .blank) throws -> Project {
+    /// `files` replaces the template's own (a `.supplied` project's come from the app); each name is checked like any
+    /// other file's, before anything is written.
+    public func create(name: String, isAutomaticName: Bool = false, template: ProjectTemplate = .blank,
+                       files: [(name: String, contents: String)]? = nil) throws -> Project {
         let trimmed = try Self.validName(name)
+        let files = files ?? template.files
+        guard !files.isEmpty else { throw ProjectStoreError.noFiles }
+        var accepted: [String] = []
+        for file in files {
+            try checkFileName(file.name, existing: accepted)
+            accepted.append(file.name)
+        }
         let id = makeUUID()
         let project = Project(id: id, name: trimmed, displayName: trimmed,
                               bundleID: Self.bundleID(for: id),
-                              fileOrder: template.files.map(\.name),
+                              fileOrder: accepted,
                               nameIsAutomatic: isAutomaticName, template: template,
-                              build: BuildSettings.default.withSDKVersion(defaultSDKVersion()))
+                              build: BuildSettings.default.withSDKVersion(defaultSDKVersion()),
+                              suppliedTemplateName: template == .supplied ? suppliedTemplateName : nil)
         let dir = directory(id)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        for file in template.files {
+        for file in files {
             try Data(file.contents.utf8).write(to: dir.appendingPathComponent(file.name), options: .atomic)
         }
         try saveManifest(project)
@@ -234,7 +254,7 @@ public struct ProjectStore {
 
     public func addFile(_ id: UUID, name: String, contents: String = "") throws -> Project {
         var project = try load(id)
-        try Self.validateFileName(name, existing: project.fileOrder)
+        try checkFileName(name, existing: project.fileOrder)
         try Data(contents.utf8).write(to: directory(id).appendingPathComponent(name), options: .atomic)
         project.fileOrder.append(name)
         try saveManifest(project)
@@ -244,7 +264,7 @@ public struct ProjectStore {
     public func renameFile(_ id: UUID, from old: String, to new: String) throws -> Project {
         var project = try load(id)
         guard let index = project.fileOrder.firstIndex(of: old) else { throw ProjectStoreError.fileNotFound(old) }
-        try Self.validateFileName(new, existing: project.fileOrder.filter { $0 != old })
+        try checkFileName(new, existing: project.fileOrder.filter { $0 != old })
         let dir = directory(id)
         try FileManager.default.moveItem(at: dir.appendingPathComponent(old), to: dir.appendingPathComponent(new))
         project.fileOrder[index] = new
@@ -273,12 +293,12 @@ public struct ProjectStore {
     }
 
     public func read(file: String, in id: UUID) throws -> String {
-        try Self.validateFileName(file, existing: [])
+        try checkFileName(file, existing: [])
         return try String(contentsOf: directory(id).appendingPathComponent(file), encoding: .utf8)
     }
 
     public func write(file: String, contents: String, in id: UUID) throws {
-        try Self.validateFileName(file, existing: [])
+        try checkFileName(file, existing: [])
         try Data(contents.utf8).write(to: directory(id).appendingPathComponent(file), options: .atomic)
     }
 
@@ -286,14 +306,14 @@ public struct ProjectStore {
 
     /// Reads an app file or a `Tests/` file.
     public func read(path raw: String, in id: UUID) throws -> String {
-        let path = try ProjectPath(raw)
+        let path = try projectPath(raw)
         return try String(contentsOf: directory(id).appendingPathComponent(path.path), encoding: .utf8)
     }
 
     /// Writes an existing app file, or creates or replaces a `Tests/` file. A test file is refused when it is named
     /// like an app file or declares `@main`.
     public func write(path raw: String, contents: String, in id: UUID) throws {
-        let path = try ProjectPath(raw)
+        let path = try projectPath(raw)
         guard case .test(let name) = path else { return try write(file: path.fileName, contents: contents, in: id) }
         let appFiles = try load(id).fileOrder
         guard !appFiles.contains(where: { $0.caseInsensitiveCompare(name) == .orderedSame }) else {
@@ -307,7 +327,7 @@ public struct ProjectStore {
 
     /// Deletes a `Tests/` file. App files go through `deleteFile`, which also updates the manifest.
     public func delete(path raw: String, in id: UUID) throws {
-        let path = try ProjectPath(raw)
+        let path = try projectPath(raw)
         guard path.isTest else { _ = try deleteFile(id, name: path.fileName); return }
         let url = directory(id).appendingPathComponent(path.path)
         guard FileManager.default.fileExists(atPath: url.path) else { throw ProjectStoreError.fileNotFound(path.path) }
@@ -318,7 +338,7 @@ public struct ProjectStore {
     public func testFiles(of id: UUID) throws -> [String] {
         let folder = directory(id).appendingPathComponent(ProjectLayout.testsFolder, isDirectory: true)
         guard FileManager.default.fileExists(atPath: folder.path) else { return [] }
-        return try swiftFiles(in: folder).filter { (try? ProjectPath("\(ProjectLayout.testsFolder)/\($0)")) != nil }
+        return try swiftFiles(in: folder).filter { (try? projectPath("\(ProjectLayout.testsFolder)/\($0)")) != nil }
             .sorted().map { "\(ProjectLayout.testsFolder)/\($0)" }
     }
 
@@ -328,7 +348,7 @@ public struct ProjectStore {
     public func replaceSources(of id: UUID, with sources: [(name: String, contents: String)]) throws -> Project {
         var accepted: [String] = []
         for source in sources {
-            try Self.validateFileName(source.name, existing: accepted)
+            try checkFileName(source.name, existing: accepted)
             accepted.append(source.name)
         }
         var project = try readManifest(in: directory(id))
@@ -417,7 +437,9 @@ public struct ProjectStore {
     public func directory(_ id: UUID) -> URL { root.appendingPathComponent(id.uuidString) }
 
     private func readManifest(in dir: URL) throws -> Project {
-        try Self.decoder.decode(Project.self, from: Data(contentsOf: dir.appendingPathComponent(Self.manifestName)))
+        let decoder = Self.decoder
+        if let suppliedTemplateName { decoder.userInfo[Project.suppliedTemplateNameKey] = suppliedTemplateName }
+        return try decoder.decode(Project.self, from: Data(contentsOf: dir.appendingPathComponent(Self.manifestName)))
     }
 
     private func saveManifest(_ project: Project) throws {
@@ -436,14 +458,25 @@ public struct ProjectStore {
         return trimmed
     }
 
-    public static func validateFileName(_ name: String, existing: [String]) throws {
+    /// `validateFileName` with this store's reserved names.
+    func checkFileName(_ name: String, existing: [String]) throws {
+        try Self.validateFileName(name, existing: existing, reserved: reservedFileNames)
+    }
+
+    /// Parses an app or `Tests/` path the way this store does, reserved names included.
+    public func projectPath(_ raw: String) throws -> ProjectPath { try ProjectPath(raw, reserved: reservedFileNames) }
+
+    public static func validateFileName(_ name: String, existing: [String], reserved: [String] = []) throws {
         let stem = name.dropLast(".swift".count)
         guard name.hasSuffix(".swift"), !stem.isEmpty,
               !name.hasPrefix("."), !name.contains("/"), !name.contains(".."),
               !name.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) })
         else { throw ProjectStoreError.invalidFileName(name) }
         // The tests build writes its generated main under this name; an app file of it would be dropped silently.
-        if name.caseInsensitiveCompare(ProjectLayout.testMainFileName) == .orderedSame { throw ProjectStoreError.invalidFileName(name) }
+        // Likewise any name the app reserves for a source it adds to every build, which the agent must never see or touch.
+        if ([ProjectLayout.testMainFileName] + reserved).contains(where: { name.caseInsensitiveCompare($0) == .orderedSame }) {
+            throw ProjectStoreError.invalidFileName(name)
+        }
         if existing.contains(where: { $0.caseInsensitiveCompare(name) == .orderedSame }) {
             throw ProjectStoreError.duplicateFileName(name)
         }
