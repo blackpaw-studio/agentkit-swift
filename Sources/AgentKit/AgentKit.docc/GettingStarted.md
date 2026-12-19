@@ -8,11 +8,13 @@ An agent run needs four things from the host: a place to keep projects, a way to
 
 ### Add the package
 
+AgentKit requires Swift 6.4 or later (Xcode 27 or later), iOS 17 or macOS 14.
+
 Pin an exact version in `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/blackpaw-studio/agentkit-swift.git", exact: "0.1.1"),
+    .package(url: "https://github.com/blackpaw-studio/agentkit-swift.git", exact: "0.1.2"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [

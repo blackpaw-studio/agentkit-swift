@@ -9,7 +9,7 @@ Documentation: <https://blackpaw-studio.github.io/agentkit-swift/documentation/a
 ## Requirements
 
 - iOS 17 or macOS 14 and later
-- Swift 6.0 tools (the package builds in Swift 5 language mode)
+- Swift 6.4 tools, Xcode 27 or later (the package builds in Swift 5 language mode)
 - One dependency, [SwiftSoup](https://github.com/scinfu/SwiftSoup), pinned at 2.14.5, which parses the pages `read_page` fetches
 
 ## Installation
@@ -18,7 +18,7 @@ Add the package at an exact version in `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/blackpaw-studio/agentkit-swift.git", exact: "0.1.1"),
+    .package(url: "https://github.com/blackpaw-studio/agentkit-swift.git", exact: "0.1.2"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [
