@@ -138,7 +138,8 @@ public struct AgentOpenRequest: Codable, Equatable, Sendable {
     }
 }
 
-/// The persisted chat for one project (`agent/thread.json`). The messages are exactly what was sent.
+/// The persisted chat for one project (`agent/thread.json`). The messages are exactly what was sent, so a thread
+/// resumes where it stopped, and each finished request has an ``AgentRequestSummary`` in `requests`.
 public struct AgentThread: Equatable, Sendable {
     public static let currentSchema = 1
 

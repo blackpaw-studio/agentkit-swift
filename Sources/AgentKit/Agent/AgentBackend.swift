@@ -1,6 +1,11 @@
 import Foundation
 
+/// One model provider's side of a conversation: sends the system prompt, messages and tools, streams the reply through
+/// `onDelta` and returns the finished turn. ``AgentBackendFactory`` makes the real ones; ``ScriptedBackend`` is the test double.
+/// A backend owns its API key, so the key never reaches the chat or the runner.
 public protocol AgentBackend: Sendable {
+    /// Runs one model turn. Throws what the provider or the network reports; the retry policy sits in a wrapper
+    /// (``RetryingBackend``), not here.
     func turn(system: String, messages: [AgentMessage], tools: [ToolSpec],
               onDelta: @Sendable (AgentDelta) -> Void) async throws -> AgentTurn
 

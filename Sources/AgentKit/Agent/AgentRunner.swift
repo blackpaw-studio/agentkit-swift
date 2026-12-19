@@ -15,6 +15,9 @@ public typealias AgentQuestionHandler = @MainActor (AgentQuestionBatch) async th
 
 /// Drives one agent run: model turn, tools, build, fix, until a terminal `Outcome`.
 /// All state is mutated on the main actor, so views can observe it directly.
+///
+/// An app rarely makes one: ``AgentChat`` makes a runner for each request and keeps the latest as
+/// ``AgentChat/currentRunner``, whose `phase`, `log` and `usage` drive a progress view.
 @MainActor @Observable
 public final class AgentRunner {
 
@@ -28,9 +31,13 @@ public final class AgentRunner {
         case leftOpen
     }
 
+    /// How a request ended.
     public enum Outcome: Equatable, Sendable {
+        /// The agent finished and its last build compiled; `launched` says whether the final check ran the app.
         case succeeded(launched: Bool)
+        /// The agent stopped with the build still failing.
         case failedBuilds([Diagnostic])
+        /// The agent used up its turns (`Caps`).
         case turnLimit
         case refused(category: String?)
         /// The provider rejected the saved key.
@@ -51,6 +58,7 @@ public final class AgentRunner {
         case contextFull
     }
 
+    /// What the runner is doing now, for a progress view.
     public enum Phase: Equatable, Sendable {
         case idle
         case thinking(turn: Int)

@@ -1,6 +1,7 @@
 import Foundation
 
-/// Persisted manifest for one on-device project (`project.json`).
+/// Persisted manifest for one on-device project (`project.json`). ``ProjectStore`` reads and writes it; the project's
+/// Swift files sit beside it in the same folder.
 public struct Project: Codable, Equatable, Sendable, Identifiable {
     public let id: UUID
     public var name: String

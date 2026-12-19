@@ -4,11 +4,16 @@ import Foundation
 /// own provider's key, so a key can only ever go to its own provider's host.
 public enum AgentBackendFactory {
     public enum Failure: Error, Equatable, Sendable {
+        /// No key for the model's provider.
         case missingKey(ModelProvider)
+        /// A `.custom` model, but no custom endpoint is configured.
         case noCustomEndpoint
+        /// The custom endpoint's URL fails `EndpointURLValidator`.
         case invalidEndpoint
     }
 
+    /// The backend for `model`. `keys` is asked only for the model's own provider; a custom endpoint may have an empty
+    /// key (a local server). Throws a `Failure` rather than returning a backend that would fail on its first request.
     public static func make(model: AgentModel, keys: (ModelProvider) -> String?, custom: CustomEndpointConfig?,
                             transport: any HTTPTransport) throws(Failure) -> any AgentBackend {
         let key = keys(model.provider)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
