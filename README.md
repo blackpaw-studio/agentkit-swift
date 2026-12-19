@@ -1,38 +1,110 @@
 # AgentKit
 
-The AI agent behind [Appwright](https://github.com/blackpaw-studio/appwright), as a Swift package: the agent
-loop, the model providers (Anthropic, OpenAI-compatible and the rest), threads and settings, the tools and
-their checks, attachments, assets, web pages and search, Swift packages, tests, and the project files the
-tools work on.
+AgentKit is the on-device coding agent loop from [Appwright](https://github.com/blackpaw-studio/appwright), as a Swift package. A person describes an app in a chat. The agent reads and writes the project's Swift files, builds them, runs the result and reads the diagnostics until the request is done.
 
-Licensed AGPL-3.0-only (see LICENSE and NOTICE).
+It covers the agent loop and its tools, a file-backed project store with checkpoints and undo, model providers with bring-your-own-key handling, and a tool policy that limits what a run may do. It does not compile or run anything itself: the host app supplies the build step.
 
-## Products
+Documentation: <https://blackpaw-studio.github.io/agentkit-swift/documentation/agentkit/>
 
-- `AgentKit`: the agent and its tools.
-- `AgentActivityModel`: the Live Activity state, for an app and its widget extension.
+## Requirements
 
-## Using it in an app
+- iOS 17 or macOS 14 and later
+- Swift 6.0 tools (the package builds in Swift 5 language mode)
+- One dependency, [SwiftSoup](https://github.com/scinfu/SwiftSoup), pinned at 2.14.5, which parses the pages `read_page` fetches
 
-The app supplies what differs between apps. Defaults reproduce Appwright's.
+## Installation
 
-- `AgentIdentity`: app name, link scheme and host, log subsystem, web User-Agent, Keychain service names.
-- `AgentPromptConfig`: the system prompt, the build-unavailable note, the no-images line and the seed lead.
-- Behaviour stays injected: building (`AgentBuilding`), packages (`AgentPackageManaging`), symbol lookup, the
-  test run and the package compile step (`PackageModuleArguments`).
+Add the package at an exact version in `Package.swift`:
 
 ```swift
-let identity = AgentIdentity(appName: "MyApp", linkScheme: "myapp", logSubsystem: "com.example.myapp",
-                             webUserAgent: "MyApp/1", keychainServicePrefix: "com.example.myapp")
-let chat = AgentChat(store: store, projectID: id, builder: builder, isKnownSymbol: isKnown,
-                     backend: makeBackend, identity: identity, prompt: AgentPromptConfig())
+dependencies: [
+    .package(url: "https://github.com/blackpaw-studio/agentkit-swift.git", exact: "0.1.0"),
+],
+targets: [
+    .target(name: "MyApp", dependencies: [
+        .product(name: "AgentKit", package: "agentkit-swift"),
+    ]),
+]
 ```
 
-Apps import `AgentKit` explicitly; nothing is re-exported.
+There are two library products:
 
-## Tests
+- `AgentKit`: the agent, its tools, the project store and the providers.
+- `AgentActivityModel`: the Live Activity state, for an app and its widget extension.
 
-`swift test`. Goldens under `Tests/AgentKitTests/Fixtures` pin the tool list, the encoded requests and the
-prompt; re-record one only for a deliberate change with `GOLDEN_RECORD=1 swift test --filter <suite>`.
+Import `AgentKit` explicitly where you use it; nothing is re-exported.
 
-`docs/moved-files.txt` maps every file to where it lived in Appwright.
+## Quick start
+
+```swift
+import AgentKit
+import Foundation
+
+struct MyBuilder: AgentBuilding {
+    func build(projectID: UUID) async -> AgentBuildResult {
+        .unavailable("This device can't build yet.")   // call your compiler here
+    }
+}
+
+struct UnavailableBackend: AgentBackend {
+    let reason: any Error
+    func turn(system: String, messages: [AgentMessage], tools: [ToolSpec],
+              onDelta: @Sendable (AgentDelta) -> Void) async throws -> AgentTurn {
+        throw reason
+    }
+}
+
+@MainActor
+func firstRequest(apiKey: String) async throws {
+    let store = ProjectStore(root: URL.documentsDirectory.appending(path: "Projects"))
+    let project = try store.create(name: "Tally", template: .blank)
+    let chat = AgentChat(
+        store: store, projectID: project.id, builder: MyBuilder(),
+        isKnownSymbol: { _ in true },
+        backend: { model in
+            do {
+                return try AgentBackendFactory.make(model: model, keys: { _ in apiKey }, custom: nil,
+                                                    transport: URLSessionTransport())
+            } catch {
+                return UnavailableBackend(reason: error)
+            }
+        })
+    let summary = try await chat.send("Build a tally counter with a reset button.",
+                                      model: "claude-sonnet-5-5", provider: .anthropic)
+    print(summary.outcome, summary.filesChanged)
+}
+```
+
+`AgentChat` keeps the conversation, takes a checkpoint of the files before each request and runs the request on an `AgentRunner`. `chat.undo()` puts the files back.
+
+## Key concepts
+
+**The agent.** `AgentChat` is one conversation for one project. `AgentRunner` drives a single request: a model turn, the tool calls it asks for, a build, and a fix, until it ends with an `AgentRunner.Outcome`. The agent can stop to ask the user a question; the chat holds the request until you pass the answers to `answer(_:)`.
+
+**Tools.** `AgentTools` defines what the model may call: reading, writing and editing files, building and running the app, assets, Swift packages from GitHub, web pages and search, and a few reference tools. `ToolValidator` checks every call before anything runs.
+
+**The tool policy.** A `ToolPolicy` narrows the tools for one app: which tool names are offered, whether a call to an unoffered tool is refused, path prefixes (such as `Tests/`) that are read-only, a cap on web address length, and which effects leave the last build stale. For Claude-format requests the API allows at most 20 strict tools; AgentKit stays within that itself, and `StrictToolCheck.problems(for:)` checks a policy against it in your tests.
+
+**Identity and prompt.** `AgentIdentity` holds the names an app gives the agent: its name, link scheme, log subsystem, web User-Agent and Keychain service prefix. `AgentPromptConfig` holds the system prompt and the other instructions. The defaults are Appwright's, so a second app sets its own.
+
+**Providers and bring-your-own-key.** AgentKit ships no key and runs no server. `AgentBackendFactory` builds the backend for a model's provider (Anthropic, OpenAI, DeepSeek, OpenRouter or a custom endpoint), reads only that provider's key, and wraps it in retry with backoff. The host stores the keys, behind `AgentKeyStoring`. A key is only ever sent to its own provider's host.
+
+**Projects.** `ProjectStore` keeps each project as a folder on disk. `AgentSnapshotStore` keeps the checkpoints behind undo and restore.
+
+## Consumers
+
+- [Appwright](https://github.com/blackpaw-studio/appwright), where the package was extracted from.
+
+## Development
+
+`swift build` and `swift test`. Goldens under `Tests/AgentKitTests/Fixtures` pin the tool list, the encoded requests and the prompt; re-record one only for a deliberate change with `GOLDEN_RECORD=1 swift test --filter <suite>`.
+
+`scripts/build-docs.sh` builds the documentation site locally (macOS with Xcode). `docs/moved-files.txt` maps every file to where it lived in Appwright.
+
+## License
+
+AGPL-3.0-only. See `LICENSE` and `NOTICE`.
+
+## Contributing
+
+Bug reports and questions go in [GitHub issues](https://github.com/blackpaw-studio/agentkit-swift/issues).
