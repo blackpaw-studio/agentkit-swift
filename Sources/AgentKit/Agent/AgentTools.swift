@@ -1,5 +1,7 @@
 import Foundation
 
+/// A tool call that passed validation: the tool and its checked arguments. Names, paths and addresses in it are already
+/// validated. See ``ToolValidator/validate(name:input:offering:)``.
 public enum ToolCall: Equatable, Sendable {
     case listFiles
     case readFile(name: String)
@@ -290,11 +292,13 @@ public enum AgentTools {
     }
 }
 
+/// Why a tool call's input was refused. The message is written for the model, which sees it as the tool's answer.
 public struct ToolInputError: Error, Equatable, Sendable {
     public let message: String
     public init(_ message: String) { self.message = message }
 }
 
+/// Turns the model's tool input into a typed ``ToolCall``, or says what is wrong with it.
 public enum ToolValidator {
     /// The number as an `Int` only if it is exactly one (`6`, `6.0` and `6e0` are; `5.7` and `1e30` are not).
     private static func exactInteger(_ value: JSONValue) -> Int? {

@@ -1,14 +1,17 @@
 import Foundation
 
+/// How a build ended.
 public enum AgentBuildResult: Equatable, Sendable {
     case succeeded
+    /// The compiler's errors, ready to show the agent.
     case failed([Diagnostic])
     /// The build couldn't run: another build is busy, a restart is required, and so on.
     case unavailable(String)
 }
 
-/// Compiles a project. The host adapts `BuildService` to this; tests use a fake.
+/// Compiles a project: the host's way of building, which AgentKit doesn't provide. The host adapts `BuildService` to this; tests use a fake.
 public protocol AgentBuilding: Sendable {
+    /// Compiles the project's current files. A result other than `.succeeded` goes back to the agent as the tool's answer.
     func build(projectID: UUID) async -> AgentBuildResult
     /// The build plus the package modules it compiled (reused ones aren't listed). Builders without packages keep the default.
     func buildReport(projectID: UUID) async -> AgentBuildReport

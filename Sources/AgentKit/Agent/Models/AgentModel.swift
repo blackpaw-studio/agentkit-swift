@@ -1,6 +1,8 @@
 import Foundation
 
-/// Who serves a model. The wire format and host follow from this (`AgentBackendFactory`).
+/// Who serves a model. The wire format and host follow from this (`AgentBackendFactory`): Anthropic and DeepSeek speak
+/// Claude Messages, OpenAI and OpenRouter speak OpenAI Chat Completions, and a custom endpoint speaks whichever its
+/// config says.
 public enum ModelProvider: String, Codable, CaseIterable, Sendable {
     case anthropic, openai, deepseek, openrouter, custom
 
