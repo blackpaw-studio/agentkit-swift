@@ -15,7 +15,7 @@ The main pieces:
 - **Projects.** ``ProjectStore`` keeps projects as plain folders on disk. ``AgentSnapshotStore`` keeps checkpoints of them.
 - **Providers.** ``AgentBackendFactory`` picks the wire format and host for a model. The user brings their own API key; the package never ships one.
 
-The package has two library products: `AgentKit`, documented here, and `AgentActivityModel`, the Live Activity state for an app and its widget extension. It requires iOS 17 or macOS 14 and Swift 6 tooling.
+The package has two library products: `AgentKit`, documented here, and `AgentActivityModel`, the Live Activity state for an app and its widget extension. It requires iOS 17 or macOS 14 and Swift 6.4 tooling (Xcode 27 or later).
 
 ## Topics
 
