@@ -1,15 +1,10 @@
 AgentKit
-Copyright (C) 2026 Blackpaw Studio
+Copyright 2026 Blackpaw Studio
 
-License
--------
-AgentKit is licensed under the GNU Affero General Public License version 3 only (AGPL-3.0-only); the
-full text is in LICENSE. It was extracted from Appwright (https://github.com/blackpaw-studio/appwright),
-which is licensed the same way.
-
-This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
-even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
-Affero General Public License for more details.
+This product is licensed under the Apache License, Version 2.0; the full text is in LICENSE.
+It was extracted from Appwright (https://github.com/blackpaw-studio/appwright), which remains
+licensed under AGPL-3.0-only. AgentKit 0.1.0 was published under AGPL-3.0-only; later versions
+are Apache-2.0.
 
 Third-party components
 ----------------------

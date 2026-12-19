@@ -103,7 +103,7 @@ func firstRequest(apiKey: String) async throws {
 
 ## License
 
-AGPL-3.0-only. See `LICENSE` and `NOTICE`.
+Apache-2.0. See `LICENSE` and `NOTICE`. Version 0.1.0 was published under AGPL-3.0-only; later versions are Apache-2.0.
 
 ## Contributing
 
