@@ -36,8 +36,9 @@ if ! xcodebuild docbuild \
 fi
 
 # DocC's own diagnostics for the AgentKit target. Compiler warnings and the dependencies' docs aren't in this file.
-DIAGNOSTICS="$DERIVED/Build/Intermediates.noindex/AgentKit.build/Debug/AgentKit-t.build/AgentKit-diagnostics.json"
-[ -f "$DIAGNOSTICS" ] || { echo "no DocC diagnostics file at $DIAGNOSTICS" >&2; exit 1; }
+# Found by name: the intermediate folder layout varies between Xcode versions.
+DIAGNOSTICS="$(find "$DERIVED/Build/Intermediates.noindex" -name 'AgentKit-diagnostics.json' -print -quit)"
+[ -n "$DIAGNOSTICS" ] && [ -f "$DIAGNOSTICS" ] || { echo "no AgentKit DocC diagnostics file under $DERIVED" >&2; exit 1; }
 python3 -I - "$DIAGNOSTICS" <<'PY'
 import json, sys
 found = json.load(open(sys.argv[1]))["diagnostics"]
