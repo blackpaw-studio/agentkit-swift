@@ -7,6 +7,7 @@ let package = Package(
     products: [
         .library(name: "AgentKit", targets: ["AgentKit"]),
         .library(name: "AgentActivityModel", targets: ["AgentActivityModel"]),
+        .library(name: "AgentKitUI", targets: ["AgentKitUI"]),
     ],
     dependencies: [
         // Parses fetched pages for read_page. Pinned exactly.
@@ -17,8 +18,16 @@ let package = Package(
         .target(name: "AgentKit",
                 dependencies: ["AgentActivityModel", .product(name: "SwiftSoup", package: "SwiftSoup")],
                 swiftSettings: [.swiftLanguageMode(.v5)]),
+        // The agent chat UI. Swift 6 language mode; AgentKit itself stays in v5 and never depends on this target.
+        .target(name: "AgentKitUI", dependencies: ["AgentKit"], swiftSettings: [.swiftLanguageMode(.v6)]),
         .testTarget(name: "AgentKitTests", dependencies: ["AgentKit"],
                     resources: [.copy("Fixtures")],
                     swiftSettings: [.swiftLanguageMode(.v5)]),
+        .testTarget(name: "AgentKitUITests", dependencies: ["AgentKitUI", "AgentKit"],
+                    swiftSettings: [.swiftLanguageMode(.v6)]),
+        // A minimal host: its own AgentChat, both slots, no NavigationStack. Compiles in Swift 6 so strict-concurrency
+        // warnings from AgentKit or AgentKitUI surface here.
+        .testTarget(name: "AgentKitUIHostTests", dependencies: ["AgentKitUI", "AgentKit"],
+                    swiftSettings: [.swiftLanguageMode(.v6)]),
     ]
 )
