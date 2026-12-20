@@ -42,7 +42,9 @@ extension AgentChatViewModel {
         return AgentSteerFollowUp.after(runner.outcome, leaving: runner.takeQueued())
     }
 
-    func apply(_ followUp: AgentSteerFollowUp) {
+    /// Applies what became of a request's undelivered steering text: nothing, back to the composer, or sent on as the
+    /// next request (which, if refused, goes back to the composer instead).
+    public func apply(_ followUp: AgentSteerFollowUp) {
         switch followUp {
         case .none: break
         case .returnToComposer(let text): returnedDraft = [returnedDraft, text].compactMap { $0 }.joined(separator: "\n\n")
