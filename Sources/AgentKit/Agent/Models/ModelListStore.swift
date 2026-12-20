@@ -34,7 +34,7 @@ public actor ModelListStore {
     private let client: ModelListClient
     private let clock: @Sendable () -> Date
 
-    public init(directory: URL, client: ModelListClient, clock: @escaping @Sendable () -> Date = Date.init) {
+    public init(directory: URL, client: ModelListClient, clock: @escaping @Sendable () -> Date = { Date() }) {
         self.directory = directory; self.client = client; self.clock = clock
     }
 

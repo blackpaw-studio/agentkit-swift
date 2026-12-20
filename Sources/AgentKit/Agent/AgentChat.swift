@@ -13,7 +13,7 @@ public final class AgentChat {
     public static func restoredNote(label: String) -> String {
         "Restored checkpoint '\(label)': the user reverted the project, so the files, assets and packages are back to that state."
     }
-    public static let undoNote = "The user reverted your last changes; files are back to the previous state."
+    public nonisolated static let undoNote = "The user reverted your last changes; files are back to the previous state."
 
     /// The chat so far; nil until it is loaded, started by `send`, or created by `newChat`.
     public internal(set) var thread: AgentThread?
@@ -95,7 +95,7 @@ public final class AgentChat {
     @ObservationIgnored let makeBackend: @MainActor (AgentModel) -> any AgentBackend
     /// A thread's provider and model ID as the model the runner uses: its window, prices and image support.
     @ObservationIgnored let resolveModel: @MainActor (ModelProvider, String) -> AgentModel
-    @ObservationIgnored let clock: () -> Date
+    @ObservationIgnored let clock: @Sendable () -> Date
     @ObservationIgnored private let caps: AgentRunner.Caps
     @ObservationIgnored private let onDelta: @MainActor (AgentDelta) -> Void
     @ObservationIgnored private let persist: (AgentThread) throws -> Void
@@ -144,7 +144,7 @@ public final class AgentChat {
                 isKnownSymbol: @escaping @Sendable (String) -> Bool,
                 backend: @escaping @MainActor (AgentModel) -> any AgentBackend,
                 resolveModel: @escaping @MainActor (ModelProvider, String) -> AgentModel = { ModelMetadataTable.resolve(provider: $0, id: $1) },
-                clock: @escaping () -> Date = Date.init, caps: AgentRunner.Caps = .init(),
+                clock: @escaping @Sendable () -> Date = { Date() }, caps: AgentRunner.Caps = .init(),
                 onDelta: @escaping @MainActor (AgentDelta) -> Void = { _ in },
                 prepare: (@MainActor () throws -> Void)? = nil,
                 persist: ((AgentThread) throws -> Void)? = nil,

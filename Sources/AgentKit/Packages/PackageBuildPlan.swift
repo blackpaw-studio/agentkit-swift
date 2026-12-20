@@ -109,7 +109,7 @@ extension PackageBuildPlan {
 
     /// Plans the modules the app's `imports` reach through the pinned `packages`. Nothing imported means no steps.
     public static func make(imports: Set<String>, packages: [PackageBuildInput], env: PackageBuildEnvironment,
-                            cacheRoot: URL, accessorSource: @escaping @Sendable (String) -> String = ResourceAccessor.source(bundleName:)) throws -> PackageBuildPlan {
+                            cacheRoot: URL, accessorSource: @escaping @Sendable (String) -> String = { ResourceAccessor.source(bundleName: $0) }) throws -> PackageBuildPlan {
         let byID = Dictionary(packages.map { ($0.identity, $0) }, uniquingKeysWith: { first, _ in first })
         var wanted: [PackageIdentity: [String]] = [:]
         for package in packages {

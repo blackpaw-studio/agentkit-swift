@@ -26,7 +26,7 @@ public struct WebPageReader: WebPageReading {
     /// `extractionBudget` bounds parse plus render of one page; `sleep` and `extract` are seams for tests.
     public init(fetcher: any WebPageFetching, cache: any WebPageCaching) {
         self.init(fetcher: fetcher, cache: cache, extractionBudget: .seconds(5),
-                  sleep: { try await Task.sleep(for: $0) }, extract: Self.extract)
+                  sleep: { try await Task.sleep(for: $0) }, extract: { Self.extract($0) })
     }
 
     init(fetcher: any WebPageFetching, cache: any WebPageCaching, extractionBudget: Duration,

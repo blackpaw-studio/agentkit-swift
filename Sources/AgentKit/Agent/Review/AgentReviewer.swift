@@ -27,7 +27,7 @@ public struct AgentReviewer: Sendable {
     private let backend: any AgentBackend
     private let clock: @Sendable () -> Date
 
-    public init(backend: any AgentBackend, clock: @escaping @Sendable () -> Date = Date.init) {
+    public init(backend: any AgentBackend, clock: @escaping @Sendable () -> Date = { Date() }) {
         self.backend = backend; self.clock = clock
     }
 
