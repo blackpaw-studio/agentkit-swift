@@ -208,6 +208,19 @@ private struct SettleTimeout: Error {}
         #expect(rig.summaries.first?.outcome == "cancelled")
     }
 
+    @Test func aBackgroundExpiryStopsTheRequestLikeCancelAndSaysSoInItsLog() async throws {
+        let rig = try Rig([.hang])
+        rig.type("slow one")
+        #expect(rig.model.send())
+        try await settle { rig.model.isUnderway }
+
+        rig.model.cancelRequest(reason: .backgroundExpired)
+        await rig.model.waitForRequest()
+        #expect(!rig.model.isRunning)
+        #expect(rig.summaries.first?.outcome == "cancelled")
+        #expect(rig.summaries.first?.log.contains { $0.kind == .stoppedInBackground } == true)
+    }
+
     // MARK: Retry, continue, answer, resume
 
     @Test func retryResumesAFailedRequestFromWhereItStopped() async throws {

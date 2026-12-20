@@ -135,6 +135,13 @@ extension AgentChatViewModel {
         chat.cancel()
     }
 
+    /// Stops the request for a reason other than the user's Cancel: the system ended the background task it ran under.
+    /// Like `cancel()`, but a review (which only reads) is left alone.
+    public func cancelRequest(reason: AgentCancelReason) {
+        sendTask?.cancel()
+        chat.cancel(reason: reason)
+    }
+
     /// The project is being deleted: stop the run and drop the chat without writing anything into its folder.
     public func discard() {
         sendTask?.cancel()
