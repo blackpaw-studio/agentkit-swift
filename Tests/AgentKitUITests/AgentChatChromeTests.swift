@@ -29,10 +29,19 @@ private func makeModel(host: PickerHost) throws -> AgentChatViewModel {
 }
 
 @MainActor @Suite struct AgentChatChromeTests {
-    @Test func theMoreMenuOffersChatsAndNewChatOnlyWithTheChatList() {
+    @Test func theMoreMenuOffersEachItemOnlyWithItsFeature() {
         #expect(AgentChatChrome.moreMenuItems(features: .all) == [.chats, .newChat, .undo])
-        #expect(AgentChatChrome.moreMenuItems(features: [.modelPicker, .networkApproval]) == [.undo])
-        #expect(AgentChatChrome.moreMenuItems(features: []) == [.undo])
+        #expect(AgentChatChrome.moreMenuItems(features: [.modelPicker, .networkApproval, .undo]) == [.undo])
+        #expect(AgentChatChrome.moreMenuItems(features: [.chatList]) == [.chats, .newChat])
+        #expect(AgentChatChrome.moreMenuItems(features: []).isEmpty)
+    }
+
+    @Test func theMoreButtonShowsOnlyWhenTheMenuHasItems() {
+        #expect(AgentChatChrome.showsMoreMenu(features: .all))
+        #expect(AgentChatChrome.showsMoreMenu(features: [.undo]))
+        #expect(AgentChatChrome.showsMoreMenu(features: [.chatList]))
+        #expect(!AgentChatChrome.showsMoreMenu(features: []))
+        #expect(!AgentChatChrome.showsMoreMenu(features: [.modelPicker, .networkApproval]))
     }
 
     @Test func theBadgeOpensTheModelListOnlyWhenTheFeatureTheChatAndTheHostAllowIt() {

@@ -2,9 +2,14 @@
 public enum AgentChatChrome {
     public enum MenuItem: Hashable, Sendable { case chats, newChat, undo }
 
-    /// The More menu's items, in order. The chat list switches off Chats and New Chat; Undo is always there.
+    /// The More menu's items, in order. `.chatList` adds Chats and New Chat; `.undo` adds Undo.
     public static func moreMenuItems(features: AgentChatFeatures) -> [MenuItem] {
-        features.contains(.chatList) ? [.chats, .newChat, .undo] : [.undo]
+        (features.contains(.chatList) ? [.chats, .newChat] : []) + (features.contains(.undo) ? [.undo] : [])
+    }
+
+    /// Whether the More button is drawn: only when the menu has something in it.
+    public static func showsMoreMenu(features: AgentChatFeatures) -> Bool {
+        !moreMenuItems(features: features).isEmpty
     }
 
     /// Whether the model badge opens the model list. Without `.modelPicker` it stays a read-only label.
