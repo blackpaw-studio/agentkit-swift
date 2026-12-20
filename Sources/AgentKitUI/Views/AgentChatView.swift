@@ -142,7 +142,7 @@ public struct AgentChatView<Toolbar: ToolbarContent, Status: View>: View {
         ContentUnavailableView {
             Label("Ask for Changes", systemImage: "sparkles")
         } description: {
-            Text("The agent reads this project, edits its files, builds it on this iPhone and fixes compile errors. You can undo each request.")
+            Text(AgentChatChrome.emptyIntro(features: features))
         } actions: {
             if model.offersAddingKey {
                 Button("Add an API key", systemImage: "key") { model.requestAPIKey() }.buttonStyle(.bordered)
@@ -174,23 +174,27 @@ public struct AgentChatView<Toolbar: ToolbarContent, Status: View>: View {
         if usesCustomHeader {
             ToolbarItem(placement: .principal) { customHeader }
         }
-        ToolbarItem(placement: .primaryAction) {
-            Menu("More", systemImage: "ellipsis") {
-                ForEach(AgentChatChrome.moreMenuItems(features: features), id: \.self) { item in
-                    switch item {
-                    case .chats:
-                        Button("Chats", systemImage: "bubble.left.and.text.bubble.right") { model.route = .chats }
-                    case .newChat:
-                        Button("New Chat", systemImage: "square.and.pencil") { model.route = .confirmNewChat }
-                            .disabled(!model.canStartNewChat)
-                    case .undo:
-                        Button("Undo Agent Changes", systemImage: "arrow.uturn.backward") { model.route = .confirmUndo }
-                            .disabled(!chat.canUndo)
-                    }
+        if AgentChatChrome.showsMoreMenu(features: features) {
+            ToolbarItem(placement: .primaryAction) { moreMenu }
+        }
+    }
+
+    private var moreMenu: some View {
+        Menu("More", systemImage: "ellipsis") {
+            ForEach(AgentChatChrome.moreMenuItems(features: features), id: \.self) { item in
+                switch item {
+                case .chats:
+                    Button("Chats", systemImage: "bubble.left.and.text.bubble.right") { model.route = .chats }
+                case .newChat:
+                    Button("New Chat", systemImage: "square.and.pencil") { model.route = .confirmNewChat }
+                        .disabled(!model.canStartNewChat)
+                case .undo:
+                    Button("Undo Agent Changes", systemImage: "arrow.uturn.backward") { model.route = .confirmUndo }
+                        .disabled(!chat.canUndo)
                 }
             }
-            .disabled(model.isRunning || model.pendingAsk != nil)
         }
+        .disabled(model.isRunning || model.pendingAsk != nil)
     }
 
     @ViewBuilder private var customHeader: some View {

@@ -9,6 +9,8 @@ public struct AgentChatFeatures: OptionSet, Sendable {
     public static let modelPicker = AgentChatFeatures(rawValue: 1 << 1)
     /// The card where the agent asks to use a network domain. Off: such a request is answered as denied.
     public static let networkApproval = AgentChatFeatures(rawValue: 1 << 2)
+    /// "Undo Agent Changes" in the More menu. Off: no Undo item, and no More menu at all when nothing else is in it.
+    public static let undo = AgentChatFeatures(rawValue: 1 << 3)
 
-    public static let all: AgentChatFeatures = [.chatList, .modelPicker, .networkApproval]
+    public static let all: AgentChatFeatures = [.chatList, .modelPicker, .networkApproval, .undo]
 }
