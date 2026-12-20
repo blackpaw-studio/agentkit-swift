@@ -14,7 +14,7 @@ Pin an exact version in `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/blackpaw-studio/agentkit-swift.git", exact: "0.1.2"),
+    .package(url: "https://github.com/blackpaw-studio/agentkit-swift.git", exact: "0.2.0"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [

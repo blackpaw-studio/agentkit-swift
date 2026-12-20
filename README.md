@@ -18,7 +18,7 @@ Add the package at an exact version in `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/blackpaw-studio/agentkit-swift.git", exact: "0.1.2"),
+    .package(url: "https://github.com/blackpaw-studio/agentkit-swift.git", exact: "0.2.0"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [
@@ -27,10 +27,11 @@ targets: [
 ]
 ```
 
-There are two library products:
+There are three library products:
 
 - `AgentKit`: the agent, its tools, the project store and the providers.
 - `AgentActivityModel`: the Live Activity state, for an app and its widget extension.
+- `AgentKitUI`: the SwiftUI agent chat (`AgentChatView`, driven by your `AgentChat` through an `AgentChatHost`). iOS only, built in Swift 6 language mode.
 
 Import `AgentKit` explicitly where you use it; nothing is re-exported.
 
