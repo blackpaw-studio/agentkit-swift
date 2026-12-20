@@ -57,6 +57,14 @@ private final class TestHost: AgentChatHost {
     func projectFilesChanged() { fileChanges += 1 }
 }
 
+/// A host that keeps its model alive, the way an app's chat session does.
+@MainActor
+private final class OwningHost: AgentChatHost {
+    var model: AgentChatViewModel?
+    var defaultModel: AgentModel? = ModelMetadataTable.resolve(provider: .anthropic, id: opus)
+    func hasKey(for ref: ModelRef) -> Bool { true }
+}
+
 private final class ModelBox: @unchecked Sendable {
     @MainActor weak var model: AgentChatViewModel?
 }
@@ -513,6 +521,39 @@ private struct SettleTimeout: Error {}
         #expect(try rig.store.load(rig.project.id).allowedDomains.isEmpty)
     }
 
+    // MARK: Answering in the window before the run exists
+
+    @Test func answeringAgainWhileTheHostIsStillStartingTheRequestDoesNotRunItTwice() async throws {
+        let first = try Rig([tools(network), done])
+        first.type("comics")
+        first.model.send()
+        try await settle { first.model.chat.pendingAsk?.approval != nil }
+        let url = AgentChat.threadURL(store: first.store, projectID: first.project.id)
+        let saved = try Data(contentsOf: url)
+        first.model.cancel()
+        await first.model.waitForRequest()
+        try saved.write(to: url)
+
+        let rig = try Rig([done], store: (first.store, first.project))
+        rig.model.load()
+        #expect(rig.model.chat.pendingAsk?.approval != nil)
+        rig.host.isStartHeld = true
+        let deny = [AgentAnswer(questionID: RequestNetworkAccess.questionID, choice: RequestNetworkAccess.deny)]
+        rig.model.answer(deny)
+        try await settle { rig.host.started == 1 }
+        #expect(!rig.model.isAnswerReady)  // Continue is off until the run exists
+        rig.model.answer(deny)  // a second tap
+        rig.model.features = [.chatList, .modelPicker]  // hiding the card denies it, which is another answer
+        for _ in 0..<100 { await Task.yield() }
+        #expect(rig.model.isRunning && rig.host.finished.isEmpty)
+
+        rig.host.isStartHeld = false
+        await rig.model.waitForRequest()
+        #expect(rig.host.started == 1 && rig.host.finished.count == 1)
+        #expect(rig.host.finished.first??.outcome == "answered")
+        #expect(rig.summaries.count == 1 && !rig.model.isRunning)
+    }
+
     // MARK: Lifetime
 
     @Test func droppingTheModelWhileTheAgentAsksCancelsTheRequest() async throws {
@@ -546,6 +587,33 @@ private struct SettleTimeout: Error {}
         }
         try await settle { weakModel == nil }
         try await settle { !chat.isReviewing }
+    }
+
+    @Test func droppingAHostThatOwnsItsModelWhileTheAgentAsksCancelsTheRequest() async throws {
+        let chat: AgentChat
+        weak var weakModel: AgentChatViewModel?
+        weak var weakHost: OwningHost?
+        do {
+            let store = ProjectStore(root: FileManager.default.temporaryDirectory.appendingPathComponent("VM-\(UUID().uuidString)"))
+            let project = try store.create(name: "T")
+            let backend = ScriptedBackend([tools(ask), done])
+            let box = ModelBox()
+            let built = AgentChat(store: store, projectID: project.id, builder: FakeBuilder(), isKnownSymbol: { _ in true },
+                                  backend: { _ in backend }, clock: { Date(timeIntervalSince1970: 5_000) },
+                                  onDelta: { delta in box.model?.receive(delta) })
+            let host = OwningHost()
+            let model = AgentChatViewModel(chat: built, host: host, store: store, projectID: project.id,
+                                           composer: AttachmentComposer(stagingRoot: FileManager.default.temporaryDirectory
+                                               .appendingPathComponent("vm-staging-\(UUID().uuidString)")))
+            box.model = model
+            host.model = model  // the host owns its model: host -> model, and the request must not close the loop
+            (chat, weakModel, weakHost) = (built, model, host)
+            model.draftText = "add a theme"
+            model.send()
+            try await settle { built.pendingAsk != nil }
+        }
+        try await settle { weakHost == nil && weakModel == nil }
+        try await settle { !chat.isBusy }
     }
 }
 

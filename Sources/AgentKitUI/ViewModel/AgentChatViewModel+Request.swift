@@ -67,16 +67,16 @@ extension AgentChatViewModel {
         didUndo = false
     }
 
-    /// Starts the request's task. The task holds this model only weakly while it waits (on the host, on the agent, on a
-    /// question), so dropping the last reference to the model cancels the request (see `deinit`); the host and the chat
-    /// it needs afterwards are captured instead.
+    /// Starts the request's task. The task holds the model and the host only weakly while it waits (on the agent, on a
+    /// question), so dropping the last reference to the model cancels the request (see `deinit`) even when the host
+    /// owns the model; the chat is captured instead.
     private func beginRequest(pending request: AgentChatPendingRequest, skippingLog: Int = 0,
                               _ body: @escaping (AgentChat) async throws -> AgentRequestSummary?) {
         prepareToStart()
         pending = request
         isRunning = true
-        let (chat, host, owner) = (chat, host, WeakModel(self))
-        sendTask = Task { await Self.perform(owner: owner, chat: chat, host: host, skippingLog: skippingLog, body) }
+        let (chat, owner) = (chat, WeakModel(self, host: host))
+        sendTask = Task { await Self.perform(owner: owner, chat: chat, skippingLog: skippingLog, body) }
     }
 
     /// Awaits the request in flight, if any. For hosts that sequence work after it, and for tests.
@@ -106,11 +106,16 @@ extension AgentChatViewModel {
                      skippingLog: failed.progress.log.count) { try await $0.retryFailed() }
     }
 
+    /// Whether `answer(_:)` can reach the agent now. A request continued after a relaunch is `isRunning` before its run
+    /// exists (the host is still starting it); answers sent in that window have nowhere to go, so the Continue button waits.
+    public var isAnswerReady: Bool { !isRunning || chat.isBusy }
+
     /// Answers the agent's questions. While its request is live this resumes it; after a relaunch it continues the
     /// paused request in a new run. Ignored with no question pending.
     public func answer(_ answers: [AgentAnswer]) {
         guard chat.pendingAsk != nil, unusableReason == nil else { return }
         if isRunning {
+            guard isAnswerReady else { return }  // the request's own `chat.answer` is about to deliver them
             Task { [weak self, chat] in
                 do { _ = try await chat.answer(answers) } catch { self?.handle(error) }
             }
@@ -172,37 +177,39 @@ extension AgentChatViewModel {
 
     // MARK: Request
 
-    /// A reference that doesn't keep the model alive.
+    /// References that keep neither the model nor its host alive: a host that owns its model would otherwise close the
+    /// loop host → model → task → host.
     struct WeakModel {
         weak var model: AgentChatViewModel?
-        init(_ model: AgentChatViewModel) { self.model = model }
+        weak var host: (any AgentChatHost)?
+        init(_ model: AgentChatViewModel, host: (any AgentChatHost)?) { (self.model, self.host) = (model, host) }
     }
 
     /// The request's task body. Every use of the model is a synchronous call on `owner.model` (nil once the model is gone),
-    /// never held across an `await`; what the awaits need (`chat`, `host`) is passed in. A request whose model is
-    /// released is cancelled by its `deinit`, and still tells the host it ended.
-    private static func perform(owner: WeakModel, chat: AgentChat, host: (any AgentChatHost)?, skippingLog: Int,
+    /// never held across an `await` (the host is held only for the length of one of its own calls); the chat is passed
+    /// in. A request whose model is released is cancelled by its `deinit`, and still tells the host, if it lives.
+    private static func perform(owner: WeakModel, chat: AgentChat, skippingLog: Int,
                                 _ body: (AgentChat) async throws -> AgentRequestSummary?) async {
         guard !Task.isCancelled else {
             owner.model?.finish()
-            await host?.requestDidFinish(nil)
+            await owner.host?.requestDidFinish(nil)
             return
         }
         owner.model?.prepareToRun(skippingLog: skippingLog)
-        await host?.requestWillStart()
+        await owner.host?.requestWillStart()
         owner.model?.startObserving()
         do {
             if let summary = try await body(chat) {
                 let steer = owner.model?.concludeRequest(summary)
-                await host?.requestDidFinish(summary)
+                await owner.host?.requestDidFinish(summary)
                 owner.model?.endWrapUp(steer)
             } else {
-                await returnSteer(owner: owner, host: host)
+                await returnSteer(owner: owner)
             }
         } catch {
             owner.model?.isTrackingLog = false
             owner.model?.handle(error)
-            await returnSteer(owner: owner, host: host)
+            await returnSteer(owner: owner)
         }
     }
 
@@ -238,9 +245,9 @@ extension AgentChatViewModel {
     }
 
     /// A request that ended without a summary (it failed before or during the run): its queued text goes back.
-    private static func returnSteer(owner: WeakModel, host: (any AgentChatHost)?) async {
+    private static func returnSteer(owner: WeakModel) async {
         let steer = owner.model?.beginWrapUp()
-        await host?.requestDidFinish(nil)
+        await owner.host?.requestDidFinish(nil)
         owner.model?.endWrapUp(steer)
     }
 

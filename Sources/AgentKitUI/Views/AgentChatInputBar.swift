@@ -93,7 +93,7 @@ struct AgentChatInputBar: View {
                 Text("Continue").frame(maxWidth: .infinity)
             }
             .chatPrimaryAction()
-            .disabled(!model.answerDraft.canContinue)
+            .disabled(!model.answerDraft.canContinue || !model.isAnswerReady)
         }
         .chatInputChrome()
     }
