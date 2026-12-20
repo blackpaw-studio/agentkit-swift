@@ -14,6 +14,7 @@ public struct AgentChatView<Toolbar: ToolbarContent, Status: View>: View {
     private let status: Status
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.agentChatTopOverlay) private var topOverlay
 
     public init(model: AgentChatViewModel, features: AgentChatFeatures = .all,
                 @ToolbarContentBuilder toolbar: () -> Toolbar, @ViewBuilder status: () -> Status) {
@@ -70,6 +71,7 @@ public struct AgentChatView<Toolbar: ToolbarContent, Status: View>: View {
                         AgentChatInputBar(model: model)
                     }
                 }
+                .overlay(alignment: .top) { topOverlay }
                 .navigationTitle("Agent")
                 .agentSubtitle(usesCustomHeader ? "" : headerSubtitle)
                 .navigationDestination(isPresented: route(.modelPicker)) { modelPicker }
