@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The live run log: one scannable row per step, turn headers between, and the text still streaming in.
 /// Meant to sit inside a `List` section.
-struct AgentLogView: View {
+public struct AgentLogView: View {
     let rows: [AgentLogRow]
     let stream: AgentStreamText
     /// What the agent is doing now; nil once the run is over (the live row disappears).
@@ -12,7 +12,13 @@ struct AgentLogView: View {
     static let liveRowID = "agent-live-row"
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    public init(rows: [AgentLogRow], stream: AgentStreamText, status: String?) {
+        self.rows = rows
+        self.stream = stream
+        self.status = status
+    }
+
+    public var body: some View {
         ForEach(rows) { row in
             Group {
                 if row.isTurnHeader { AgentTurnHeaderRow(row: row) } else { AgentLogRowView(row: row) }
