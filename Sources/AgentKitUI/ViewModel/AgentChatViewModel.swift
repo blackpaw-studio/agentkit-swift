@@ -61,7 +61,7 @@ public final class AgentChatViewModel {
     public internal(set) var reviewingIndex: Int?
     /// Why a request's last review failed, by request index; cleared when it is tried again.
     public internal(set) var reviewErrors: [Int: String] = [:]
-    @ObservationIgnored var reviewTask: Task<Void, Never>?
+    @ObservationIgnored nonisolated(unsafe) var reviewTask: Task<Void, Never>?
     /// Turns whose request has ended but whose closing build launch or follow-up request hasn't settled.
     public internal(set) var isWrappingUp = false
     @ObservationIgnored var turnsWrappingUp = 0 { didSet { isWrappingUp = turnsWrappingUp > 0 } }
@@ -84,7 +84,8 @@ public final class AgentChatViewModel {
     public internal(set) var archivedChats: [AgentChatMeta] = []
 
     // Request bookkeeping, kept for the extensions.
-    @ObservationIgnored var sendTask: Task<Void, Never>?
+    /// Cancelling a task is thread-safe, which is all `deinit` does with these two.
+    @ObservationIgnored nonisolated(unsafe) var sendTask: Task<Void, Never>?
     @ObservationIgnored var flushedCount = 0
     /// The finished runner of the previous request, so its log isn't mistaken for the new one's.
     @ObservationIgnored weak var previousRunner: AgentRunner?
@@ -116,7 +117,10 @@ public final class AgentChatViewModel {
     }
 
     /// A request that goes away with the model must not stay suspended on a question.
-    deinit { MainActor.assumeIsolated { sendTask?.cancel() } }
+    deinit {
+        sendTask?.cancel()
+        reviewTask?.cancel()
+    }
 
     // MARK: Derived state
 

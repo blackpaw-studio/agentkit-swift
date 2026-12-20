@@ -1,7 +1,7 @@
 import AgentKit
 import Foundation
 
-/// A line under the latest request that says what became of its build (Appwright: "App launched").
+/// A line under the latest request that says what became of its build (for example "App launched").
 public struct AgentChatResultLine: Equatable, Sendable {
     public enum Tone: Sendable, Equatable { case neutral, success, warning, failure }
 
@@ -47,7 +47,7 @@ public protocol AgentChatHost: AnyObject {
     func resultLine(forRequest index: Int) -> AgentChatResultLine?
     /// Extra non-blocking notices at the end of the transcript, after the chat's own (an error writing run files).
     var notices: [String] { get }
-    /// A standing note above the composer (Appwright: whether requests can run in the background).
+    /// A standing note above the composer (for example, whether requests can run in the background).
     var composerNote: String? { get }
 
     // MARK: Request lifecycle
