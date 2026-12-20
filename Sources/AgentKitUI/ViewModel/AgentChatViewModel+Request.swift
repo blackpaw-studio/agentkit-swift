@@ -175,7 +175,7 @@ extension AgentChatViewModel {
         requestToken = UUID()
         isTrackingLog = true
         isTrackingAsk = true
-        host?.requestWillStart()
+        await host?.requestWillStart()
         observeLog(requestToken)
         observeAsk(requestToken)
         do {

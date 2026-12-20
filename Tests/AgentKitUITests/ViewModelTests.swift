@@ -42,10 +42,16 @@ private final class TestHost: AgentChatHost {
     private(set) var progressReports = 0
     private(set) var fileChanges = 0
     var onStart: (() -> Void)?
+    /// Held inside `requestWillStart` until the test lets it go.
+    var isStartHeld = false
 
     func hasKey(for ref: ModelRef) -> Bool { hasKey }
     func requestAPIKey(for provider: ModelProvider) { keyRequests.append(provider) }
-    func requestWillStart() { started += 1; onStart?() }
+    func requestWillStart() async {
+        started += 1
+        onStart?()
+        while isStartHeld { await Task.yield() }
+    }
     func requestProgressDidChange(runner: AgentRunner, newEntries: [AgentLogEntry]) { progressReports += 1 }
     func requestDidFinish(_ summary: AgentRequestSummary?) async { finished.append(summary) }
     func projectFilesChanged() { fileChanges += 1 }
@@ -133,6 +139,20 @@ private struct SettleTimeout: Error {}
         #expect(rig.summaries.first?.attachments?.map(\.name) == ["shot.png"])
         #expect(!rig.model.isRunning && rig.model.pending == nil)
         #expect(rig.host.started == 1 && rig.host.finished.count == 1)
+    }
+
+    @Test func theRequestWaitsForTheHostToFinishStarting() async throws {
+        let rig = try Rig([done])
+        rig.host.isStartHeld = true
+        rig.type("make it blue")
+        #expect(rig.model.send())
+        try await settle { rig.host.started == 1 }
+        for _ in 0..<50 { await Task.yield() }
+        #expect(rig.backend.requests.isEmpty && rig.model.isRunning)
+
+        rig.host.isStartHeld = false
+        await rig.model.waitForRequest()
+        #expect(rig.summaries.count == 1)
     }
 
     @Test func aRefusedSendKeepsTheTextAndTheChipsAndSaysWhy() async throws {

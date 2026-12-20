@@ -52,8 +52,9 @@ public protocol AgentChatHost: AnyObject {
 
     // MARK: Request lifecycle
 
-    /// A request is about to run: take the idle-timer lock, start the run record, begin background work.
-    func requestWillStart()
+    /// A request is about to run: take the idle-timer lock, start the run record, begin background work. The request
+    /// starts once this returns, so a host that must finish setting something up first (a background task) awaits it here.
+    func requestWillStart() async
     /// The running request's log or phase changed; `newEntries` are the log entries not reported before.
     func requestProgressDidChange(runner: AgentRunner, newEntries: [AgentLogEntry])
     /// The request ended (`summary` is nil when it failed before or during the run). It is no longer running, and the
@@ -82,7 +83,7 @@ public extension AgentChatHost {
     func resultLine(forRequest index: Int) -> AgentChatResultLine? { nil }
     var notices: [String] { [] }
     var composerNote: String? { nil }
-    func requestWillStart() {}
+    func requestWillStart() async {}
     func requestProgressDidChange(runner: AgentRunner, newEntries: [AgentLogEntry]) {}
     func requestDidFinish(_ summary: AgentRequestSummary?) async {}
     func saveUnsavedEdits() -> Bool { true }
