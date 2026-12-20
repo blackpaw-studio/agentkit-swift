@@ -144,7 +144,7 @@ public final class AgentChat {
                 isKnownSymbol: @escaping @Sendable (String) -> Bool,
                 backend: @escaping @MainActor (AgentModel) -> any AgentBackend,
                 resolveModel: @escaping @MainActor (ModelProvider, String) -> AgentModel = { ModelMetadataTable.resolve(provider: $0, id: $1) },
-                clock: @escaping @Sendable () -> Date = Date.init, caps: AgentRunner.Caps = .init(),
+                clock: @escaping @Sendable () -> Date = { Date() }, caps: AgentRunner.Caps = .init(),
                 onDelta: @escaping @MainActor (AgentDelta) -> Void = { _ in },
                 prepare: (@MainActor () throws -> Void)? = nil,
                 persist: ((AgentThread) throws -> Void)? = nil,

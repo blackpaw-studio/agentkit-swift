@@ -21,7 +21,7 @@ public struct RetryingBackend: AgentBackend {
     public init(inner: any AgentBackend, maxRetries: Int = 3,
                 sleep: @escaping @Sendable (Double) async throws -> Void = { try await Task.sleep(for: .seconds($0)) },
                 random: @escaping @Sendable () -> Double = { Double.random(in: 0..<1) },
-                now: @escaping @Sendable () -> Date = Date.init) {
+                now: @escaping @Sendable () -> Date = { Date() }) {
         self.now = now
         self.inner = inner
         self.maxRetries = maxRetries
