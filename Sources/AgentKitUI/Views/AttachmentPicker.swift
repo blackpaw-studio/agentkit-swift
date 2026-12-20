@@ -5,7 +5,7 @@ import SwiftUI
 /// A menu with Photos and Files that opens the matching system picker. Photos needs no permission: the picker runs
 /// out of process and hands over only what the user chooses. Any file type may be picked; a type the agent can't use
 /// is refused later, on its own chip, with a reason.
-struct AttachmentSourceMenu<Label: View>: View {
+public struct AttachmentSourceMenu<Label: View>: View {
     let maxSelection: Int
     let onPhotos: ([PhotosPickerItem]) async -> Void
     let onFiles: ([URL]) async -> Void
@@ -13,11 +13,21 @@ struct AttachmentSourceMenu<Label: View>: View {
     var onPaste: (() async -> Void)?
     @ViewBuilder let label: () -> Label
 
+    public init(maxSelection: Int, onPhotos: @escaping ([PhotosPickerItem]) async -> Void,
+                onFiles: @escaping ([URL]) async -> Void, onPaste: (() async -> Void)? = nil,
+                @ViewBuilder label: @escaping () -> Label) {
+        self.maxSelection = maxSelection
+        self.onPhotos = onPhotos
+        self.onFiles = onFiles
+        self.onPaste = onPaste
+        self.label = label
+    }
+
     @State private var isShowingPhotos = false
     @State private var isShowingFiles = false
     @State private var photoItems: [PhotosPickerItem] = []
 
-    var body: some View {
+    public var body: some View {
         Menu {
             Button("Photos", systemImage: "photo.on.rectangle") { isShowingPhotos = true }
             Button("Files", systemImage: "folder") { isShowingFiles = true }
