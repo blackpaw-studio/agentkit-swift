@@ -210,8 +210,9 @@ public final class AgentChatViewModel {
         if answerDraft.questions != questions { answerDraft = AgentAnswerDraft(questions: questions) }
     }
 
-    /// Request failures that happen before the run: a damaged thread needs New chat, anything else is a notice.
-    func handle(_ error: any Error) {
+    /// Reports a failure of an operation the host runs on the chat (a checkpoint, say) the way the view model reports its
+    /// own: a damaged thread needs New chat, anything else is a notice (`lastError`).
+    public func handle(_ error: any Error) {
         switch error {
         case is AgentThreadError, AgentChatError.snapshotCounterExhausted:
             unusableReason = error.localizedDescription
