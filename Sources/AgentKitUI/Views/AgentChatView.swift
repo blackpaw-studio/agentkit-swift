@@ -142,7 +142,7 @@ public struct AgentChatView<Toolbar: ToolbarContent, Status: View>: View {
         ContentUnavailableView {
             Label("Ask for Changes", systemImage: "sparkles")
         } description: {
-            Text("The agent reads this project, edits its files, builds it on this iPhone and fixes compile errors. You can undo each request.")
+            Text(AgentChatChrome.emptyIntro(features: features))
         } actions: {
             if model.offersAddingKey {
                 Button("Add an API key", systemImage: "key") { model.requestAPIKey() }.buttonStyle(.bordered)

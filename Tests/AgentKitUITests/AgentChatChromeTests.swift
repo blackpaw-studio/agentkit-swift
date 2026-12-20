@@ -44,6 +44,12 @@ private func makeModel(host: PickerHost) throws -> AgentChatViewModel {
         #expect(!AgentChatChrome.showsMoreMenu(features: [.modelPicker, .networkApproval]))
     }
 
+    @Test func theEmptyChatIntroMentionsUndoOnlyWithTheFeature() {
+        #expect(AgentChatChrome.emptyIntro(features: .all).hasSuffix(" You can undo each request."))
+        #expect(!AgentChatChrome.emptyIntro(features: []).contains("undo"))
+        #expect(AgentChatChrome.emptyIntro(features: []).hasSuffix("fixes compile errors."))
+    }
+
     @Test func theBadgeOpensTheModelListOnlyWhenTheFeatureTheChatAndTheHostAllowIt() {
         #expect(AgentChatChrome.badgeOpensModelList(features: .all, canPickModel: true, hasModelList: true))
         #expect(!AgentChatChrome.badgeOpensModelList(features: [.chatList], canPickModel: true, hasModelList: true))
