@@ -74,7 +74,7 @@ public final class AgentRunner {
         case finished(Outcome)
     }
 
-    static let notRun = "Not run: the request stopped."
+    nonisolated static let notRun = "Not run: the request stopped."
     static let cutOffCall = "Your output was cut off before this call finished. Make smaller edits (edit_file) and try again."
     static let askUnavailable = "The user isn't available; decide yourself and mention your choices in the summary."
     static let askNotAlone = "ask_user must be the only tool call in its turn; the other calls ran. Ask again on its own."
@@ -687,7 +687,7 @@ public final class AgentRunner {
     /// user is back (the gate's wait), then call again. Any other failure, or a connection that keeps failing, ends the run.
     func pauseForNetwork(after error: any Error, _ state: inout LoopState) async -> NetworkPause {
         guard let foregroundGate, let failure = error as? AgentError, failure.isTransientNetwork,
-              networkPauses < Self.maxNetworkPauses, await foregroundGate.wasAway(since: turnStartedAt) else { return .fail }
+              networkPauses < Self.maxNetworkPauses, foregroundGate.wasAway(since: turnStartedAt) else { return .fail }
         networkPauses += 1
         append(.pausedForNetwork(detail: failure.localizedDescription))
         return await waitForForeground(foregroundGate, reason: .network, &state) ? .retry : .cancelled

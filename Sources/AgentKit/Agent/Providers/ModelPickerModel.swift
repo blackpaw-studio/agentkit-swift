@@ -16,7 +16,7 @@ public final class ModelPickerModel {
 
     /// Past this many models in one group, the picker shows a search field.
     public static let searchThreshold = 12
-    public static let unpricedReason = "No prices, so the budget cap can't be enforced"
+    public nonisolated static let unpricedReason = "No prices, so the budget cap can't be enforced"
 
     public var query = ""
     /// Bumped after a refresh so views re-read the lists.

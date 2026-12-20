@@ -10,7 +10,7 @@ public struct RawPastedImage: Equatable, Sendable {
 }
 
 /// What the paste path needs from the system pasteboard, so the logic runs in tests without UIKit.
-public protocol PasteboardImageReading {
+public protocol PasteboardImageReading: Sendable {
     var hasImages: Bool { get }
     /// Image files on the pasteboard (a copied file), in order.
     func imageFileURLs() -> [URL]
