@@ -53,10 +53,9 @@ extension AgentChatViewModel {
         guard !text.isEmpty, !isBusy, chat.pendingAsk == nil, unusableReason == nil else { return false }
         guard nextModel != nil else { lastError = "No model is set for this chat."; return false }
         guard hasKeyForNextRequest else { requestAPIKey(); return false }
+        let model = nextModel
         beginRequest(pending: AgentChatPendingRequest(index: chat.nextRequestIndex, prompt: text, attachments: attachments)) {
-            let model = $0.nextModel
-            return try await $0.chat.send(text, attachments: attachments, model: model?.id ?? "",
-                                          provider: model?.provider ?? .anthropic)
+            try await $0.send(text, attachments: attachments, model: model?.id ?? "", provider: model?.provider ?? .anthropic)
         }
         return true
     }
@@ -68,12 +67,16 @@ extension AgentChatViewModel {
         didUndo = false
     }
 
+    /// Starts the request's task. The task holds this model only weakly while it waits (on the host, on the agent, on a
+    /// question), so dropping the last reference to the model cancels the request (see `deinit`); the host and the chat
+    /// it needs afterwards are captured instead.
     private func beginRequest(pending request: AgentChatPendingRequest, skippingLog: Int = 0,
-                              _ body: @escaping (AgentChatViewModel) async throws -> AgentRequestSummary?) {
+                              _ body: @escaping (AgentChat) async throws -> AgentRequestSummary?) {
         prepareToStart()
         pending = request
         isRunning = true
-        sendTask = Task { [weak self] in await self?.perform(skippingLog: skippingLog, body) }
+        let (chat, host, owner) = (chat, host, WeakModel(self))
+        sendTask = Task { await Self.perform(owner: owner, chat: chat, host: host, skippingLog: skippingLog, body) }
     }
 
     /// Awaits the request in flight, if any. For hosts that sequence work after it, and for tests.
@@ -86,7 +89,7 @@ extension AgentChatViewModel {
     public func continueInterrupted() {
         guard !isBusy, chat.pendingAsk == nil, unusableReason == nil, let cut = chat.interrupted else { return }
         guard hasKeyForNextRequest else { requestAPIKey(); return }
-        beginRequest(pending: AgentChatPendingRequest(index: cut.index, prompt: cut.prompt)) { try await $0.chat.continueInterrupted() }
+        beginRequest(pending: AgentChatPendingRequest(index: cut.index, prompt: cut.prompt)) { try await $0.continueInterrupted() }
     }
 
     /// The failed request Retry would resume: the latest one, with nothing running, asking or paused (the same rule as
@@ -100,7 +103,7 @@ extension AgentChatViewModel {
         reviewErrors[failed.index] = nil
         let attachments = chat.thread?.requests.last?.attachments ?? []
         beginRequest(pending: AgentChatPendingRequest(index: failed.index, prompt: failed.prompt, attachments: attachments),
-                     skippingLog: failed.progress.log.count) { try await $0.chat.retryFailed() }
+                     skippingLog: failed.progress.log.count) { try await $0.retryFailed() }
     }
 
     /// Answers the agent's questions. While its request is live this resumes it; after a relaunch it continues the
@@ -108,22 +111,21 @@ extension AgentChatViewModel {
     public func answer(_ answers: [AgentAnswer]) {
         guard chat.pendingAsk != nil, unusableReason == nil else { return }
         if isRunning {
-            Task { [weak self] in
-                guard let self else { return }
-                do { _ = try await chat.answer(answers) } catch { handle(error) }
+            Task { [weak self, chat] in
+                do { _ = try await chat.answer(answers) } catch { self?.handle(error) }
             }
             return
         }
         guard let paused = chat.thread?.pendingRequest else { return }
         beginRequest(pending: AgentChatPendingRequest(index: paused.index, prompt: paused.prompt),
-                     skippingLog: paused.progress.log.count) { try await $0.chat.answer(answers) }
+                     skippingLog: paused.progress.log.count) { try await $0.answer(answers) }
     }
 
     /// Continues a request that was waiting to run the app when the app was killed. Ignored with nothing paused.
     public func resumePaused() {
         guard !isBusy, pendingPause != nil, unusableReason == nil, let paused = chat.thread?.pendingRequest else { return }
         beginRequest(pending: AgentChatPendingRequest(index: paused.index, prompt: paused.prompt),
-                     skippingLog: paused.progress.log.count) { try await $0.chat.resumePaused() }
+                     skippingLog: paused.progress.log.count) { try await $0.resumePaused() }
     }
 
     /// Stops the request: cancels the owned task (which reaches the model call and any request still setting up) and
@@ -170,51 +172,83 @@ extension AgentChatViewModel {
 
     // MARK: Request
 
-    private func perform(skippingLog: Int, _ body: (AgentChatViewModel) async throws -> AgentRequestSummary?) async {
+    /// A reference that doesn't keep the model alive.
+    struct WeakModel {
+        weak var model: AgentChatViewModel?
+        init(_ model: AgentChatViewModel) { self.model = model }
+    }
+
+    /// The request's task body. Every use of the model is a synchronous call on `owner.model` (nil once the model is gone),
+    /// never held across an `await`; what the awaits need (`chat`, `host`) is passed in. A request whose model is
+    /// released is cancelled by its `deinit`, and still tells the host it ended.
+    private static func perform(owner: WeakModel, chat: AgentChat, host: (any AgentChatHost)?, skippingLog: Int,
+                                _ body: (AgentChat) async throws -> AgentRequestSummary?) async {
         guard !Task.isCancelled else {
-            finish()
+            owner.model?.finish()
             await host?.requestDidFinish(nil)
             return
         }
+        owner.model?.prepareToRun(skippingLog: skippingLog)
+        await host?.requestWillStart()
+        owner.model?.startObserving()
+        do {
+            if let summary = try await body(chat) {
+                let steer = owner.model?.concludeRequest(summary)
+                await host?.requestDidFinish(summary)
+                owner.model?.endWrapUp(steer)
+            } else {
+                await returnSteer(owner: owner, host: host)
+            }
+        } catch {
+            owner.model?.isTrackingLog = false
+            owner.model?.handle(error)
+            await returnSteer(owner: owner, host: host)
+        }
+    }
+
+    private func prepareToRun(skippingLog: Int) {
         stream = AgentStreamText()
         flushedCount = skippingLog
         previousRunner = chat.currentRunner
         requestToken = UUID()
         isTrackingLog = true
         isTrackingAsk = true
-        await host?.requestWillStart()
-        observeLog(requestToken)
-        observeAsk(requestToken)
-        do {
-            if let summary = try await body(self) { await complete(summary) } else { await finishReturningSteer() }
-        } catch {
-            isTrackingLog = false
-            handle(error)
-            await finishReturningSteer()
-        }
     }
 
-    private func complete(_ summary: AgentRequestSummary) async {
+    private func startObserving() {
+        observeLog(requestToken)
+        observeAsk(requestToken)
+    }
+
+    /// A finished request's bookkeeping, up to the host's follow-up (the build launch): `isRunning` goes false before
+    /// it, but the previews wait for it too (`isWrappingUp`). Returns the steering text that was never delivered.
+    private func concludeRequest(_ summary: AgentRequestSummary) -> AgentSteerFollowUp? {
         isTrackingLog = false
         logChanged()
         if summary.index == 0 { titleActiveChatIfNeeded() }
         let steer = takeUndeliveredSteer()
-        // `isRunning` goes false before the host's follow-up (the build launch), but the previews wait for that too.
         turnsWrappingUp += 1
-        defer { turnsWrappingUp -= 1 }
         finish()
-        await host?.requestDidFinish(summary)
-        apply(steer)
+        return steer
+    }
+
+    private func endWrapUp(_ steer: AgentSteerFollowUp?) {
+        if let steer { apply(steer) }
+        turnsWrappingUp -= 1
     }
 
     /// A request that ended without a summary (it failed before or during the run): its queued text goes back.
-    func finishReturningSteer() async {
+    private static func returnSteer(owner: WeakModel, host: (any AgentChatHost)?) async {
+        let steer = owner.model?.beginWrapUp()
+        await host?.requestDidFinish(nil)
+        owner.model?.endWrapUp(steer)
+    }
+
+    private func beginWrapUp() -> AgentSteerFollowUp? {
         let steer = takeUndeliveredSteer()
         turnsWrappingUp += 1
-        defer { turnsWrappingUp -= 1 }
         finish()
-        await host?.requestDidFinish(nil)
-        apply(steer)
+        return steer
     }
 
     func finish() {

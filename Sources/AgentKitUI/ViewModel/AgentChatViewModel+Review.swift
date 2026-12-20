@@ -2,7 +2,8 @@ import AgentKit
 import Foundation
 
 /// Fresh-context reviews of finished requests (see `AgentChat.review`). The model owns the task, so the card's Cancel
-/// and the view closing behave like a request's.
+/// and the view closing behave like a request's. The task holds the model weakly while the review runs: releasing the
+/// model cancels it.
 extension AgentChatViewModel {
     /// What a request card's review control shows, given what is running or waiting.
     public func reviewState(of request: AgentRequestSummary) -> AgentReviewButtonState {
@@ -19,17 +20,16 @@ extension AgentChatViewModel {
         lastError = nil
         reviewErrors[requestIndex] = nil
         reviewingIndex = requestIndex
-        reviewTask = Task { [weak self] in
-            guard let self else { return }
+        reviewTask = Task { [weak self, chat] in
             do {
                 try await chat.review(requestIndex: requestIndex)
             } catch is CancellationError {
                 // Cancelled by the user: the earlier review, if any, stays.
             } catch {
-                reviewErrors[requestIndex] = error.localizedDescription
+                self?.reviewErrors[requestIndex] = error.localizedDescription
             }
-            reviewingIndex = nil
-            reviewTask = nil
+            self?.reviewingIndex = nil
+            self?.reviewTask = nil
         }
     }
 

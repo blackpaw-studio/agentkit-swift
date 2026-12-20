@@ -15,6 +15,9 @@ import Observation
 /// - **Actions** return at once and none is tied to a view's lifetime: `send()`, `answer(_:)`, `cancel()` (the only
 ///   way a request stops, besides finishing), `undo()`, `newChat()`, `reopen(_:)`, `deleteChat(_:)`, `renameChat(_:_:)`.
 ///   Tests and hosts can `await waitForRequest()` to see one through.
+/// - **Lifetime:** a request or review in flight holds the model only weakly. Dropping the last reference (a host
+///   closing its overlay, say) cancels it, even while it waits on a question, and the host still gets `requestDidFinish`.
+///   Keep the model for as long as the chat should keep running.
 /// - The key is never stored here: `AgentChatHost.hasKey(for:)` is asked before every request.
 @MainActor @Observable
 public final class AgentChatViewModel {
@@ -35,8 +38,11 @@ public final class AgentChatViewModel {
     /// Where this chat's screenshots are stored, for the transcript's thumbnails. Nil where there are none.
     @ObservationIgnored public let screenshotStore: (any ScreenshotStore)?
 
-    /// Parts of the chat the host switched off. The view sets it from its `features` argument.
-    public var features: AgentChatFeatures = .all
+    /// Parts of the chat the host switched off. The view sets it from its `features` argument. Switching
+    /// `.networkApproval` off while an approval is pending denies it, however this is set.
+    public var features: AgentChatFeatures = .all {
+        didSet { if features != oldValue { denyHiddenApproval() } }
+    }
     /// Which screen is in front (see `AgentChatRoute`).
     public var route: AgentChatRoute = .transcript
     /// Screenshot and scenario switches; all off by default.

@@ -478,6 +478,75 @@ private struct SettleTimeout: Error {}
         await rig.model.waitForRequest()
         #expect(rig.model.pendingAsk == nil)
     }
+
+    @Test func aNetworkApprovalTheHostHidesIsDeniedWhenAThreadReloadedWithItPending() async throws {
+        let first = try Rig([tools(network), done])
+        first.type("comics")
+        first.model.send()
+        try await settle { first.model.chat.pendingAsk?.approval != nil }
+        let url = AgentChat.threadURL(store: first.store, projectID: first.project.id)
+        let saved = try Data(contentsOf: url)
+        first.model.cancel()
+        await first.model.waitForRequest()
+        try saved.write(to: url)
+
+        let reopened = try Rig([done], store: (first.store, first.project))
+        reopened.model.features = [.chatList, .modelPicker]
+        reopened.model.load()
+        #expect(reopened.model.pending != nil)  // the denial resumed the request
+        await reopened.model.waitForRequest()
+        #expect(reopened.model.chat.pendingAsk == nil && reopened.summaries.count == 1)
+        #expect(try reopened.store.load(reopened.project.id).allowedDomains.isEmpty)
+    }
+
+    @Test func hidingNetworkApprovalWhileOneIsPendingDeniesItWithoutTheViewInvolved() async throws {
+        let rig = try Rig([tools(network), tools(build), done])
+        rig.type("comics")
+        rig.model.send()
+        try await settle { rig.model.chat.pendingAsk?.approval != nil }
+        try await settle { !rig.model.answerDraft.questions.isEmpty }  // the view model has seen the card, with it on
+        defer { rig.model.cancel() }
+
+        rig.model.features = [.chatList, .modelPicker]
+        try await settle { rig.model.chat.pendingAsk == nil }
+        await rig.model.waitForRequest()
+        #expect(try rig.store.load(rig.project.id).allowedDomains.isEmpty)
+    }
+
+    // MARK: Lifetime
+
+    @Test func droppingTheModelWhileTheAgentAsksCancelsTheRequest() async throws {
+        let chat: AgentChat
+        weak var weakModel: AgentChatViewModel?
+        let host: TestHost
+        do {
+            let rig = try Rig([tools(ask), done])
+            (chat, weakModel, host) = (rig.model.chat, rig.model, rig.host)
+            rig.type("add a theme")
+            rig.model.send()
+            try await settle { chat.pendingAsk != nil }
+        }
+        try await settle { weakModel == nil }
+        try await settle { !chat.isBusy }
+        #expect(chat.pendingAsk == nil)
+        try await settle { host.finished.count == 1 }  // the host still hears the request ended
+    }
+
+    @Test func droppingTheModelWhileAReviewRunsCancelsTheReview() async throws {
+        let chat: AgentChat
+        weak var weakModel: AgentChatViewModel?
+        do {
+            let rig = try Rig(editAndFinish + [.hang])
+            rig.type("change it")
+            rig.model.send()
+            await rig.model.waitForRequest()
+            (chat, weakModel) = (rig.model.chat, rig.model)
+            rig.model.review(requestIndex: 0)
+            try await settle { chat.isReviewing }
+        }
+        try await settle { weakModel == nil }
+        try await settle { !chat.isReviewing }
+    }
 }
 
 /// Lets the test open the app "foreground" by hand, so a run waiting on it really suspends.
