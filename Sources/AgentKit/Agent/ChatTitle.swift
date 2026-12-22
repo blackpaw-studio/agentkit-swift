@@ -42,7 +42,8 @@ public enum ChatTitle {
                 }.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
                 return text.isEmpty ? nil : text
             }.first
-        return String((lastText ?? first.outcomeDetail ?? "").prefix(summaryLimit))
+        let detail = first.outcomeDetail.map { AgentUnrunnableBuild.detail(in: $0) ?? $0 }
+        return String((lastText ?? detail ?? "").prefix(summaryLimit))
     }
 
     /// The first user message's own text: what the user typed, without the "files changed" note before it or the file

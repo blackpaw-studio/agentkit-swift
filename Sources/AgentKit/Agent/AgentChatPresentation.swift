@@ -40,7 +40,7 @@ public struct AgentRequestOutcome: Equatable, Sendable {
     public let detail: String?
 
     public init(label: String, detail: String?, caps: AgentRunner.Caps = .init()) {
-        self.detail = detail
+        self.detail = detail.map { AgentUnrunnableBuild.detail(in: $0) ?? $0 }
         guard let outcome = Self.outcome(label: label, detail: detail) else {
             (tone, symbol, title) = (.neutral, "circle.dashed", "Didn't Finish")
             return
