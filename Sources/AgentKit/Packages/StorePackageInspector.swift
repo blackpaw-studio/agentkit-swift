@@ -22,6 +22,7 @@ struct StorePackageInspector: PackageInspecting {
         let manifest = try store.manifest(in: entry.directory)
         var usable: [String] = []
         var unusable: [String: String] = [:]
+        var userReasons: [String: String] = [:]
         var external: [ExternalDependency] = []
         for product in manifest.products where product.kind == .library {
             do {
@@ -29,9 +30,13 @@ struct StorePackageInspector: PackageInspecting {
                 usable.append(product.name)
                 for need in closure.external where !external.contains(need) { external.append(need) }
             } catch let rejection as TargetRejection {
-                unusable[product.name] = "\(rejection.target) can't be built: \(rejection.reason)"
+                let reason = rejection.clause(for: .model)
+                unusable[product.name] = reason
+                userReasons[reason] = rejection.clause(for: .user)
             }
         }
-        return PackageInspection(manifest: manifest, usableProducts: usable, unusableProducts: unusable, external: external)
+        var inspection = PackageInspection(manifest: manifest, usableProducts: usable, unusableProducts: unusable, external: external)
+        inspection.userReasons = userReasons
+        return inspection
     }
 }

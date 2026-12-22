@@ -38,9 +38,9 @@ public struct CustomEndpointDraft: Hashable, Sendable {
                   supportsImages: config.supportsImages)
     }
 
-    public static let modelIDMessage = "Pick or type the model's ID."
-    public static let contextWindowMessage = "Enter a whole number of tokens, like 128000."
-    public static let priceMessage = "Enter dollars per million tokens, like 0.50, or leave it blank."
+    public static let modelIDMessage = String(localized: "Pick or type the model's ID.", bundle: .module)
+    public static let contextWindowMessage = String(localized: "Enter a whole number of tokens, like 128000.", bundle: .module)
+    public static let priceMessage = String(localized: "Enter dollars per million tokens, like 0.50, or leave it blank.", bundle: .module)
 
     public func validated() -> Result<CustomEndpointConfig, Errors> {
         var errors: [Field: String] = [:]

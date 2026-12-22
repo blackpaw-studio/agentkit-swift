@@ -10,8 +10,8 @@ public enum AssetImportError: Error, Equatable, Sendable {
     public var reason: String {
         switch self {
         case .rejected(let reject): reject.reason
-        case .assetsFull: "The project's assets are full (\(AssetSize.label(AssetLimits.projectBytes)))."
-        case .failed(let message): "Couldn't add the file: \(message)"
+        case .assetsFull: String(localized: "The project's assets are full (\(AssetSize.label(AssetLimits.projectBytes))).", bundle: .module)
+        case .failed(let message): String(localized: "Couldn't add the file: \(message)", bundle: .module)
         }
     }
 }

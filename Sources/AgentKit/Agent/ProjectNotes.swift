@@ -6,12 +6,14 @@ public struct ProjectNotes: Sendable {
     public static let maxBytes = 4096
     public static let fileName = "notes.md"
 
-    public enum Error: Swift.Error, Equatable, LocalizedError {
+    public enum Error: Swift.Error, Equatable, AudienceDescribing {
         case tooLarge(bytes: Int)
-        public var errorDescription: String? {
+        public func description(for audience: TextAudience) -> String {
             switch self {
             case .tooLarge(let bytes):
-                "The notes are \(bytes) bytes; the limit is \(ProjectNotes.maxBytes). Send shorter notes: keep only what is durable."
+                // Sizes, not counts: printed without digit grouping.
+                LocalizedStringResource("The notes are \(String(bytes)) bytes; the limit is \(String(ProjectNotes.maxBytes)). Send shorter notes: keep only what is durable.",
+                                        bundle: .module).string(for: audience)
             }
         }
     }

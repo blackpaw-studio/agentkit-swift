@@ -15,7 +15,8 @@ struct AgentFileCard: View {
         if canExpand {
             Button(action: toggle) { content }
                 .buttonStyle(.plain)
-                .accessibilityHint(isExpanded ? "Hides the changed lines" : "Shows the changed lines")
+                .accessibilityHint(isExpanded ? String(localized: "Hides the changed lines", bundle: .module)
+                    : String(localized: "Shows the changed lines", bundle: .module))
                 .accessibilityAddTraits(.isButton)
         } else {
             content
@@ -59,7 +60,7 @@ struct AgentFileCard: View {
     private var counts: some View { AgentLineCounts(added: change.added, removed: change.removed, font: .footnote) }
 
     private var size: some View {
-        Text(AgentFormat.bytes(change.bytes)).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+        Text(AgentFormat.bytes(change.bytes)).font(.footnote.monospacedDigit()).foregroundStyle(.secondary) // l10n: AgentFormat
     }
 
     private func toggle() {
@@ -80,7 +81,7 @@ struct AgentLiveWriteCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 title
                 if let lineLabel {
-                    Text(lineLabel).font(.footnote.monospacedDigit().weight(.medium)).foregroundStyle(.green)
+                    Text(lineLabel).font(.footnote.monospacedDigit().weight(.medium)).foregroundStyle(.green) // l10n: LiveWriteChange
                         .contentTransition(.numericText())
                 }
                 if !preview.tailLines.isEmpty {
@@ -91,7 +92,13 @@ struct AgentLiveWriteCard: View {
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(["\(preview.verb) \(preview.name ?? "a file")", lineLabel].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityLabel(Text(verbatim: [spokenTitle, lineLabel].compactMap { $0 }.joined(separator: ", ")))
+    }
+
+    private var spokenTitle: String {
+        if preview.name != nil { return preview.title }
+        return preview.tool == AgentTools.editFileName
+            ? String(localized: "Editing a file", bundle: .module) : String(localized: "Writing a file", bundle: .module)
     }
 
     /// The name shows once the model has typed it; until then "Writing…" or "Editing…".
@@ -99,12 +106,12 @@ struct AgentLiveWriteCard: View {
     @ViewBuilder private var title: some View {
         if let name = preview.name {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(preview.verb).foregroundStyle(.primary).fixedSize()
-                Text(name).font(.callout.monospaced()).foregroundStyle(.primary)
+                Text(preview.verb).foregroundStyle(.primary).fixedSize() // l10n: ToolInputPreview
+                Text(verbatim: name).font(.callout.monospaced()).foregroundStyle(.primary)
                     .lineLimit(1).truncationMode(.middle)
             }
         } else {
-            Text(preview.title).foregroundStyle(.primary)
+            Text(preview.title).foregroundStyle(.primary) // l10n: ToolInputPreview
         }
     }
 
@@ -126,6 +133,10 @@ struct AgentBuildFailedRow: View {
         failure.isFixed ? (isOpen ? failure.errors : []) : (isOpen ? failure.errors : Array(failure.errors.prefix(1)))
     }
 
+    static func title(errorCount: Int) -> String {
+        String(localized: "Build failed · \(errorCount) errors", bundle: .module)
+    }
+
     private var hasMore: Bool { failure.errors.count > (failure.isFixed ? 0 : 1) }
 
     var body: some View {
@@ -133,15 +144,19 @@ struct AgentBuildFailedRow: View {
             Button(action: { if hasMore { toggle() } }) { header }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(hasMore ? .isButton : [])
-                .accessibilityHint(hasMore ? (isOpen ? "Hides the errors" : "Shows the errors") : "")
+                .accessibilityHint(hasMore ? errorsHint : "") // l10n: errorsHint
             ForEach(Array(shown.enumerated()), id: \.offset) { _, error in
                 AgentErrorBox(error: error).padding(.leading, 34)
             }
             if !failure.isFixed, !isOpen, failure.errorCount > 1 {
-                Text("\(failure.errorCount - 1) more").font(.footnote).foregroundStyle(.tint).padding(.leading, 34)
+                Text("\(failure.errorCount - 1) more", bundle: .module).font(.footnote).foregroundStyle(.tint).padding(.leading, 34)
             }
         }
         .padding(.vertical, 2)
+    }
+
+    private var errorsHint: String {
+        isOpen ? String(localized: "Hides the errors", bundle: .module) : String(localized: "Shows the errors", bundle: .module)
     }
 
     private var header: some View {
@@ -164,13 +179,14 @@ struct AgentBuildFailedRow: View {
     }
 
     private var title: some View {
-        Text("Build failed · \(AgentFormat.count(failure.errorCount, "error"))")
+        Text(Self.title(errorCount: failure.errorCount)) // l10n: AgentBuildFailedRow
+           
             .foregroundStyle(failure.isFixed ? .secondary : .primary)
     }
 
     @ViewBuilder private var fixedBadge: some View {
         if failure.isFixed {
-            Text("→ Fixed").font(.caption.weight(.semibold)).foregroundStyle(.green)
+            Text("→ Fixed", bundle: .module).font(.caption.weight(.semibold)).foregroundStyle(.green)
                 .padding(.horizontal, 6).padding(.vertical, 1)
                 .background(Color.green.opacity(0.14), in: Capsule())
         }
@@ -190,6 +206,11 @@ struct AgentErrorBox: View {
         return "\(file):\(error.line):\(error.column)"
     }
 
+    private var spokenError: String {
+        location.isEmpty ? String(localized: "Error: \(error.message)", bundle: .module)
+            : String(localized: "Error: \(error.message), \(location)", bundle: .module)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(verbatim: AgentFormat.breakable(error.message)).font(.footnote.monospaced()).foregroundStyle(.primary)
@@ -203,7 +224,7 @@ struct AgentErrorBox: View {
         .background(Color.red.opacity(0.1), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay(alignment: .leading) { Capsule().fill(.red).frame(width: 3).padding(.vertical, 4) }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Error: \(error.message)" + (location.isEmpty ? "" : ", \(location)"))
+        .accessibilityLabel(Text(verbatim: spokenError))
     }
 }
 
@@ -213,6 +234,18 @@ struct AgentLineCounts: View {
     let removed: Int
     var font: Font = .subheadline
 
+    /// Line counts are printed without digit grouping, so from 1,000 up the added count goes in as text; only smaller
+    /// ones need the catalog's plural forms.
+    static func spokenCounts(added: Int, removed: Int) -> String {
+        let total = String(added), gone = String(removed)
+        if added >= 1_000 {
+            return removed > 0 ? String(localized: "\(total) lines added, \(gone) removed", bundle: .module)
+                : String(localized: "\(total) lines added", bundle: .module)
+        }
+        return removed > 0 ? String(localized: "\(added) lines added, \(gone) removed", bundle: .module)
+            : String(localized: "\(added) lines added", bundle: .module)
+    }
+
     var body: some View {
         HStack(spacing: 6) {
             Text(verbatim: "+\(added)").foregroundStyle(.green)
@@ -221,7 +254,7 @@ struct AgentLineCounts: View {
         .font(font.monospacedDigit().weight(.medium))
         .contentTransition(.numericText())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(added) lines added" + (removed > 0 ? ", \(removed) removed" : ""))
+        .accessibilityLabel(Text(verbatim: Self.spokenCounts(added: added, removed: removed)))
     }
 }
 

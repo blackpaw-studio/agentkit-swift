@@ -8,7 +8,7 @@ public enum AgentActivityPause: Equatable, Sendable { case run, finalCheck, netw
 public enum AgentActivityMapping {
     /// ActivityKit caps the payload at 4 KB, so the line is bounded in bytes, not characters.
     public static let maxLineBytes = 60
-    public static let waitingForConnectionLine = "Waiting for a connection…"
+    public static let waitingForConnectionLine = String(localized: "Waiting for a connection…", bundle: .module)
 
     public static func state(runnerPhase: AgentRunner.Phase, turns: Int, caps: AgentRunner.Caps,
                              lastBuild: BuildBadge?, pause: AgentActivityPause?,
@@ -69,8 +69,8 @@ public enum AgentActivityMapping {
                              log: [AgentLogEntry]) -> String {
         switch phase {
         case .thinking:
-            if case .runningApp = runnerPhase { return "Testing the app…" }
-            return "Thinking…"
+            if case .runningApp = runnerPhase { return String(localized: "Testing the app…", bundle: .module) }
+            return String(localized: "Thinking…", bundle: .module)
         case .editing:
             let file = log.reversed().lazy.compactMap { entry -> String? in
                 switch entry.kind {
@@ -78,25 +78,26 @@ public enum AgentActivityMapping {
                 default: return nil
                 }
             }.first
-            return file.map { "Editing \($0)" } ?? "Editing files…"
+            return file.map { String(localized: "Editing \($0)", bundle: .module) }
+                ?? String(localized: "Editing files…", bundle: .module)
         case .building:
             guard case .build(false, let n, _)? = log.last(where: { if case .build = $0.kind { true } else { false } })?.kind,
-                  n > 0 else { return "Building…" }
-            return "Rebuilding after fixing \(n) \(n == 1 ? "error" : "errors")"
+                  n > 0 else { return String(localized: "Building…", bundle: .module) }
+            return String(localized: "Rebuilding after fixing \(n) errors", bundle: .module)
         case .asking:
             switch log.last(where: { entry in
                 switch entry.kind { case .askedQuestions, .askedNetworkAccess: true; default: false }
             })?.kind {
-            case .askedQuestions(let n)?: return "\(n) \(n == 1 ? "question" : "questions") for you"
-            case .askedNetworkAccess(let domain)?: return "Allow \(domain)?"
-            default: return "Needs your answer"
+            case .askedQuestions(let n)?: return String(localized: "\(n) questions for you", bundle: .module)
+            case .askedNetworkAccess(let domain)?: return String(localized: "Allow \(domain)?", bundle: .module)
+            default: return String(localized: "Needs your answer", bundle: .module)
             }
-        case .readyToTest: return "Ready for you to test"
+        case .readyToTest: return String(localized: "Ready for you to test", bundle: .module)
         case .done:
-            if case .finished(.answered) = runnerPhase { return "Answered" }
-            return "Built successfully"
-        case .failed: return "Couldn't finish the request"
-        case .stopped: return "Stopped"
+            if case .finished(.answered) = runnerPhase { return String(localized: "Answered", bundle: .module) }
+            return String(localized: "Built successfully", bundle: .module)
+        case .failed: return String(localized: "Couldn't finish the request", bundle: .module)
+        case .stopped: return String(localized: "Stopped", bundle: .module)
         }
     }
 

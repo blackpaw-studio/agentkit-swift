@@ -27,7 +27,7 @@ extension AgentChatViewModel {
         let text = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         if chat.thread == nil { load() }
         guard !text.isEmpty, !isRunning, chat.pendingAsk == nil, unusableReason == nil else { return false }
-        guard nextModel != nil else { lastError = "No model is set for this chat."; return false }
+        guard nextModel != nil else { lastError = String(localized: "No model is set for this chat.", bundle: .module); return false }
         guard hasKeyForNextRequest else { requestAPIKey(); return false }
         var refs: [AttachmentRef] = []
         if !staged.isEmpty {
@@ -37,7 +37,7 @@ extension AgentChatViewModel {
                 lastError = reject.reason
                 return false
             } catch {
-                lastError = "Couldn't attach the files: \(error.localizedDescription)"
+                lastError = String(localized: "Couldn't attach the files: \(error.localizedDescription)", bundle: .module)
                 return false
             }
         }
@@ -51,7 +51,7 @@ extension AgentChatViewModel {
         let text = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         if chat.thread == nil { load() }
         guard !text.isEmpty, !isBusy, chat.pendingAsk == nil, unusableReason == nil else { return false }
-        guard nextModel != nil else { lastError = "No model is set for this chat."; return false }
+        guard nextModel != nil else { lastError = String(localized: "No model is set for this chat.", bundle: .module); return false }
         guard hasKeyForNextRequest else { requestAPIKey(); return false }
         let model = nextModel
         beginRequest(pending: AgentChatPendingRequest(index: chat.nextRequestIndex, prompt: text, attachments: attachments)) {
@@ -161,7 +161,8 @@ extension AgentChatViewModel {
         guard !isBusy, chat.pendingAsk == nil else { return }
         // Undo restores files from disk, so unsaved typing must reach disk first or it would be silently lost.
         if host?.saveUnsavedEdits() == false {
-            lastError = "Your unsaved edits couldn't be saved, so nothing was undone. Fix the problem shown in the editor and try again."
+            lastError = String(localized: "Your unsaved edits couldn't be saved, so nothing was undone. Fix the problem shown in the editor and try again.",
+                               bundle: .module)
             return
         }
         do {

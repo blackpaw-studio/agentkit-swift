@@ -12,20 +12,20 @@ struct NetworkApprovalCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label {
-                Text("Allow network access?").font(.subheadline.weight(.semibold))
+                Text("Allow network access?", bundle: .module).font(.subheadline.weight(.semibold))
             } icon: {
                 Image(systemName: "globe").foregroundStyle(.tint)
             }
-            Text(AgentFormat.breakable(approval.domain))
+            Text(verbatim: AgentFormat.breakable(approval.domain))
                 .font(.body.monospaced())
                 .fixedSize(horizontal: false, vertical: true)
-                .accessibilityLabel(approval.domain)
-            Text(approval.reason)
+                .accessibilityLabel(Text(verbatim: approval.domain))
+            Text(verbatim: approval.reason)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if approval.isLocal {
-                Label("On your local network", systemImage: "wifi")
+                Label(String(localized: "On your local network", bundle: .module), systemImage: "wifi")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -38,9 +38,9 @@ struct NetworkApprovalCard: View {
     private var buttons: some View {
         let layout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
         return layout {
-            Button { onDecide(true) } label: { Text("Allow").frame(maxWidth: .infinity) }
+            Button { onDecide(true) } label: { Text("Allow", bundle: .module).frame(maxWidth: .infinity) }
                 .buttonStyle(.borderedProminent)
-            Button { onDecide(false) } label: { Text("Don't Allow").frame(maxWidth: .infinity) }
+            Button { onDecide(false) } label: { Text("Don't Allow", bundle: .module).frame(maxWidth: .infinity) }
                 .buttonStyle(.bordered)
         }
         .controlSize(.large)

@@ -21,7 +21,7 @@ public struct PackageLimits: Equatable, Sendable {
 }
 
 /// Why an archive was refused. Messages name the reason and never echo archive content beyond a path.
-public enum PackageArchiveError: Error, Equatable, Sendable {
+public enum PackageArchiveError: Error, Equatable, Sendable, AudienceDescribing {
     case notGzip
     case unsupportedGzip(String)
     case truncated
@@ -34,19 +34,33 @@ public enum PackageArchiveError: Error, Equatable, Sendable {
     case badLayout
     case io(String)
 
-    public var message: String {
-        switch self {
-        case .notGzip: "The package download isn't a gzip archive."
-        case .unsupportedGzip(let why): "The package archive uses an unsupported gzip feature (\(why))."
-        case .truncated: "The package archive is cut short."
-        case .corrupt(let why): "The package archive is corrupt (\(why))."
-        case .tooLarge: "The package is too large (limit 25 MB compressed, 150 MB unpacked)."
-        case .tooManyEntries: "The package has too many files (limit 10,000)."
-        case .badTar(let why): "The package archive is malformed (\(why))."
-        case .unsupportedTar(let why): "The package archive uses an unsupported tar feature (\(why))."
-        case .unsafePath(let path): "The package archive contains an unsafe path (\(path))."
-        case .badLayout: "The package archive doesn't have a single top-level folder."
-        case .io(let detail): "Couldn't unpack the package: \(detail)"
+    public var message: String { description(for: .user) }
+
+    public func description(for audience: TextAudience) -> String {
+        let text = switch self {
+        case .notGzip:
+            LocalizedStringResource("The package download isn't a gzip archive.", bundle: .module)
+        case .unsupportedGzip(let why):
+            LocalizedStringResource("The package archive uses an unsupported gzip feature (\(why)).", bundle: .module)
+        case .truncated:
+            LocalizedStringResource("The package archive is cut short.", bundle: .module)
+        case .corrupt(let why):
+            LocalizedStringResource("The package archive is corrupt (\(why)).", bundle: .module)
+        case .tooLarge:
+            LocalizedStringResource("The package is too large (limit 25 MB compressed, 150 MB unpacked).", bundle: .module)
+        case .tooManyEntries:
+            LocalizedStringResource("The package has too many files (limit 10,000).", bundle: .module)
+        case .badTar(let why):
+            LocalizedStringResource("The package archive is malformed (\(why)).", bundle: .module)
+        case .unsupportedTar(let why):
+            LocalizedStringResource("The package archive uses an unsupported tar feature (\(why)).", bundle: .module)
+        case .unsafePath(let path):
+            LocalizedStringResource("The package archive contains an unsafe path (\(path)).", bundle: .module)
+        case .badLayout:
+            LocalizedStringResource("The package archive doesn't have a single top-level folder.", bundle: .module)
+        case .io(let detail):
+            LocalizedStringResource("Couldn't unpack the package: \(detail)", bundle: .module)
         }
+        return text.string(for: audience)
     }
 }

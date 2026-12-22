@@ -21,13 +21,30 @@ public struct Checkpoint: Equatable, Identifiable, Sendable {
     public init(id: Int, meta: CheckpointMeta) { self.id = id; self.meta = meta }
 
     /// The label, or a plain name for a checkpoint that has none (older ones, and requests with no prompt).
-    public var title: String {
-        if !meta.label.isEmpty { return meta.label }
-        switch meta.kind {
-        case .agent: return "Before an agent request"
-        case .manual: return "Checkpoint"
-        case .beforeRestore: return "Before a restore"
+    public var title: String { title(for: .user) }
+
+    public func title(for audience: TextAudience) -> String {
+        guard meta.label.isEmpty else {
+            return audience == .user && meta.kind == .beforeRestore ? Self.translatedRestoreLabel(meta.label) : meta.label
         }
+        let text = switch meta.kind {
+        case .agent: LocalizedStringResource("Before an agent request", bundle: .module)
+        case .manual: LocalizedStringResource("Checkpoint", bundle: .module, comment: "Name of a checkpoint the user saved")
+        case .beforeRestore: LocalizedStringResource("Before a restore", bundle: .module)
+        }
+        return text.string(for: audience)
+    }
+
+    private static let restorePrefix = "Before restoring '"
+
+    /// The label stored for the checkpoint a restore takes first. Stored in English, since it also reaches the model.
+    static func restoreLabel(_ title: String) -> String { "\(restorePrefix)\(title)'" }
+
+    /// A stored restore label as the user reads it. One that was cut to `maxLabel` is shown as stored.
+    private static func translatedRestoreLabel(_ label: String) -> String {
+        guard label.hasPrefix(restorePrefix), label.hasSuffix("'"), label.count > restorePrefix.count else { return label }
+        let title = String(label.dropFirst(restorePrefix.count).dropLast())
+        return LocalizedStringResource("Before restoring '\(title)'", bundle: .module).string(for: .user)
     }
 
     /// One line, trimmed and cut to `maxLabel` characters.
@@ -40,6 +57,8 @@ public struct Checkpoint: Equatable, Identifiable, Sendable {
 public struct RestoreResult: Equatable, Sendable {
     /// The restored checkpoint's title.
     public let label: String
+    /// The same title in English, for the note to the model.
+    let modelLabel: String
     /// The restored `fileOrder`.
     public let order: [String]
     /// The checkpoint taken first so the restore can be undone; nil for Undo, which takes none.

@@ -23,17 +23,38 @@ public enum AttachmentReject: Error, Equatable, Sendable {
     public var reason: String {
         switch self {
         case .unsupportedType(let ext):
-            ext.isEmpty ? "This file has no supported type." : "Can't attach .\(ext) files."
+            ext.isEmpty ? String(localized: "This file has no supported type.", bundle: .module)
+                        : String(localized: "Can't attach .\(ext) files.", bundle: .module)
         case .tooLarge(let bytes):
-            "Too large (\(AssetSize.label(bytes))); the limit is \(AssetSize.label(AttachmentLimits.fileBytes))."
+            String(localized: "Too large (\(AssetSize.label(bytes))); the limit is \(AssetSize.label(AttachmentLimits.fileBytes)).",
+                   bundle: .module)
         case .contentMismatch(let expected):
-            "This file isn't \(expected)."
+            Self.mismatch(expected)
         case .unreadable:
-            "Couldn't read this file."
+            String(localized: "Couldn't read this file.", bundle: .module)
         case .tooMany(let max):
-            "\(max) files per message."
+            String(localized: "\(max) files per message.", bundle: .module)
         case .projectFull:
-            "Attachment storage is full (\(AssetSize.label(AttachmentLimits.projectBytes)))."
+            String(localized: "Attachment storage is full (\(AssetSize.label(AttachmentLimits.projectBytes))).", bundle: .module)
+        }
+    }
+
+    /// A whole sentence for each kind `MagicBytes.expectation` names; its English noun phrases also reach the model.
+    private static func mismatch(_ expected: String) -> String {
+        switch expected {
+        case "a PNG": String(localized: "This file isn't a PNG.", bundle: .module)
+        case "a JPEG": String(localized: "This file isn't a JPEG.", bundle: .module)
+        case "a GIF": String(localized: "This file isn't a GIF.", bundle: .module)
+        case "a WebP image": String(localized: "This file isn't a WebP image.", bundle: .module)
+        case "a WAV file": String(localized: "This file isn't a WAV file.", bundle: .module)
+        case "a HEIC image": String(localized: "This file isn't a HEIC image.", bundle: .module)
+        case "an MP4 video": String(localized: "This file isn't an MP4 video.", bundle: .module)
+        case "an M4A audio file": String(localized: "This file isn't an M4A audio file.", bundle: .module)
+        case "a QuickTime video": String(localized: "This file isn't a QuickTime video.", bundle: .module)
+        case "an MP3 file": String(localized: "This file isn't an MP3 file.", bundle: .module)
+        case "a CAF audio file": String(localized: "This file isn't a CAF audio file.", bundle: .module)
+        case "a PDF": String(localized: "This file isn't a PDF.", bundle: .module)
+        default: String(localized: "This file isn't \(expected).", bundle: .module)
         }
     }
 }

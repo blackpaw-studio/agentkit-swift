@@ -18,23 +18,23 @@ public struct RowStatus: Equatable, Sendable {
 
     static let warningSymbol = "exclamationmark.triangle.fill"
 
-    static let addKey = RowStatus(text: "Add Key")
-    static let rejected = RowStatus(text: "Key Rejected", tone: .critical, symbol: "xmark.octagon.fill")
-    static let checking = RowStatus(text: "Checking…", isBusy: true)
-    static let checkFailed = RowStatus(text: "Check Failed", tone: .warning, symbol: warningSymbol)
+    static let addKey = RowStatus(text: String(localized: "Add Key", bundle: .module))
+    static let rejected = RowStatus(text: String(localized: "Key Rejected", bundle: .module), tone: .critical, symbol: "xmark.octagon.fill")
+    static let checking = RowStatus(text: String(localized: "Checking…", bundle: .module), isBusy: true)
+    static let checkFailed = RowStatus(text: String(localized: "Check Failed", bundle: .module), tone: .warning, symbol: warningSymbol)
 
-    static func models(_ count: Int) -> String { count == 1 ? "1 model" : "\(count) models" }
+    static func models(_ count: Int) -> String { String(localized: "\(count) models", bundle: .module) }
 
     /// A built-in provider's row, from its key and list state.
     public static func provider(_ status: ProvidersSettingsModel.Status) -> RowStatus {
         switch status {
         case .noKey: .addKey
-        case .unchecked: RowStatus(text: "Not Checked")
+        case .unchecked: RowStatus(text: String(localized: "Not Checked", bundle: .module))
         case .checking: .checking
-        case .valid(let count, _): RowStatus(text: count == 0 ? "Ready" : models(count))
+        case .valid(let count, _): RowStatus(text: count == 0 ? String(localized: "Ready", bundle: .module, comment: "Status of a settings row") : models(count))
         case .invalid: .rejected
         case .failed: .checkFailed
-        case .offline(let count, _, _): RowStatus(text: "\(models(count)), offline")
+        case .offline(let count, _, _): RowStatus(text: String(localized: "\(count) models, offline", bundle: .module))
         }
     }
 
@@ -42,9 +42,9 @@ public struct RowStatus: Equatable, Sendable {
     public static func anthropic(hasKey: Bool, testState: KeyTestState) -> RowStatus {
         guard hasKey else { return .addKey }
         switch testState {
-        case .idle: return RowStatus(text: "Not Checked")
+        case .idle: return RowStatus(text: String(localized: "Not Checked", bundle: .module))
         case .testing: return .checking
-        case .valid: return RowStatus(text: "Ready")
+        case .valid: return RowStatus(text: String(localized: "Ready", bundle: .module, comment: "Status of a settings row"))
         case .invalid: return .rejected
         case .failed: return .checkFailed
         }
@@ -55,19 +55,20 @@ public struct RowStatus: Equatable, Sendable {
     public static func customServer(config: CustomEndpointConfig?, status: ProvidersSettingsModel.Status) -> RowStatus? {
         guard let config else { return nil }
         guard case .success = CustomEndpointDraft(config).validated() else {
-            return RowStatus(text: "Needs Attention", tone: .warning, symbol: warningSymbol)
+            return RowStatus(text: String(localized: "Needs Attention", bundle: .module), tone: .warning, symbol: warningSymbol)
         }
         return provider(status)
     }
 
     /// `isOff`: the app doesn't let the AI search now, whatever key there is.
     public static func webSearch(hasKey: Bool, isOff: Bool = false) -> RowStatus {
-        isOff ? RowStatus(text: "Off") : hasKey ? RowStatus(text: "On") : .addKey
+        isOff ? RowStatus(text: String(localized: "Off", bundle: .module, comment: "A feature is switched off"))
+              : hasKey ? RowStatus(text: String(localized: "On", bundle: .module, comment: "A feature is switched on")) : .addKey
     }
 
     public static func signing(hasCertificate: Bool, isRuntimeInstalled: Bool) -> RowStatus {
         hasCertificate && isRuntimeInstalled
-            ? RowStatus(text: "Ready")
-            : RowStatus(text: "Needs Setup", tone: .warning, symbol: warningSymbol)
+            ? RowStatus(text: String(localized: "Ready", bundle: .module, comment: "Status of a settings row"))
+            : RowStatus(text: String(localized: "Needs Setup", bundle: .module), tone: .warning, symbol: warningSymbol)
     }
 }

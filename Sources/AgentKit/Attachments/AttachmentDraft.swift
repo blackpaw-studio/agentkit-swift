@@ -18,7 +18,7 @@ public final class UserDefaultsAttachmentNotice: AttachmentNoticeStoring {
 /// The files picked for the message being written: a row of chips above the text field. A value type, so the
 /// composer's state can be checked without a view. Each chip holds a staged copy (or the reason it was refused).
 public struct AttachmentDraft: Equatable, Sendable {
-    public static let noticeText = "Attachments are sent to Anthropic with your request."
+    public static let noticeText = String(localized: "Attachments are sent to Anthropic with your request.", bundle: .module)
 
     public struct Chip: Identifiable, Equatable, Sendable {
         public enum State: Equatable, Sendable {

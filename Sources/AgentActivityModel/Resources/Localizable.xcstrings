@@ -1,0 +1,30 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Building" : {
+      "comment" : "Live Activity phase"
+    },
+    "Done" : {
+      "comment" : "Live Activity phase"
+    },
+    "Editing" : {
+      "comment" : "Live Activity phase"
+    },
+    "Failed" : {
+      "comment" : "Live Activity phase"
+    },
+    "Needs your answer" : {
+      "comment" : "Live Activity phase"
+    },
+    "Ready to test" : {
+      "comment" : "Live Activity phase"
+    },
+    "Stopped" : {
+      "comment" : "Live Activity phase"
+    },
+    "Thinking" : {
+      "comment" : "Live Activity phase"
+    }
+  },
+  "version" : "1.0"
+}

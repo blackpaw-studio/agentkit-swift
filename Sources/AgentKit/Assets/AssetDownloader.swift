@@ -156,7 +156,7 @@ public struct AssetDownloader: AssetDownloading {
         } catch is CancellationError {
             return .failed("Download cancelled.")
         } catch {
-            return .failed(AssetDownloadError.transport(error.localizedDescription).message)
+            return .failed(AssetDownloadError.transport(error.message(for: .model)).message)
         }
     }
 }

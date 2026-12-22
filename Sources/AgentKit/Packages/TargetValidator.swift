@@ -1,12 +1,31 @@
 import Foundation
 
-public struct TargetRejection: Error, Equatable, Sendable {
+public struct TargetRejection: Error, Equatable, Sendable, AudienceDescribing {
     public let target: String
+    /// The English reason, as the model reads it.
     public let reason: String
+    let userReason: String
 
-    public init(target: String, reason: String) { self.target = target; self.reason = reason }
+    public init(target: String, reason: String) {
+        self.target = target; self.reason = reason; userReason = PackageReason.userText(reason)
+    }
 
-    public var message: String { "\(target) can't be built: \(reason)." }
+    init(target: String, localized text: LocalizedStringResource) {
+        self.target = target; reason = text.string(for: .model); userReason = text.string(for: .user)
+    }
+
+    public var message: String { description(for: .user) }
+
+    public func description(for audience: TextAudience) -> String {
+        let why = audience == .model ? reason : userReason
+        return LocalizedStringResource("\(target) can't be built: \(why).", bundle: .module).string(for: audience)
+    }
+
+    /// The rejection as a clause of another sentence, without its own full stop.
+    func clause(for audience: TextAudience) -> String {
+        let why = audience == .model ? reason : userReason
+        return LocalizedStringResource("\(target) can't be built: \(why)", bundle: .module).string(for: audience)
+    }
 }
 
 /// A target that passed validation, with the files to compile.
@@ -47,7 +66,9 @@ public enum TargetValidator {
     private static let nativeExtensions: Set<String> = ["c", "m", "mm", "cpp", "cc", "cxx", "c++", "h", "hpp", "hh", "s"]
     private static let resourceExtensions: Set<String> = ["xib", "storyboard", "metal"]
     private static let resourceFolderSuffixes = [".xcassets", ".xcdatamodeld", ".xcdatamodel"]
-    private static let nativeReason = "it has C, C++ or Objective-C code (only Swift packages work)"
+    private static var nativeReason: LocalizedStringResource {
+        LocalizedStringResource("it has C, C++ or Objective-C code (only Swift packages work)", bundle: .module)
+    }
 
     /// Validates the closure of targets reachable from the library `products` of `manifest`, whose sources are under `root`.
     public static func validate(manifest: PackageManifest, root: URL, products: [String],
@@ -60,10 +81,10 @@ public enum TargetValidator {
         func visit(_ name: String) throws {
             if done.contains(name) { return }
             if visiting.contains(name) {
-                throw TargetRejection(target: name, reason: "targets depend on each other in a cycle (\((visiting + [name]).joined(separator: " → ")))")
+                throw TargetRejection(target: name, localized: LocalizedStringResource("targets depend on each other in a cycle (\((visiting + [name]).joined(separator: " → ")))", bundle: .module))
             }
             guard let target = manifest.target(named: name) else {
-                throw TargetRejection(target: name, reason: "it isn't declared in Package.swift")
+                throw TargetRejection(target: name, localized: LocalizedStringResource("it isn't declared in Package.swift", bundle: .module))
             }
             visiting.append(name)
             let validated = try validate(target, root: root, limits: limits)
@@ -83,7 +104,8 @@ public enum TargetValidator {
 
         for productName in products {
             guard let product = manifest.products.first(where: { $0.name == productName && $0.kind == .library }) else {
-                throw TargetRejection(target: productName, reason: "\(manifest.name) has no library product named \(productName)")
+                throw TargetRejection(target: productName,
+                                      localized: LocalizedStringResource("\(manifest.name) has no library product named \(productName)", bundle: .module))
             }
             for name in product.targets { try visit(name) }
         }
@@ -93,23 +115,25 @@ public enum TargetValidator {
     // MARK: One target
 
     private static func validate(_ target: PackageManifest.Target, root: URL, limits: PackageLimits) throws -> ValidatedTarget {
-        func reject(_ reason: String) -> TargetRejection { TargetRejection(target: target.name, reason: reason) }
+        func reject(_ reason: LocalizedStringResource) -> TargetRejection {
+            TargetRejection(target: target.name, localized: reason)
+        }
         switch target.kind {
         case .regular: break
-        case .executable: throw reject("it's an executable, not a library")
-        case .test: throw reject("it's a test target")
-        case .binary: throw reject("it's a prebuilt binary framework")
-        case .macro: throw reject("it's a macro, and macros can't be built here")
-        case .plugin: throw reject("it's a build plugin")
-        case .systemLibrary: throw reject("it's a system library target")
+        case .executable: throw reject(LocalizedStringResource("it's an executable, not a library", bundle: .module))
+        case .test: throw reject(LocalizedStringResource("it's a test target", bundle: .module))
+        case .binary: throw reject(LocalizedStringResource("it's a prebuilt binary framework", bundle: .module))
+        case .macro: throw reject(LocalizedStringResource("it's a macro, and macros can't be built here", bundle: .module))
+        case .plugin: throw reject(LocalizedStringResource("it's a build plugin", bundle: .module))
+        case .systemLibrary: throw reject(LocalizedStringResource("it's a system library target", bundle: .module))
         }
-        if let why = target.settings.unsupported.first { throw reject(why) }
-        if target.usesPlugins { throw reject("it uses a build plugin") }
+        if let why = target.settings.unsupported.first { throw TargetRejection(target: target.name, reason: why) }
+        if target.usesPlugins { throw reject(LocalizedStringResource("it uses a build plugin", bundle: .module)) }
 
         let directory = try sourceDirectory(of: target, root: root)
         let files = try listFiles(in: directory, target: target)
 
-        if files.contains(where: { isResource($0) }) { throw reject("it has resources (asset catalogs, storyboards, shaders), and resources aren't supported") }
+        if files.contains(where: { isResource($0) }) { throw reject(LocalizedStringResource("it has resources (asset catalogs, storyboards, shaders), and resources aren't supported", bundle: .module)) }
 
         let resources = try TargetResources.resolve(target: target, directory: directory, limits: limits)
 
@@ -118,7 +142,7 @@ public enum TargetValidator {
         let hasInclude = files.contains { $0.hasPrefix("include/") }
 
         if native.isEmpty && !hasInclude && target.publicHeadersPath == nil && !target.hasCSettings {
-            guard !swift.isEmpty else { throw reject("it has no Swift source files") }
+            guard !swift.isEmpty else { throw reject(LocalizedStringResource("it has no Swift source files", bundle: .module)) }
             return ValidatedTarget(target: target, kind: .swift, directory: directory,
                                    sourceFiles: swift.map { directory.appendingPathComponent($0) }, includeDirectory: nil, headers: [],
                                    resources: resources)
@@ -129,7 +153,7 @@ public enum TargetValidator {
     }
 
     private static func headerOnlyShim(_ target: PackageManifest.Target, directory: URL, files: [String], swift: [String], native: [String],
-                                       reject: (String) -> TargetRejection) throws -> ValidatedTarget {
+                                       reject: (LocalizedStringResource) -> TargetRejection) throws -> ValidatedTarget {
         let cFiles = native.filter { ($0 as NSString).pathExtension.lowercased() == "c" }
         let headers = native.filter { ($0 as NSString).pathExtension.lowercased() == "h" }
         let allowedPublicPath = target.publicHeadersPath == nil || target.publicHeadersPath == "include"
@@ -146,7 +170,7 @@ public enum TargetValidator {
         // Each name is written inside quotes in the generated module map, so it must not be able to close them, start a
         // new declaration or name a file outside the target.
         guard names.allSatisfy(isSafeHeaderPath) else {
-            throw reject("a header file name has characters a module map can't safely carry (letters, digits and . _ + - only)")
+            throw reject(LocalizedStringResource("a header file name has characters a module map can't safely carry (letters, digits and . _ + - only)", bundle: .module))
         }
         return ValidatedTarget(target: target, kind: .headerOnlyC, directory: directory, sourceFiles: [],
                                includeDirectory: directory.appendingPathComponent("include"), headers: names)
@@ -191,23 +215,24 @@ public enum TargetValidator {
         let fm = FileManager.default
         let base = root.standardizedFileURL
         func contains(_ url: URL) -> Bool { url.standardizedFileURL.path == base.path || url.standardizedFileURL.path.hasPrefix(base.path + "/") }
-        guard isSafeTargetName(target.name) else { throw TargetRejection(target: target.name, reason: "its name can't be a folder name") }
+        guard isSafeTargetName(target.name) else { throw TargetRejection(target: target.name, localized: LocalizedStringResource("its name can't be a folder name", bundle: .module)) }
         if let path = target.path {
             let url = base.appendingPathComponent(path)
-            guard contains(url) else { throw TargetRejection(target: target.name, reason: "its path points outside the package") }
+            guard contains(url) else { throw TargetRejection(target: target.name, localized: LocalizedStringResource("its path points outside the package", bundle: .module)) }
             var isDirectory: ObjCBool = false
             guard fm.fileExists(atPath: url.path, isDirectory: &isDirectory), isDirectory.boolValue else {
-                throw TargetRejection(target: target.name, reason: "its path \(path) doesn't exist")
+                throw TargetRejection(target: target.name, localized: LocalizedStringResource("its path \(path) doesn't exist", bundle: .module))
             }
             return url.standardizedFileURL
         }
         for folder in sourceFolders {
             let url = base.appendingPathComponent(folder).appendingPathComponent(target.name)
             var isDirectory: ObjCBool = false
-            guard contains(url) else { throw TargetRejection(target: target.name, reason: "its source folder is outside the package") }
+            guard contains(url) else { throw TargetRejection(target: target.name, localized: LocalizedStringResource("its source folder is outside the package", bundle: .module)) }
             if fm.fileExists(atPath: url.path, isDirectory: &isDirectory), isDirectory.boolValue { return url.standardizedFileURL }
         }
-        throw TargetRejection(target: target.name, reason: "it has no source folder (looked in Sources/\(target.name))")
+        throw TargetRejection(target: target.name,
+                              localized: LocalizedStringResource("it has no source folder (looked in Sources/\(target.name))", bundle: .module))
     }
 
     /// Relative paths of the target's files, sorted, after `exclude` and `sources`; `.docc` folders and hidden files are skipped.

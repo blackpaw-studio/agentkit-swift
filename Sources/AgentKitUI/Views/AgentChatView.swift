@@ -48,7 +48,7 @@ public struct AgentChatView<Toolbar: ToolbarContent, Status: View>: View {
     /// The header as VoiceOver reads it: the subtitle without its symbols, then the cost in words.
     private var headerAccessibilityLabel: String {
         let base = headerSubtitle(cost: ChatCostTotal(thread: nil))
-        return (["Agent", base] + [costTotal.spokenCost]).compactMap { $0 }.joined(separator: ", ")
+        return ([String(localized: "Agent", bundle: .module), base] + [costTotal.spokenCost]).compactMap { $0 }.joined(separator: ", ")
     }
 
     /// The request in flight, until its summary lands in the thread.
@@ -72,18 +72,18 @@ public struct AgentChatView<Toolbar: ToolbarContent, Status: View>: View {
                     }
                 }
                 .overlay(alignment: .top) { topOverlay }
-                .navigationTitle("Agent")
+                .navigationTitle(Text("Agent", bundle: .module))
                 .agentSubtitle(usesCustomHeader ? "" : headerSubtitle)
                 .navigationDestination(isPresented: route(.modelPicker)) { modelPicker }
                 .inlineNavigationTitle()
                 .toolbar { toolbarItems }
         }
-        .confirmationDialog(confirmation?.title ?? "", isPresented: isConfirming, titleVisibility: .visible,
+        .confirmationDialog(confirmation?.title ?? "", isPresented: isConfirming, titleVisibility: .visible, // l10n: Confirmation
                             presenting: confirmation) { kind in
-            Button(kind.actionTitle, role: .destructive) { perform(kind) }
+            Button(kind.actionTitle, role: .destructive) { perform(kind) } // l10n: Confirmation
                 .disabled(kind == .newChat && !model.canStartNewChat)
         } message: { kind in
-            Text(kind.message)
+            Text(kind.message) // l10n: Confirmation
         }
         .sheet(isPresented: route(.chats)) {
             NavigationStack { AgentChatList(session: model) }
@@ -104,13 +104,13 @@ public struct AgentChatView<Toolbar: ToolbarContent, Status: View>: View {
     @ViewBuilder private var content: some View {
         if let reason = model.unusableReason {
             ContentUnavailableView {
-                Label("Can't Continue This Chat", systemImage: "exclamationmark.bubble")
+                Label(String(localized: "Can't Continue This Chat", bundle: .module), systemImage: "exclamationmark.bubble")
             } description: {
-                Text(reason)
+                Text(reason) // l10n: AgentChatViewModel
             } actions: {
-                Button("New Chat") { model.newChat() }.buttonStyle(.borderedProminent)
+                Button(String(localized: "New Chat", bundle: .module)) { model.newChat() }.buttonStyle(.borderedProminent)
                 if let detail = model.unusableDetail {
-                    Button("Copy Details") { Pasteboard.copy(detail) }.buttonStyle(.bordered)
+                    Button(String(localized: "Copy Details", bundle: .module)) { Pasteboard.copy(detail) }.buttonStyle(.bordered)
                 }
             }
         } else if requests.isEmpty, pending == nil, chat.interrupted == nil {
@@ -140,20 +140,20 @@ public struct AgentChatView<Toolbar: ToolbarContent, Status: View>: View {
 
     private var emptyIntro: some View {
         ContentUnavailableView {
-            Label("Ask for Changes", systemImage: "sparkles")
+            Label(String(localized: "Ask for Changes", bundle: .module), systemImage: "sparkles")
         } description: {
-            Text(AgentChatChrome.emptyIntro(features: features))
+            Text(AgentChatChrome.emptyIntro(features: features)) // l10n: AgentChatChrome
         } actions: {
             if model.offersAddingKey {
-                Button("Add an API key", systemImage: "key") { model.requestAPIKey() }.buttonStyle(.bordered)
+                Button(String(localized: "Add an API key", bundle: .module), systemImage: "key") { model.requestAPIKey() }.buttonStyle(.bordered)
             }
             if opensModelList {
                 Button { model.route = .modelPicker } label: { AgentModelBadge(model: headerModel, showsChevron: true) }
-                    .accessibilityLabel("Model: \(AgentModelBadge.name(headerModel))")
-                    .accessibilityHint("Opens the model list. The choice applies to this chat only.")
+                    .accessibilityLabel(Text("Model: \(AgentModelBadge.name(headerModel))", bundle: .module))
+                    .accessibilityHint(Text("Opens the model list. The choice applies to this chat only.", bundle: .module))
             } else if headerModel != nil {
                 AgentModelBadge(model: headerModel)
-                    .accessibilityLabel("Model: \(AgentModelBadge.name(headerModel))")
+                    .accessibilityLabel(Text("Model: \(AgentModelBadge.name(headerModel))", bundle: .module))
             }
         }
     }
@@ -180,16 +180,16 @@ public struct AgentChatView<Toolbar: ToolbarContent, Status: View>: View {
     }
 
     private var moreMenu: some View {
-        Menu("More", systemImage: "ellipsis") {
+        Menu(String(localized: "More", bundle: .module), systemImage: "ellipsis") {
             ForEach(AgentChatChrome.moreMenuItems(features: features), id: \.self) { item in
                 switch item {
                 case .chats:
-                    Button("Chats", systemImage: "bubble.left.and.text.bubble.right") { model.route = .chats }
+                    Button(String(localized: "Chats", bundle: .module), systemImage: "bubble.left.and.text.bubble.right") { model.route = .chats }
                 case .newChat:
-                    Button("New Chat", systemImage: "square.and.pencil") { model.route = .confirmNewChat }
+                    Button(String(localized: "New Chat", bundle: .module), systemImage: "square.and.pencil") { model.route = .confirmNewChat }
                         .disabled(!model.canStartNewChat)
                 case .undo:
-                    Button("Undo Agent Changes", systemImage: "arrow.uturn.backward") { model.route = .confirmUndo }
+                    Button(String(localized: "Undo Agent Changes", bundle: .module), systemImage: "arrow.uturn.backward") { model.route = .confirmUndo }
                         .disabled(!chat.canUndo)
                 }
             }
@@ -204,24 +204,24 @@ public struct AgentChatView<Toolbar: ToolbarContent, Status: View>: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
-    private var headerSubtitleText: some View { Text(headerSubtitle).font(.caption).multilineTextAlignment(.center) }
+    private var headerSubtitleText: some View { Text(headerSubtitle).font(.caption).multilineTextAlignment(.center) } // l10n: AgentChatPresentation
 
     /// Title and subtitle as one element, read with the cost in words.
     private var plainHeader: some View {
         VStack(spacing: 0) {
-            Text("Agent").font(.headline)
+            Text("Agent", bundle: .module).font(.headline)
             // Wraps rather than truncating: the cost is the part at the end.
             headerSubtitleText.foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(headerAccessibilityLabel)
+        .accessibilityLabel(headerAccessibilityLabel) // l10n: AgentChatPresentation
         .accessibilityAddTraits(.isHeader)
     }
 
     /// An empty chat: the model name is a button into the model list (this chat only).
     private var pickableHeader: some View {
         VStack(spacing: 0) {
-            Text("Agent").font(.headline).accessibilityAddTraits(.isHeader)
+            Text("Agent", bundle: .module).font(.headline).accessibilityAddTraits(.isHeader)
             Button { model.route = .modelPicker } label: {
                 HStack(spacing: 3) {
                     headerSubtitleText.fixedSize(horizontal: false, vertical: true)
@@ -230,8 +230,8 @@ public struct AgentChatView<Toolbar: ToolbarContent, Status: View>: View {
                 .font(.caption).foregroundStyle(.tint)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Model: \(AgentModelBadge.name(headerModel))")
-            .accessibilityHint("Opens the model list. The choice applies to this chat only.")
+            .accessibilityLabel(Text("Model: \(AgentModelBadge.name(headerModel))", bundle: .module))
+            .accessibilityHint(Text("Opens the model list. The choice applies to this chat only.", bundle: .module))
         }
     }
 
@@ -247,14 +247,20 @@ public struct AgentChatView<Toolbar: ToolbarContent, Status: View>: View {
         case newChat, undo
 
         var id: Self { self }
-        var title: String { self == .newChat ? "Start a New Chat?" : "Undo Agent Changes?" }
-        var actionTitle: String { self == .newChat ? "New Chat" : "Undo Changes" }
+        var title: String {
+            self == .newChat ? String(localized: "Start a New Chat?", bundle: .module) : String(localized: "Undo Agent Changes?", bundle: .module)
+        }
+        var actionTitle: String {
+            self == .newChat ? String(localized: "New Chat", bundle: .module) : String(localized: "Undo Changes", bundle: .module)
+        }
         var message: String {
             switch self {
             case .newChat:
-                "This chat is kept in Chats, so you can reopen it and keep going. Your files stay as they are."
+                String(localized: "This chat is kept in Chats, so you can reopen it and keep going. Your files stay as they are.",
+                       bundle: .module)
             case .undo:
-                "The files go back to how they were before the last request. Edits you made by hand since then, including changes made in other chats, are lost too."
+                String(localized: "The files go back to how they were before the last request. Edits you made by hand since then, including changes made in other chats, are lost too.",
+                       bundle: .module)
             }
         }
     }
@@ -301,7 +307,9 @@ extension View {
     /// The system subtitle under the title (iOS 26+); earlier systems show the title alone.
     @ViewBuilder fileprivate func agentSubtitle(_ text: String) -> some View {
         #if os(iOS)
-        if #available(iOS 26, *) { navigationSubtitle(text) } else { self }
+        if #available(iOS 26, *) {
+            navigationSubtitle(text) // l10n: AgentChatPresentation
+        } else { self }
         #else
         self
         #endif
@@ -322,11 +330,11 @@ private struct AgentLongChatBanner: View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: "text.bubble.fill").foregroundStyle(.orange)
             VStack(alignment: .leading, spacing: 6) {
-                Text("This chat is getting long").font(.subheadline.weight(.semibold))
-                Text("It's \(AgentFormat.tokens(tokens)) tokens, and each request sends all of it again. A new chat is faster and cheaper; your files stay as they are.")
+                Text("This chat is getting long", bundle: .module).font(.subheadline.weight(.semibold))
+                Text("It's \(AgentFormat.tokens(tokens)) tokens, and each request sends all of it again. A new chat is faster and cheaper; your files stay as they are.", bundle: .module)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                Button("New Chat", action: onNewChat)
+                Button(String(localized: "New Chat", bundle: .module), action: onNewChat)
                     .font(.footnote.weight(.semibold))
                     .buttonStyle(.bordered)
                     .controlSize(.large)

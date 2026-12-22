@@ -1,17 +1,20 @@
 import Foundation
 
-public enum PreviewSnapshotError: Error, Equatable, LocalizedError {
+public enum PreviewSnapshotError: Error, Equatable, AudienceDescribing {
     case fileMissing(String)
     /// The file has no `#Preview` with this index (any more).
     case previewMissing(file: String)
     /// Code that mustn't reach the compiler (`MacroTraps`); these are its compile errors.
     case halfTyped([Diagnostic])
 
-    public var errorDescription: String? {
+    public func description(for audience: TextAudience) -> String {
         switch self {
-        case .fileMissing(let file): "\(file) isn't in this project."
-        case .previewMissing(let file): "The preview isn't in \(file) any more."
-        case .halfTyped(let errors): errors.first?.message
+        case .fileMissing(let file):
+            LocalizedStringResource("\(file) isn't in this project.", bundle: .module).string(for: audience)
+        case .previewMissing(let file):
+            LocalizedStringResource("The preview isn't in \(file) any more.", bundle: .module).string(for: audience)
+        // A compiler diagnostic, in English. Thrown only with one.
+        case .halfTyped(let errors): errors.first?.message ?? ""
         }
     }
 }

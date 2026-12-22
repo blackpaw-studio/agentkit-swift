@@ -139,7 +139,7 @@ public struct LastBuild: Codable, Equatable, Sendable {
     }
 }
 
-public enum ProjectStoreError: Error, Equatable, LocalizedError {
+public enum ProjectStoreError: Error, Equatable, AudienceDescribing {
     case emptyName
     case invalidFileName(String)
     case duplicateFileName(String)
@@ -153,17 +153,19 @@ public enum ProjectStoreError: Error, Equatable, LocalizedError {
     /// A `Tests/` file with `@main`: a tests build has its own entry point.
     case testHasMain(String)
 
-    public var errorDescription: String? {
+    public func description(for audience: TextAudience) -> String { text.string(for: audience) }
+
+    private var text: LocalizedStringResource {
         switch self {
-        case .emptyName: "Name can't be empty."
-        case .invalidFileName(let n): "“\(n)” isn't a valid file name. Use a plain name ending in .swift, or Tests/<name>.swift for a test file."
-        case .testNameClash(let n): "\(n) has the same name as an app file. Tests compile into the app, so give the test file its own name, such as \(URL(fileURLWithPath: n).deletingPathExtension().lastPathComponent)Tests.swift."
-        case .testHasMain(let n): "\(n) contains @main. Test files can't declare an entry point; remove @main (the app's own stays in its app file)."
-        case .duplicateFileName(let n): "A file named “\(n)” already exists."
-        case .fileNotFound(let n): "No file named “\(n)”."
-        case .projectNotFound: "Project not found."
-        case .invalidFileOrder: "The new file order doesn't match the project's files."
-        case .noFiles: "A new project needs at least one file."
+        case .emptyName: LocalizedStringResource("Name can't be empty.", bundle: .module)
+        case .invalidFileName(let n): LocalizedStringResource("“\(n)” isn't a valid file name. Use a plain name ending in .swift, or Tests/<name>.swift for a test file.", bundle: .module)
+        case .testNameClash(let n): LocalizedStringResource("\(n) has the same name as an app file. Tests compile into the app, so give the test file its own name, such as \(URL(fileURLWithPath: n).deletingPathExtension().lastPathComponent)Tests.swift.", bundle: .module)
+        case .testHasMain(let n): LocalizedStringResource("\(n) contains @main. Test files can't declare an entry point; remove @main (the app's own stays in its app file).", bundle: .module)
+        case .duplicateFileName(let n): LocalizedStringResource("A file named “\(n)” already exists.", bundle: .module)
+        case .fileNotFound(let n): LocalizedStringResource("No file named “\(n)”.", bundle: .module)
+        case .projectNotFound: LocalizedStringResource("Project not found.", bundle: .module)
+        case .invalidFileOrder: LocalizedStringResource("The new file order doesn't match the project's files.", bundle: .module)
+        case .noFiles: LocalizedStringResource("A new project needs at least one file.", bundle: .module)
         }
     }
 }
@@ -179,22 +181,22 @@ public enum ProjectTemplate: String, Codable, CaseIterable, Sendable {
 
     public var name: String {
         switch self {
-        case .blank: "Blank"
-        case .list: "List"
-        case .timer: "Timer"
-        case .game: "Game"
-        case .supplied: "Supplied"
+        case .blank: String(localized: "Blank", bundle: .module, comment: "Project template")
+        case .list: String(localized: "List", bundle: .module, comment: "Project template")
+        case .timer: String(localized: "Timer", bundle: .module, comment: "Project template")
+        case .game: String(localized: "Game", bundle: .module, comment: "Project template")
+        case .supplied: String(localized: "Supplied", bundle: .module, comment: "Project template")
         }
     }
 
     /// One line for the template picker.
     public var summary: String {
         switch self {
-        case .blank: "A button and a counter, ready to rewrite."
-        case .list: "A SwiftData list with add, edit and delete, and a detail screen."
-        case .timer: "A countdown with start, pause and reset."
-        case .game: "A SpriteKit game: tap the orbs and keep score."
-        case .supplied: "Files the app supplied."
+        case .blank: String(localized: "A button and a counter, ready to rewrite.", bundle: .module)
+        case .list: String(localized: "A SwiftData list with add, edit and delete, and a detail screen.", bundle: .module)
+        case .timer: String(localized: "A countdown with start, pause and reset.", bundle: .module)
+        case .game: String(localized: "A SpriteKit game: tap the orbs and keep score.", bundle: .module)
+        case .supplied: String(localized: "Files the app supplied.", bundle: .module)
         }
     }
 

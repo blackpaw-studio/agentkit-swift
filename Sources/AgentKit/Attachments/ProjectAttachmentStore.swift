@@ -1,10 +1,10 @@
 import Foundation
 
-public enum ProjectAttachmentError: Error, Equatable, LocalizedError {
+public enum ProjectAttachmentError: Error, Equatable, AudienceDescribing {
     case notFound(String)
-    public var errorDescription: String? {
+    public func description(for audience: TextAudience) -> String {
         switch self {
-        case .notFound(let name): "No attachment named \(name)."
+        case .notFound(let name): LocalizedStringResource("No attachment named \(name).", bundle: .module).string(for: audience)
         }
     }
 }

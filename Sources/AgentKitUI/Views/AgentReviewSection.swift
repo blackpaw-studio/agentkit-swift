@@ -22,7 +22,7 @@ struct AgentReviewSection: View {
         VStack(alignment: .leading, spacing: 10) {
             header
             if state == .running {
-                Text("Reading the changes with fresh eyes…").font(.footnote).foregroundStyle(.secondary)
+                Text("Reading the changes with fresh eyes…", bundle: .module).font(.footnote).foregroundStyle(.secondary)
             }
             if let error { errorRow(error) }
             if let review = request.review { findings(of: review) }
@@ -48,18 +48,18 @@ struct AgentReviewSection: View {
         }
     }
 
-    private var title: some View { Label("Review", systemImage: "checklist").font(.subheadline.weight(.semibold)) }
+    private var title: some View { Label(String(localized: "Review", bundle: .module), systemImage: "checklist").font(.subheadline.weight(.semibold)) }
 
     @ViewBuilder private var controls: some View {
         switch state {
         case .running:
             ProgressView().controlSize(.small)
-            headerButton("Cancel", action: onCancel)
+            headerButton(String(localized: "Cancel", bundle: .module), action: onCancel)
         case .review:
-            headerButton("Review", systemImage: "magnifyingglass", action: onReview)
-                .accessibilityHint("Has a fresh reviewer check this request's changes for bugs")
+            headerButton(String(localized: "Review", bundle: .module), systemImage: "magnifyingglass", action: onReview)
+                .accessibilityHint(Text("Has a fresh reviewer check this request's changes for bugs", bundle: .module))
         case .reviewAgain:
-            headerButton("Review again", systemImage: "arrow.clockwise", action: onReview)
+            headerButton(String(localized: "Review again", bundle: .module), systemImage: "arrow.clockwise", action: onReview)
         case .hidden:
             EmptyView()
         }
@@ -69,7 +69,7 @@ struct AgentReviewSection: View {
     private func headerButton(_ title: String, systemImage: String? = nil, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Group {
-                if let systemImage { Label(title, systemImage: systemImage).labelStyle(.titleAndIcon) } else { Text(title) }
+                if let systemImage { Label(title, systemImage: systemImage).labelStyle(.titleAndIcon) } else { Text(title) } // l10n: headerButton caller
             }
             .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : nil)
         }
@@ -79,9 +79,9 @@ struct AgentReviewSection: View {
 
     private func errorRow(_ message: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label(message, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.red)
+            Label(message, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.red) // l10n: AgentChatViewModel
             if state != .running && state != .hidden {
-                Button("Retry", systemImage: "arrow.clockwise", action: onReview).buttonStyle(.borderedProminent).controlSize(.small)
+                Button(String(localized: "Retry", bundle: .module), systemImage: "arrow.clockwise", action: onReview).buttonStyle(.borderedProminent).controlSize(.small)
             }
         }
     }
@@ -90,24 +90,25 @@ struct AgentReviewSection: View {
 
     @ViewBuilder private func findings(of review: AgentReview) -> some View {
         if review.findings.isEmpty {
-            Label("No problems found", systemImage: "checkmark.seal.fill").font(.subheadline).foregroundStyle(.green)
+            Label(String(localized: "No problems found", bundle: .module), systemImage: "checkmark.seal.fill").font(.subheadline).foregroundStyle(.green)
         } else {
             ForEach(Array(review.findings.enumerated()), id: \.offset) { position, finding in
                 FindingRow(finding: finding, isSelected: !deselected.contains(position)) { toggle(position) }
             }
         }
-        Text(cost(of: review)).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+        Text(cost(of: review)).font(.caption).foregroundStyle(.secondary).monospacedDigit() // l10n: cost(of:)
         if state == .reviewAgain, !review.findings.isEmpty {
             let selected = Set(review.findings.indices).subtracting(deselected)
             Button { onFix(selected) } label: {
-                Label(selected.isEmpty ? "Fix these" : "Fix these (\(selected.count))", systemImage: "wrench.and.screwdriver")
+                Label(selected.isEmpty ? String(localized: "Fix these", bundle: .module)
+                    : String(localized: "Fix these (\(selected.count))", bundle: .module), systemImage: "wrench.and.screwdriver")
                     .labelStyle(.titleAndIcon)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent).buttonBorderShape(wideButtonShape).controlSize(.large)
             .disabled(selected.isEmpty)
-            .accessibilityHint("Asks the agent to fix the selected problems")
+            .accessibilityHint(Text("Asks the agent to fix the selected problems", bundle: .module))
         }
     }
 
@@ -118,7 +119,7 @@ struct AgentReviewSection: View {
     private func cost(of review: AgentReview) -> String {
         let name = ModelMetadataTable.resolve(provider: .anthropic, id: review.model).displayName
         let tokens = AgentFormat.tokens(review.usage.input + review.usage.cacheRead + review.usage.cacheWrite + review.usage.output)
-        return "\(name) · \(tokens) tokens · \(Pricing.format(review.costUSD))"
+        return String(localized: "\(name) · \(tokens) tokens · \(Pricing.format(review.costUSD))", bundle: .module)
     }
 }
 
@@ -134,14 +135,15 @@ private struct FindingRow: View {
                     .foregroundStyle(isSelected ? Color.accentColor : .secondary)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
-                        Text(finding.severity.rawValue.capitalized)
+                        Text(severity) // l10n: severity
+                           
                             .font(.caption.weight(.semibold)).foregroundStyle(color)
                             .padding(.horizontal, 6).padding(.vertical, 1)
                             .background(color.opacity(0.15), in: Capsule())
-                        Text(location).font(.caption.monospaced()).foregroundStyle(.secondary)
+                        Text(verbatim: location).font(.caption.monospaced()).foregroundStyle(.secondary)
                     }
-                    Text(finding.problem).font(.subheadline).foregroundStyle(.primary)
-                    Text("Fix: \(finding.fix)").font(.footnote).foregroundStyle(.secondary)
+                    Text(verbatim: finding.problem).font(.subheadline).foregroundStyle(.primary)
+                    Text("Fix: \(finding.fix)", bundle: .module).font(.footnote).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -149,11 +151,21 @@ private struct FindingRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityValue(isSelected ? "Selected" : "Not selected")
-        .accessibilityHint("Double tap to \(isSelected ? "leave out of" : "include in") Fix these")
+        .accessibilityValue(isSelected ? String(localized: "Selected", bundle: .module)
+            : String(localized: "Not selected", bundle: .module))
+        .accessibilityHint(isSelected ? String(localized: "Double tap to leave out of Fix these", bundle: .module)
+            : String(localized: "Double tap to include in Fix these", bundle: .module))
     }
 
     private var location: String { finding.line.map { "\(finding.file):\($0)" } ?? finding.file }
+
+    private var severity: String {
+        switch finding.severity {
+        case .high: String(localized: "High", bundle: .module)
+        case .medium: String(localized: "Medium", bundle: .module)
+        case .low: String(localized: "Low", bundle: .module)
+        }
+    }
 
     private var color: Color {
         switch finding.severity {

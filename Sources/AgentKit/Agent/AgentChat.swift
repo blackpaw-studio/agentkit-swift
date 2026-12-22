@@ -674,7 +674,7 @@ public final class AgentChat {
         let result = try snapshots.restore(id: id)
         hasSnapshot = snapshots.latestAgent() != nil
         guard var current = thread else { return true }
-        current = current.appendingUserText(Self.restoredNote(label: result.label))
+        current = current.appendingUserText(Self.restoredNote(label: result.modelLabel))
         current.failedRequest = nil
         current.baselineHashes = (try? currentFiles().hashes) ?? current.baselineHashes
         thread = current

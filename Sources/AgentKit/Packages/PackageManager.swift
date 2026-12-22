@@ -27,21 +27,24 @@ public struct InstalledPackage: Equatable, Sendable {
     }
 }
 
-public struct PackageManagerError: Error, Equatable, Sendable {
+public struct PackageManagerError: Error, Equatable, Sendable, AudienceDescribing {
+    /// For the user; `message(for: .model)` is the English.
     public let message: String
-    public init(_ message: String) { self.message = message }
+    let modelMessage: String
+
+    public init(_ message: String) { self.message = message; modelMessage = message }
+
+    init(localized text: LocalizedStringResource) { message = text.string(for: .user); modelMessage = text.string(for: .model) }
+
+    init(user: String, model: String) { message = user; modelMessage = model }
+
+    public func description(for audience: TextAudience) -> String { audience == .model ? modelMessage : message }
 
     public static func describing(_ error: any Error) -> PackageManagerError {
         switch error {
         case let e as PackageManagerError: e
-        case let e as PackageSourceError: PackageManagerError(e.message)
-        case let e as PackageResolverError: PackageManagerError(e.message)
-        case let e as TargetRejection: PackageManagerError(e.message)
-        case let e as PackageManifestError: PackageManagerError(e.message)
-        case let e as PackagesResolvedError: PackageManagerError(e.message)
-        case let e as PackageArchiveError: PackageManagerError(e.message)
-        case is CancellationError: PackageManagerError(PackageSourceError.cancelled.message)
-        default: PackageManagerError(error.localizedDescription)
+        case is CancellationError: describing(PackageSourceError.cancelled)
+        default: PackageManagerError(user: error.message(for: .user), model: error.message(for: .model))
         }
     }
 }
@@ -67,7 +70,7 @@ public actor PackageManager {
             let requirement: VersionRequirement
             if let version, !version.trimmingCharacters(in: .whitespaces).isEmpty {
                 guard let parsed = VersionRequirement.parse(version) else {
-                    throw PackageManagerError("\"\(version)\" isn't a version. Use 1.2.3, from: 1.2.0 or 1.0.0..<2.0.0.")
+                    throw PackageManagerError(localized: LocalizedStringResource("\"\(version)\" isn't a version. Use 1.2.3, from: 1.2.0 or 1.0.0..<2.0.0.", bundle: .module))
                 }
                 requirement = parsed
             } else {
@@ -84,7 +87,7 @@ public actor PackageManager {
                 .absorbingRequirement(identity.canonicalURL, requirement)
             try updated.save(to: projectDirectory)
             guard let added = installed(in: updated, imports: []).first(where: { $0.url == identity.canonicalURL }) else {
-                throw PackageManagerError("\(identity.id) was added but can't be found.")
+                throw PackageManagerError(localized: LocalizedStringResource("\(identity.id) was added but can't be found.", bundle: .module))
             }
             return added
         }
@@ -97,11 +100,11 @@ public actor PackageManager {
             let current = try PackagesResolved.load(from: projectDirectory)
             let all = installed(in: current, imports: [])
             guard let match = all.first(where: { Self.matches($0, name) }) else {
-                throw PackageManagerError("There's no package named \(name).")
+                throw PackageManagerError(localized: LocalizedStringResource("There's no package named \(name).", bundle: .module))
             }
             guard match.isRoot else {
                 let needers = all.filter { current.pin(for: $0.url) != nil && (current.pin(for: $0.url)?.dependencies.contains(match.url) ?? false) }
-                throw PackageManagerError("\(match.name) is needed by \(needers.map(\.name).joined(separator: ", ")); remove that instead.")
+                throw PackageManagerError(localized: LocalizedStringResource("\(match.name) is needed by \(needers.map(\.name).joined(separator: ", ")); remove that instead.", bundle: .module))
             }
             try current.removing(match.url).save(to: projectDirectory)
         }
@@ -130,7 +133,7 @@ public actor PackageManager {
     // MARK: Pieces
 
     private func exclusively<T>(_ body: () async throws -> T) async throws -> T {
-        guard !isBusy else { throw PackageManagerError("Packages are already being changed.") }
+        guard !isBusy else { throw PackageManagerError(localized: LocalizedStringResource("Packages are already being changed.", bundle: .module)) }
         isBusy = true
         defer { isBusy = false }
         do { return try await body() } catch { throw PackageManagerError.describing(error) }
@@ -152,7 +155,14 @@ public actor PackageManager {
     private func resolve(_ roots: [PackageResolver.Root], into current: PackagesResolved,
                          progress: @escaping @Sendable (PackageProgress) -> Void) async throws -> PackagesResolved {
         let inspector = StorePackageInspector(source: source, store: store, progress: progress)
-        let resolution = try await PackageResolver(inspector: inspector).resolve(roots: roots)
+        let resolution: PackageResolution
+        var userReasons: [String: String] = [:]
+        do {
+            resolution = try await PackageResolver(inspector: inspector).resolve(roots: roots, userReasons: &userReasons)
+        } catch let error as PackageResolverError {
+            throw PackageManagerError(user: error.description(for: .user, userReasons: userReasons),
+                                      model: error.description(for: .model))
+        }
         return PackagesResolved(requirements: current.requirements, pins: []).absorbingPins(of: resolution)
     }
 

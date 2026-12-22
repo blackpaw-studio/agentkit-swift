@@ -17,7 +17,7 @@ public enum PackageArchive {
         guard let size = (attributes?[.size] as? NSNumber)?.intValue else { throw PackageArchiveError.io("the archive is missing") }
         guard size <= limits.compressedBytes else { throw PackageArchiveError.tooLarge }
         let data: Data
-        do { data = try Data(contentsOf: archive, options: .mappedIfSafe) } catch { throw PackageArchiveError.io(error.localizedDescription) }
+        do { data = try Data(contentsOf: archive, options: .mappedIfSafe) } catch { throw PackageArchiveError.io(error.message(for: .model)) }
 
         let parent = destination.deletingLastPathComponent()
         let temp = parent.appendingPathComponent(".\(destination.lastPathComponent).tmp-\(UUID().uuidString)")
@@ -34,7 +34,7 @@ public enum PackageArchive {
         } catch {
             try? fm.removeItem(at: temp)
             if let error = error as? PackageArchiveError { throw error }
-            throw PackageArchiveError.io(error.localizedDescription)
+            throw PackageArchiveError.io(error.message(for: .model))
         }
     }
 }
@@ -72,7 +72,7 @@ private final class ExtractionSink: TarSink {
             skipped.append(relative)
         case .directory:
             do { try FileManager.default.createDirectory(at: root.appendingPathComponent(relative), withIntermediateDirectories: true) }
-            catch { throw PackageArchiveError.io(error.localizedDescription) }
+            catch { throw PackageArchiveError.io(error.message(for: .model)) }
             wroteAnything = true
         case .file:
             let url = root.appendingPathComponent(relative)
@@ -80,13 +80,13 @@ private final class ExtractionSink: TarSink {
                 try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
                 FileManager.default.createFile(atPath: url.path, contents: nil)
                 handle = try FileHandle(forWritingTo: url)
-            } catch { throw PackageArchiveError.io(error.localizedDescription) }
+            } catch { throw PackageArchiveError.io(error.message(for: .model)) }
             wroteAnything = true
         }
     }
 
     func write(_ bytes: ArraySlice<UInt8>) throws {
-        do { try handle?.write(contentsOf: Data(bytes)) } catch { throw PackageArchiveError.io(error.localizedDescription) }
+        do { try handle?.write(contentsOf: Data(bytes)) } catch { throw PackageArchiveError.io(error.message(for: .model)) }
     }
 
     func end() throws {

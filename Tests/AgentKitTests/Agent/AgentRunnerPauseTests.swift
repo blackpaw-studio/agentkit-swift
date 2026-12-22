@@ -222,4 +222,31 @@ private func results(_ message: AgentMessage?) -> [(id: String, text: String, is
         await f.runner.run(prompt: "p")
         #expect(f.gate.reasons.isEmpty)
     }
+
+    // The run files stay English whatever language the device speaks; what the runner shows stays the user's.
+
+    @Test func theLoggedDetailOfANetworkPauseIsEnglish() async throws {
+        let lost = AgentError.network("无法连接服务器。 (URLError -1001)", code: URLError.timedOut.rawValue)
+        let f = try makeFixture([.failure(lost), done])
+        f.gate.away = true
+        await f.runner.run(prompt: "p")
+        let details = f.runner.log.compactMap { if case .pausedForNetwork(let detail) = $0.kind { detail } else { nil } }
+        #expect(details == ["Network error: The request timed out. (URLError -1001)"])
+    }
+
+    @Test func theRunRecordOfAFailedModelCallIsEnglish() async throws {
+        let failure = NSError(domain: NSURLErrorDomain, code: NSURLErrorTimedOut,
+                              userInfo: [NSLocalizedDescriptionKey: "请求超时。"])
+        let f = try makeFixture([.failure(failure)])
+        await f.runner.run(prompt: "p")
+        #expect(f.runner.outcome == .apiError("请求超时。"))
+        #expect(f.runner.makeRecord().outcomeDetail == "The request timed out.")
+    }
+
+    @Test func theRunRecordOfAnAgentErrorIsEnglish() async throws {
+        let f = try makeFixture([.failure(AgentError.overloaded)])
+        await TextAudience.$userTransform.withValue({ "⟦\($0)⟧" }) { await f.runner.run(prompt: "p") }
+        #expect(f.runner.outcome == .apiError("⟦The API is overloaded.⟧"))
+        #expect(f.runner.makeRecord().outcomeDetail == "The API is overloaded.")
+    }
 }

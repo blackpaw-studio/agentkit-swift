@@ -9,6 +9,8 @@ public struct PackageInspection: Equatable, Sendable {
     public let unusableProducts: [String: String]
     /// Products of other packages the usable products need.
     public let external: [ExternalDependency]
+    /// The user's text for reasons in `unusableProducts`, keyed by the English.
+    var userReasons: [String: String] = [:]
 
     public init(manifest: PackageManifest, usableProducts: [String], unusableProducts: [String: String], external: [ExternalDependency]) {
         self.manifest = manifest; self.usableProducts = usableProducts; self.unusableProducts = unusableProducts; self.external = external
@@ -39,7 +41,7 @@ public struct PackageResolution: Equatable, Sendable {
     public init(pins: [ResolvedPin]) { self.pins = pins }
 }
 
-public enum PackageResolverError: Error, Equatable, Sendable {
+public enum PackageResolverError: Error, Equatable, Sendable, AudienceDescribing {
     case conflict(package: String, first: String, second: String)
     case noMatchingVersion(package: String, requirement: String, available: [String])
     case tooManyPackages
@@ -50,20 +52,65 @@ public enum PackageResolverError: Error, Equatable, Sendable {
     case productUnbuildable(requirer: String, dependency: String, product: String, reason: String)
     case didNotConverge
 
-    public var message: String {
-        switch self {
-        case .conflict(let package, let first, let second): "Version conflict on \(package): \(first), but \(second)."
-        case .noMatchingVersion(let package, let requirement, let available):
-            "\(package) has no release matching \(requirement) (releases: \(available.isEmpty ? "none" : available.joined(separator: ", ")))."
-        case .tooManyPackages: "This would need more than \(PackageLimits.maxPackages) packages, which is the most a project can use."
-        case .unsupportedDependency(let requirer, let dependency, let reason): "\(requirer) depends on \(dependency), but \(reason)."
-        case .notGitHub(let requirer, let url): "\(requirer) depends on \(url), and only GitHub packages work."
-        case .unknownDependency(let requirer, let name): "\(requirer) needs \(name), but Package.swift doesn't say which package provides it."
-        case .noUsableProduct(let package, let reason): "\(package) has nothing that can be built here: \(reason)."
-        case .productUnbuildable(let requirer, let dependency, let product, let reason):
-            "\(requirer) needs \(product) from \(dependency), which can't be built here: \(reason)."
-        case .didNotConverge: "The package versions couldn't be settled."
+    public var message: String { description(for: .user) }
+
+    public func description(for audience: TextAudience) -> String { description(for: audience, userReasons: [:]) }
+
+    func description(for audience: TextAudience, userReasons: [String: String]) -> String {
+        func why(_ english: String) -> String {
+            audience == .model ? english : userReasons[english] ?? PackageReason.userText(english)
         }
+        let text = switch self {
+        case .conflict(let package, let first, let second):
+            LocalizedStringResource("Version conflict on \(package): \(Self.need(first, for: audience)), but \(Self.need(second, for: audience)).",
+                                    bundle: .module)
+        case .noMatchingVersion(let package, let requirement, let available):
+            available.isEmpty
+                ? LocalizedStringResource("\(package) has no release matching \(Self.requirement(requirement, for: audience)) (releases: none).",
+                                          bundle: .module)
+                : LocalizedStringResource("\(package) has no release matching \(Self.requirement(requirement, for: audience)) (releases: \(available.joined(separator: ", "))).",
+                                          bundle: .module)
+        case .tooManyPackages:
+            LocalizedStringResource("This would need more than \(String(PackageLimits.maxPackages)) packages, which is the most a project can use.",
+                                    bundle: .module)
+        case .unsupportedDependency(let requirer, let dependency, let reason):
+            LocalizedStringResource("\(Self.requirer(requirer, for: audience)) depends on \(dependency), but \(why(reason)).",
+                                    bundle: .module)
+        case .notGitHub(let requirer, let url):
+            LocalizedStringResource("\(Self.requirer(requirer, for: audience)) depends on \(url), and only GitHub packages work.",
+                                    bundle: .module)
+        case .unknownDependency(let requirer, let name):
+            LocalizedStringResource("\(Self.requirer(requirer, for: audience)) needs \(name), but Package.swift doesn't say which package provides it.",
+                                    bundle: .module)
+        case .noUsableProduct(let package, let reason):
+            LocalizedStringResource("\(package) has nothing that can be built here: \(why(reason)).", bundle: .module)
+        case .productUnbuildable(let requirer, let dependency, let product, let reason):
+            LocalizedStringResource("\(Self.requirer(requirer, for: audience)) needs \(product) from \(dependency), which can't be built here: \(why(reason)).",
+                                    bundle: .module)
+        case .didNotConverge: LocalizedStringResource("The package versions couldn't be settled.", bundle: .module)
+        }
+        return text.string(for: audience)
+    }
+
+    /// The resolver's name for the project itself, among package ids.
+    static let project = "your project"
+
+    private static func requirer(_ english: String, for audience: TextAudience) -> String {
+        guard english == project else { return english }
+        return LocalizedStringResource("your project", bundle: .module).string(for: audience)
+    }
+
+    private static func requirement(_ english: String, for audience: TextAudience) -> String {
+        guard english == "any release" else { return english }
+        return LocalizedStringResource("any release", bundle: .module).string(for: audience)
+    }
+
+    /// One side of a conflict, "<who> needs <requirement>".
+    private static func need(_ english: String, for audience: TextAudience) -> String {
+        guard audience == .user, let split = english.range(of: " needs ") else { return english }
+        let who = requirer(String(english[..<split.lowerBound]), for: audience)
+        let what = requirement(String(english[split.upperBound...]), for: audience)
+        return LocalizedStringResource("\(who) needs \(what)", bundle: .module).string(for: audience)
     }
 }
 
@@ -77,7 +124,6 @@ public struct PackageResolver: Sendable {
         public init(identity: PackageIdentity, requirement: VersionRequirement) { self.identity = identity; self.requirement = requirement }
     }
 
-    private static let project = "your project"
     private static let maxPasses = 60
 
     private let inspector: any PackageInspecting
@@ -91,6 +137,12 @@ public struct PackageResolver: Sendable {
     private struct Pick { let tag: PackageTag; let inspection: PackageInspection; let dependencies: [PackageIdentity] }
 
     public func resolve(roots: [Root]) async throws -> PackageResolution {
+        var userReasons: [String: String] = [:]
+        return try await resolve(roots: roots, userReasons: &userReasons)
+    }
+
+    /// Also collects the user's text for the reasons an error may name, for `description(for:userReasons:)`.
+    func resolve(roots: [Root], userReasons: inout [String: String]) async throws -> PackageResolution {
         var constraints: [PackageIdentity: [Constraint]] = [:]
         var order: [PackageIdentity] = []
         var picks: [PackageIdentity: Pick] = [:]
@@ -98,7 +150,7 @@ public struct PackageResolver: Sendable {
         let rootIDs = roots.map(\.identity)
         for root in roots {
             if constraints[root.identity] == nil { order.append(root.identity) }
-            constraints[root.identity, default: []].append(Constraint(requirer: Self.project, requirement: root.requirement))
+            constraints[root.identity, default: []].append(Constraint(requirer: PackageResolverError.project, requirement: root.requirement))
         }
 
         for _ in 0..<Self.maxPasses {
@@ -116,6 +168,7 @@ public struct PackageResolver: Sendable {
                 }
                 if picks[id]?.tag == tag { continue }
                 let inspection = try await inspector.inspect(id, tag: tag)
+                userReasons.merge(inspection.userReasons) { first, _ in first }
                 if rootIDs.contains(id), inspection.usableProducts.isEmpty {
                     let reason = inspection.unusableProducts.sorted { $0.key < $1.key }.first?.value ?? "it has no library products"
                     throw PackageResolverError.noUsableProduct(package: id.id, reason: reason)

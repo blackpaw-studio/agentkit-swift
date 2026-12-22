@@ -66,8 +66,8 @@ public struct AgentAnswerDraft: Equatable, Sendable {
 
 /// One question and the answer as the history shows it.
 public struct AgentQuestionExchange: Equatable, Sendable {
-    public static let youDecide = "You decide"
-    public static let notAnswered = "Not answered"
+    public static let youDecide = String(localized: "You decide", bundle: .module)
+    public static let notAnswered = String(localized: "Not answered", bundle: .module)
 
     public let question: String
     public let answer: String

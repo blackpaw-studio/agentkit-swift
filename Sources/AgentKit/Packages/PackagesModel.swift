@@ -36,7 +36,7 @@ public final class PackagesModel {
     private let imports: @MainActor () -> Set<String>
     private var task: Task<Void, Never>?
     private var isCancelling = false
-    static let cancellingLine = "Cancelling…"
+    static let cancellingLine = String(localized: "Cancelling…", bundle: .module)
 
     public init(manager: any PackagesManaging, imports: @escaping @MainActor () -> Set<String>) {
         self.manager = manager; self.imports = imports
@@ -105,7 +105,7 @@ public final class PackagesModel {
     public func remove(_ name: String) {
         guard !isBusy else { return }
         error = nil
-        activity = .removing("Removing \(name)…")
+        activity = .removing(String(localized: "Removing \(name)…", bundle: .module))
         task = Task { [manager, weak self] in
             do { try await manager.remove(name: name); await self?.finished(nil) }
             catch { await self?.finished(Self.message(for: error)) }
@@ -159,9 +159,9 @@ public final class PackagesModel {
 
     static func line(for progress: PackageProgress) -> String {
         switch progress {
-        case .resolving: "Finding the right versions…"
-        case .downloading(let id): "Downloading \(id)…"
-        case .checking(let id): "Checking \(id)…"
+        case .resolving: String(localized: "Finding the right versions…", bundle: .module)
+        case .downloading(let id): String(localized: "Downloading \(id.description)…", bundle: .module)
+        case .checking(let id): String(localized: "Checking \(id.description)…", bundle: .module)
         }
     }
 

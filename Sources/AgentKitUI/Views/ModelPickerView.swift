@@ -20,7 +20,7 @@ public struct ModelPickerView: View {
 
     public var body: some View {
         list
-            .navigationTitle("Model")
+            .navigationTitle(Text("Model", bundle: .module))
             .inlineNavigationTitle()
             .task { await picker.refreshStale() }
     }
@@ -28,14 +28,14 @@ public struct ModelPickerView: View {
     @ViewBuilder private var list: some View {
         let content = List {
             ForEach(picker.groups) { group in
-                Section(group.title) {
+                Section(group.title) { // l10n: ModelProvider.displayName
                     ForEach(group.models, id: \.key) { row($0) }
                 }
             }
         }
         .overlay { empty }
         if picker.showsSearch {
-            content.searchable(text: Bindable(picker).query, placement: .alwaysVisibleSearchField, prompt: "Search models")
+            content.searchable(text: Bindable(picker).query, placement: .alwaysVisibleSearchField, prompt: String(localized: "Search models", bundle: .module))
         } else {
             content
         }
@@ -44,8 +44,8 @@ public struct ModelPickerView: View {
     @ViewBuilder private var empty: some View {
         if picker.groups.isEmpty {
             if picker.query.trimmingCharacters(in: .whitespaces).isEmpty {
-                ContentUnavailableView("No Models Yet", systemImage: "cpu",
-                                       description: Text("Add a provider's API key in Settings, then its models appear here."))
+                ContentUnavailableView(String(localized: "No Models Yet", bundle: .module), systemImage: "cpu",
+                                       description: Text("Add a provider's API key in Settings, then its models appear here.", bundle: .module))
             } else {
                 ContentUnavailableView.search(text: picker.query)
             }
@@ -60,12 +60,12 @@ public struct ModelPickerView: View {
         } label: {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(model.displayName).foregroundStyle(reason == nil ? .primary : .secondary)
+                    Text(verbatim: model.displayName).foregroundStyle(reason == nil ? .primary : .secondary)
                     if model.displayName != model.id {
-                        Text(model.id).font(.caption).foregroundStyle(.secondary)
+                        Text(verbatim: model.id).font(.caption).foregroundStyle(.secondary)
                     }
                     if let reason {
-                        Text(reason).font(.caption).foregroundStyle(.secondary)
+                        Text(verbatim: reason).font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 Spacer(minLength: 0)

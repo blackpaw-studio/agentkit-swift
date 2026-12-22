@@ -13,5 +13,5 @@ public struct ListedPackages: AgentPackageManaging {
 
     public func remove(name: String) async throws { throw Self.cantChange }
 
-    private static let cantChange = PackageManagerError("Packages can't be changed here.")
+    private static let cantChange = PackageManagerError(localized: LocalizedStringResource("Packages can't be changed here.", bundle: .module))
 }

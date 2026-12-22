@@ -52,15 +52,17 @@ public enum AssetName {
 
     public static func validate(_ name: String, existingAssets: [String], swiftFiles: [String]) -> Result<Validated, ToolInputError> {
         guard isPlainName(name) else {
-            return .failure(ToolInputError("\"\(name)\" is not a valid asset name. Use 1 to \(maxLength) letters, digits, underscores, dots or hyphens, "
-                + "starting with a letter, digit or underscore, with no folders."))
+            return .failure(ToolInputError(localized: LocalizedStringResource("""
+                \"\(name)\" is not a valid asset name. Use 1 to \(String(maxLength)) letters, digits, underscores, dots or hyphens, \
+                starting with a letter, digit or underscore, with no folders.
+                """, bundle: .module)))
         }
         guard let kind = AssetKind(fileName: name) else {
             let allowed = AssetKind.extensions.keys.sorted().joined(separator: ", ")
-            return .failure(ToolInputError("\"\(name)\" needs one of these extensions: \(allowed)."))
+            return .failure(ToolInputError(localized: LocalizedStringResource("\"\(name)\" needs one of these extensions: \(allowed).", bundle: .module)))
         }
         if swiftFiles.contains(where: { $0.caseInsensitiveCompare(name) == .orderedSame }) {
-            return .failure(ToolInputError("\"\(name)\" clashes with a Swift file of the same name."))
+            return .failure(ToolInputError(localized: LocalizedStringResource("\"\(name)\" clashes with a Swift file of the same name.", bundle: .module)))
         }
         let existing = existingAssets.first { $0.caseInsensitiveCompare(name) == .orderedSame }
         return .success(Validated(name: existing ?? name, kind: kind, isOverwrite: existing != nil))

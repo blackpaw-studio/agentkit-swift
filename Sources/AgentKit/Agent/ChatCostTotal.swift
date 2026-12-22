@@ -59,14 +59,16 @@ public struct ChatCostTotal: Equatable, Sendable {
         let cents = Int((knownUSD * 100).rounded())
         let amount: String
         if knownUSD < Self.oneCent {
-            amount = isPartial ? "1 cent" : "under 1 cent"
+            amount = isPartial ? String(localized: "1 cent", bundle: .module) : String(localized: "under 1 cent", bundle: .module)
         } else {
             let (dollars, rest) = cents.quotientAndRemainder(dividingBy: 100)
-            let parts = [dollars > 0 ? "\(dollars) dollar\(dollars == 1 ? "" : "s")" : nil,
-                         rest > 0 || dollars == 0 ? "\(rest) cent\(rest == 1 ? "" : "s")" : nil]
+            let parts = [dollars > 0 ? String(localized: "\(dollars) dollars", bundle: .module) : nil,
+                         rest > 0 || dollars == 0 ? String(localized: "\(rest) cents", bundle: .module) : nil]
             amount = parts.compactMap { $0 }.joined(separator: " ")
         }
-        return "Cost so far: \(isPartial ? "at least " : "")\(amount)"
+        return isPartial
+            ? String(localized: "Cost so far: at least \(amount)", bundle: .module)
+            : String(localized: "Cost so far: \(amount)", bundle: .module)
     }
 }
 

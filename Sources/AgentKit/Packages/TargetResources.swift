@@ -21,8 +21,7 @@ public struct ResolvedResource: Equatable, Sendable {
 /// an `.lproj` folder; and nothing can land outside the bundle or on another file's path.
 enum TargetResources {
     /// The file kinds a resource may have: what an asset can be, plus anything inside `<lang>.lproj`.
-    private static let typeHint = "png, jpg, json, txt, strings, stringsdict, xcstrings, mp3, ttf, pdf and the other asset types, or anything inside an .lproj folder"
-    private static let maxDepth = 12
+        private static let maxDepth = 12
     private static let maxNameBytes = 255
 
     private struct Candidate {
@@ -35,7 +34,9 @@ enum TargetResources {
 
     static func resolve(target: PackageManifest.Target, directory: URL, limits: PackageLimits) throws -> [ResolvedResource] {
         guard target.hasResources else { return [] }
-        func reject(_ reason: String) -> TargetRejection { TargetRejection(target: target.name, reason: reason) }
+        func reject(_ reason: LocalizedStringResource) -> TargetRejection {
+            TargetRejection(target: target.name, localized: reason)
+        }
         var candidates: [Candidate] = []
         var bytes = 0
         for rule in target.resources {
@@ -56,10 +57,10 @@ enum TargetResources {
                 let origin = relative.joined(separator: "/")
                 if TargetValidator.covered(origin, by: target.exclude) { continue }
                 if TargetValidator.isResource(origin) {
-                    throw reject("it has resources (asset catalogs, storyboards, shaders), and resources aren't supported")
+                    throw reject(LocalizedStringResource("it has resources (asset catalogs, storyboards, shaders), and resources aren't supported", bundle: .module))
                 }
                 guard isAllowed(relative) else {
-                    throw reject("the resource file \(origin) has a type that isn't supported (use \(typeHint))")
+                    throw reject(LocalizedStringResource("the resource file \(origin) has a type that isn't supported (use png, jpg, json, txt, strings, stringsdict, xcstrings, mp3, ttf, pdf and the other asset types, or anything inside an .lproj folder)", bundle: .module))
                 }
                 let name = relative.last!
                 let destination: String
@@ -72,12 +73,12 @@ enum TargetResources {
                     destination = name
                 }
                 for part in destination.split(separator: "/") where !isSafeName(String(part)) {
-                    throw reject("the resource file \(origin) has a name that can't go in an app bundle")
+                    throw reject(LocalizedStringResource("the resource file \(origin) has a name that can't go in an app bundle", bundle: .module))
                 }
                 if isDirectory { bytes += (try? FileManager.default.attributesOfItem(atPath: file.url.path)[.size] as? Int) ?? 0 }
                 candidates.append(Candidate(source: file.url, destination: destination, isCopy: isCopy, origin: origin))
-                if candidates.count > limits.resourceFiles { throw reject("it has more than \(limits.resourceFiles) resource files") }
-                if bytes > limits.resourceBytes { throw reject("its resource files are larger than \(limits.resourceBytes >> 20) MB") }
+                if candidates.count > limits.resourceFiles { throw reject(LocalizedStringResource("it has more than \(String(limits.resourceFiles)) resource files", bundle: .module)) }
+                if bytes > limits.resourceBytes { throw reject(LocalizedStringResource("its resource files are larger than \(String(limits.resourceBytes >> 20)) MB", bundle: .module)) }
             }
         }
         try rejectClashes(candidates, reject: reject)
@@ -88,46 +89,46 @@ enum TargetResources {
     // MARK: Paths
 
     /// The rule's path as components: relative, plain, and not hidden. A trailing `/` is allowed.
-    private static func components(of path: String, reject: (String) -> TargetRejection) throws -> [String] {
+    private static func components(of path: String, reject: (LocalizedStringResource) -> TargetRejection) throws -> [String] {
         var parts = path.components(separatedBy: "/")
         if parts.count > 1, parts.last == "" { parts.removeLast() }
         let bad = path.hasPrefix("/") || parts.isEmpty
             || parts.contains { $0.isEmpty || $0 == "." || $0 == ".." || $0.hasPrefix(".") || !isSafeName($0) || $0.contains("\\") }
-        guard !bad else { throw reject("the resource path \"\(path)\" isn't a plain path inside the target's folder") }
+        guard !bad else { throw reject(LocalizedStringResource("the resource path \"\(path)\" isn't a plain path inside the target's folder", bundle: .module)) }
         return parts
     }
 
     /// Walks `components` below `directory`, refusing any symbolic link on the way.
-    private static func walkPath(_ components: [String], from directory: URL, reject: (String) -> TargetRejection) throws -> URL {
+    private static func walkPath(_ components: [String], from directory: URL, reject: (LocalizedStringResource) -> TargetRejection) throws -> URL {
         var url = directory
         var walked: [String] = []
         for component in components {
             url.appendPathComponent(component)
             walked.append(component)
             guard let type = try? FileManager.default.attributesOfItem(atPath: url.path)[.type] as? FileAttributeType else {
-                throw reject("the resource path \(walked.joined(separator: "/")) doesn't exist")
+                throw reject(LocalizedStringResource("the resource path \(walked.joined(separator: "/")) doesn't exist", bundle: .module))
             }
-            if type == .typeSymbolicLink { throw reject("the resource path \(walked.joined(separator: "/")) is a symbolic link, which isn't supported") }
+            if type == .typeSymbolicLink { throw reject(LocalizedStringResource("the resource path \(walked.joined(separator: "/")) is a symbolic link, which isn't supported", bundle: .module)) }
         }
         return url
     }
 
-    private static func kind(of url: URL, rule: String, reject: (String) -> TargetRejection) throws -> (isDirectory: Bool, size: Int) {
+    private static func kind(of url: URL, rule: String, reject: (LocalizedStringResource) -> TargetRejection) throws -> (isDirectory: Bool, size: Int) {
         let attributes = try? FileManager.default.attributesOfItem(atPath: url.path)
         switch attributes?[.type] as? FileAttributeType {
         case .typeDirectory?: return (true, 0)
         case .typeRegular?: return (false, (attributes?[.size] as? Int) ?? 0)
-        default: throw reject("the resource path \(rule) isn't a file or folder")
+        default: throw reject(LocalizedStringResource("the resource path \(rule) isn't a file or folder", bundle: .module))
         }
     }
 
     /// Regular files below `root`, skipping hidden entries and symbolic links, with their path relative to the target.
     private static func listFiles(in root: URL, prefix: [String], rule: String,
-                                  reject: (String) -> TargetRejection) throws -> [(url: URL, relative: [String])] {
+                                  reject: (LocalizedStringResource) -> TargetRejection) throws -> [(url: URL, relative: [String])] {
         let fm = FileManager.default
         var found: [(URL, [String])] = []
         func walk(_ directory: URL, _ relative: [String]) throws {
-            guard relative.count - prefix.count <= maxDepth else { throw reject("the resource folder \(rule) is nested too deeply") }
+            guard relative.count - prefix.count <= maxDepth else { throw reject(LocalizedStringResource("the resource folder \(rule) is nested too deeply", bundle: .module)) }
             for name in try fm.contentsOfDirectory(atPath: directory.path).sorted() where !name.hasPrefix(".") {
                 let url = directory.appendingPathComponent(name)
                 switch try? fm.attributesOfItem(atPath: url.path)[.type] as? FileAttributeType {
@@ -138,7 +139,7 @@ enum TargetResources {
             }
         }
         do { try walk(root, prefix) } catch let error as TargetRejection { throw error } catch {
-            throw reject("the resource folder \(rule) can't be read")
+            throw reject(LocalizedStringResource("the resource folder \(rule) can't be read", bundle: .module))
         }
         return found
     }
@@ -157,12 +158,12 @@ enum TargetResources {
     }
 
     /// Two files that land on one path (compared ignoring case, as the volume does), or a file where another needs a folder.
-    private static func rejectClashes(_ candidates: [Candidate], reject: (String) -> TargetRejection) throws {
+    private static func rejectClashes(_ candidates: [Candidate], reject: (LocalizedStringResource) -> TargetRejection) throws {
         var byPath: [String: Candidate] = [:]
         for candidate in candidates {
             let key = candidate.destination.lowercased()
             if let other = byPath[key] {
-                throw reject("the resource files \(other.origin) and \(candidate.origin) would both be \(candidate.destination) in the bundle")
+                throw reject(LocalizedStringResource("the resource files \(other.origin) and \(candidate.origin) would both be \(candidate.destination) in the bundle", bundle: .module))
             }
             byPath[key] = candidate
         }
@@ -170,7 +171,7 @@ enum TargetResources {
             let parts = candidate.destination.lowercased().split(separator: "/").map(String.init)
             for end in 1..<max(parts.count, 1) {
                 if let file = byPath[parts[..<end].joined(separator: "/")] {
-                    throw reject("the resource file \(file.origin) would be a file where \(candidate.origin) needs a folder")
+                    throw reject(LocalizedStringResource("the resource file \(file.origin) would be a file where \(candidate.origin) needs a folder", bundle: .module))
                 }
             }
         }

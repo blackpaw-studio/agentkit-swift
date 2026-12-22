@@ -12,7 +12,7 @@ public struct PackagePinsWording: Equatable, Hashable, Sendable {
     public static let `default` = PackagePinsWording()
 }
 
-public struct PackagePinsError: LocalizedError, Equatable, Sendable {
+public struct PackagePinsError: AudienceDescribing, Equatable, Sendable {
     public enum Kind: Equatable, Sendable {
         /// No connection, or it took too long.
         case offline
@@ -35,15 +35,32 @@ public struct PackagePinsError: LocalizedError, Equatable, Sendable {
     public static let unreadableList = PackagePinsError(.unreadableList)
     public static func disk(_ reason: String) -> PackagePinsError { PackagePinsError(.disk(reason)) }
 
-    /// For the person. The AI can't do anything about any of these.
-    public var errorDescription: String? {
+    /// For the person. The AI can't do anything about any of these; a host that tells it anyway asks for `.model`.
+    public func description(for audience: TextAudience) -> String {
+        // The default wording has its own whole sentences; a host's own words go in as they are.
+        let isDefault = wording == .default
+        let text: LocalizedStringResource
         switch kind {
-        case .offline: "A package couldn't be downloaded. Connect to the internet, then try again."
-        case .busy: "A package \(wording.thisApp) uses couldn't be downloaded right now. Try again later."
-        case .gone: "A package \(wording.thisApp) uses isn't available any more, so \(wording.theApp) can't be built with it."
-        case .unreadableList: "The list of packages \(wording.thisApp) uses can't be read."
-        case .disk(let reason): reason
+        case .offline:
+            text = LocalizedStringResource("A package couldn't be downloaded. Connect to the internet, then try again.", bundle: .module)
+        case .busy:
+            text = isDefault
+                ? LocalizedStringResource("A package this app uses couldn't be downloaded right now. Try again later.", bundle: .module)
+                : LocalizedStringResource("A package \(wording.thisApp) uses couldn't be downloaded right now. Try again later.",
+                                          bundle: .module)
+        case .gone:
+            text = isDefault
+                ? LocalizedStringResource("A package this app uses isn't available any more, so the app can't be built with it.",
+                                          bundle: .module)
+                : LocalizedStringResource("A package \(wording.thisApp) uses isn't available any more, so \(wording.theApp) can't be built with it.",
+                                          bundle: .module)
+        case .unreadableList:
+            text = isDefault
+                ? LocalizedStringResource("The list of packages this app uses can't be read.", bundle: .module)
+                : LocalizedStringResource("The list of packages \(wording.thisApp) uses can't be read.", bundle: .module)
+        case .disk(let reason): return reason
         }
+        return text.string(for: audience)
     }
 }
 
@@ -103,7 +120,7 @@ public struct PackagePins: Sendable {
         case PackageSourceError.rateLimited, PackageSourceError.badResponse: failure(.busy)
         case PackageArchiveError.io(let reason): failure(.disk(reason))
         case is PackageSourceError, is PackageArchiveError: failure(.gone)
-        default: failure(.disk(error.localizedDescription))
+        default: failure(.disk(error.message(for: .model)))
         }
     }
 }

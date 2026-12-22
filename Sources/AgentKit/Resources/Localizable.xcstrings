@@ -1,0 +1,1489 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "\"%@\" already exists." : {},
+    "\"%@\" clashes with a Swift file of the same name." : {},
+    "\"%@\" goes through a symbolic link, which assets can't use." : {},
+    "\"%@\" is a file (%@), so a folder can't use that path." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "\"%1$@\" is a file (%2$@), so a folder can't use that path."
+          }
+        }
+      }
+    },
+    "\"%@\" is a folder, so a file can't use that path." : {},
+    "\"%@\" is a reserved name at the top level of the app (\"%@\"). Put it in a folder or pick another name." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "\"%1$@\" is a reserved name at the top level of the app (\"%2$@\"). Put it in a folder or pick another name."
+          }
+        }
+      }
+    },
+    "\"%@\" is not a valid asset name. Use 1 to %@ letters, digits, underscores, dots or hyphens, starting with a letter, digit or underscore, with no folders." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "\"%1$@\" is not a valid asset name. Use 1 to %2$@ letters, digits, underscores, dots or hyphens, starting with a letter, digit or underscore, with no folders."
+          }
+        }
+      }
+    },
+    "\"%@\" is not a valid asset path." : {},
+    "\"%@\" is not a valid asset path. Each part needs 1 to %@ letters, digits, underscores, dots or hyphens, starting with a letter, digit or underscore. No empty parts, \".\" or \"..\"." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "\"%1$@\" is not a valid asset path. Each part needs 1 to %2$@ letters, digits, underscores, dots or hyphens, starting with a letter, digit or underscore. No empty parts, \".\" or \"..\"."
+          }
+        }
+      }
+    },
+    "\"%@\" isn't a valid package owner, name or version." : {},
+    "\"%@\" isn't a version. Use 1.2.3, from: 1.2.0 or 1.0.0..<2.0.0." : {},
+    "\"%@\" must have 1 to %@ parts separated by \"/\"." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "\"%1$@\" must have 1 to %2$@ parts separated by \"/\"."
+          }
+        }
+      }
+    },
+    "\"%@\" needs \"%@\" to be a folder, but it is a file." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "\"%1$@\" needs \"%2$@\" to be a folder, but it is a file."
+          }
+        }
+      }
+    },
+    "\"%@\" needs an allowed file extension." : {},
+    "\"%@\" needs one of these extensions: %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "\"%1$@\" needs one of these extensions: %2$@."
+          }
+        }
+      }
+    },
+    "\"%@\" spells \"%@\" differently from the existing folder \"%@\"." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "\"%1$@\" spells \"%2$@\" differently from the existing folder \"%3$@\"."
+          }
+        }
+      }
+    },
+    "%@ API key" : {},
+    "%@ Using the %lld models from %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ Using the %#@count@ from %3$@."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg model"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg models"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@ and %lld more" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ and %2$lld more"
+          }
+        }
+      }
+    },
+    "%@ can't be built: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ can't be built: %2$@"
+          }
+        }
+      }
+    },
+    "%@ can't be built: %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ can't be built: %2$@."
+          }
+        }
+      }
+    },
+    "%@ contains @main. Test files can't declare an entry point; remove @main (the app's own stays in its app file)." : {},
+    "%@ depends on %@, and only GitHub packages work." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ depends on %2$@, and only GitHub packages work."
+          }
+        }
+      }
+    },
+    "%@ depends on %@, but %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ depends on %2$@, but %3$@."
+          }
+        }
+      }
+    },
+    "%@ failed" : {
+      "comment" : "The argument is a tool name, such as Write file"
+    },
+    "%@ has no library product %@ that can be built here." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ has no library product %2$@ that can be built here."
+          }
+        }
+      }
+    },
+    "%@ has no library product named %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ has no library product named %2$@"
+          }
+        }
+      }
+    },
+    "%@ has no release matching %@ (releases: %@)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ has no release matching %2$@ (releases: %3$@)."
+          }
+        }
+      }
+    },
+    "%@ has no release matching %@ (releases: none)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ has no release matching %2$@ (releases: none)."
+          }
+        }
+      }
+    },
+    "%@ has no release tags like 1.2.3, so there is no version to use." : {},
+    "%@ has nothing that can be built here: %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ has nothing that can be built here: %2$@."
+          }
+        }
+      }
+    },
+    "%@ has the same name as an app file. Tests compile into the app, so give the test file its own name, such as %@Tests.swift." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ has the same name as an app file. Tests compile into the app, so give the test file its own name, such as %2$@Tests.swift."
+          }
+        }
+      }
+    },
+    "%@ in · %@ out" : {
+      "comment" : "Token counts",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ in · %2$@ out"
+          }
+        }
+      }
+    },
+    "%@ in · %@ out · %@ cached" : {
+      "comment" : "Token counts",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ in · %2$@ out · %3$@ cached"
+          }
+        }
+      }
+    },
+    "%@ is needed by %@; remove that instead." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is needed by %2$@; remove that instead."
+          }
+        }
+      }
+    },
+    "%@ isn't in this project." : {},
+    "%@ needs %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ needs %2$@"
+          }
+        }
+      }
+    },
+    "%@ needs %@ from %@, which can't be built here: %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ needs %2$@ from %3$@, which can't be built here: %4$@."
+          }
+        }
+      }
+    },
+    "%@ needs %@, but Package.swift doesn't say which package provides it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ needs %2$@, but Package.swift doesn't say which package provides it."
+          }
+        }
+      }
+    },
+    "%@ needs %@, which isn't one of the project's packages." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ needs %2$@, which isn't one of the project's packages."
+          }
+        }
+      }
+    },
+    "%@ passed" : {},
+    "%@ passed, %@ failed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ passed, %2$@ failed"
+          }
+        }
+      }
+    },
+    "%@ s" : {
+      "comment" : "A duration in seconds"
+    },
+    "%@ was added but can't be found." : {},
+    "%@ · %@ tokens" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@ tokens"
+          }
+        }
+      }
+    },
+    "%@, agent %@" : {
+      "comment" : "Spoken: project name, then what its agent is doing",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, agent %2$@"
+          }
+        }
+      }
+    },
+    "%@, agent waiting for %lld questions" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, agent waiting for %#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg question"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg questions"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@m %@s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@m %2$@s"
+          }
+        }
+      }
+    },
+    "%@s" : {},
+    "%lld builds" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld build"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld builds"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld bytes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld byte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bytes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld cents" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cent"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cents"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld dollars" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dollar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dollars"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld errors" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld error"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld errors"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld files per message." : {},
+    "%lld models" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld model"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld models"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld models, offline" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld model, offline"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld models, offline"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld questions" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld question"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld questions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld questions for you" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld question for you"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld questions for you"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld questions need your answer" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld question needs your answer"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld questions need your answer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld results" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld result"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld results"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld turns" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld turn"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld turns"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "+%@ lines" : {},
+    "+%@ −%@ lines" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "+%1$@ −%2$@ lines"
+          }
+        }
+      }
+    },
+    "+%lld lines" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "+%lld line"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "+%lld lines"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "1 cent" : {},
+    "5 or 6" : {},
+    "A SpriteKit game: tap the orbs and keep score." : {},
+    "A SwiftData list with add, edit and delete, and a detail screen." : {},
+    "A button and a counter, ready to rewrite." : {},
+    "A countdown with start, pause and reset." : {},
+    "A file named “%@” already exists." : {},
+    "A folder name can't contain \"/\"." : {},
+    "A name can't contain \"/\"." : {},
+    "A new project needs at least one file." : {},
+    "A package %@ uses couldn't be downloaded right now. Try again later." : {},
+    "A package %@ uses isn't available any more, so %@ can't be built with it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A package %1$@ uses isn't available any more, so %2$@ can't be built with it."
+          }
+        }
+      }
+    },
+    "A package couldn't be downloaded. Connect to the internet, then try again." : {},
+    "A package this app uses couldn't be downloaded right now. Try again later." : {},
+    "A package this app uses isn't available any more, so the app can't be built with it." : {},
+    "A project can have at most %lld custom flags." : {},
+    "API Error" : {},
+    "API Key Needed" : {},
+    "Add" : {
+      "comment" : "Run log: tool call that ended"
+    },
+    "Add Key" : {},
+    "Add an API key to use the agent." : {},
+    "Add package" : {},
+    "Add to app" : {},
+    "Add to the app" : {
+      "comment" : "Run log: tool call that ended"
+    },
+    "Added %@ %@" : {
+      "comment" : "Run log: a Swift package was added; name and version",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Added %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "Added %@ to the app" : {},
+    "Added %@ to the app as %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Added %1$@ to the app as %2$@"
+          }
+        }
+      }
+    },
+    "Adding" : {
+      "comment" : "Run log: tool call in progress"
+    },
+    "Adding to the app" : {
+      "comment" : "Run log: tool call in progress"
+    },
+    "Allow %@?" : {},
+    "Allow network access to %@?" : {},
+    "An import replaced the project after this change. Restore “Before import” instead." : {},
+    "Answer" : {
+      "comment" : "Card title: the agent answered a question"
+    },
+    "Answered" : {},
+    "App Built" : {},
+    "Asked %lld questions" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Asked %lld question"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Asked %lld questions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Asked to use" : {
+      "comment" : "Run log: the agent asked for network access; the domain follows"
+    },
+    "Attachment storage is full (%@)." : {},
+    "Attachments are sent to Anthropic with your request." : {},
+    "Background runs aren't available with this install. Keep %@ open while the agent works." : {},
+    "Before a restore" : {},
+    "Before an agent request" : {},
+    "Before restoring '%@'" : {},
+    "Blank" : {
+      "comment" : "Project template"
+    },
+    "Brave Search key" : {},
+    "Build" : {
+      "comment" : "Run log: tool call that ended"
+    },
+    "Build failed" : {},
+    "Build succeeded" : {},
+    "Building" : {
+      "comment" : "Run log: tool call in progress"
+    },
+    "Building…" : {},
+    "Built successfully" : {},
+    "Can't attach .%@ files." : {},
+    "Can't move \"%@\" into itself." : {},
+    "Can't read this package's Package.swift (%@)." : {},
+    "Cancelled" : {},
+    "Cancelled." : {},
+    "Cancelling…" : {},
+    "Change a build setting" : {
+      "comment" : "Run log: tool call that ended"
+    },
+    "Changing a build setting" : {
+      "comment" : "Run log: tool call in progress"
+    },
+    "Chat Too Long" : {},
+    "Chats on %@ models will ask for a key again." : {},
+    "Check Failed" : {},
+    "Check finished" : {},
+    "Check found a problem" : {},
+    "Checking %@…" : {},
+    "Checking…" : {},
+    "Checkpoint" : {
+      "comment" : "Name of a checkpoint the user saved"
+    },
+    "Compiled %@ (%@ of %@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Compiled %1$@ (%2$@ of %3$@)"
+          }
+        }
+      }
+    },
+    "Continued when you came back" : {},
+    "Cost so far: %@" : {},
+    "Cost so far: at least %@" : {},
+    "Couldn't Build" : {},
+    "Couldn't add the file: %@" : {},
+    "Couldn't find %@ on GitHub (is the repository public, and the tag real?)." : {},
+    "Couldn't finish the request" : {},
+    "Couldn't reach GitHub: %@" : {},
+    "Couldn't read this file." : {},
+    "Couldn't unpack the package: %@" : {},
+    "Custom" : {
+      "comment" : "The provider name of the user's own server"
+    },
+    "Custom flags" : {},
+    "Delete" : {
+      "comment" : "Run log: tool call that ended"
+    },
+    "Delete file" : {},
+    "Deleted" : {
+      "comment" : "Run log: the agent deleted a file; the file name follows"
+    },
+    "Deleting" : {
+      "comment" : "Run log: tool call in progress"
+    },
+    "Deleting a file" : {},
+    "Didn't Finish" : {},
+    "Download" : {
+      "comment" : "Run log: tool call that ended"
+    },
+    "Download asset" : {},
+    "Downloaded %@ (%@) from %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Downloaded %1$@ (%2$@) from %3$@"
+          }
+        }
+      }
+    },
+    "Downloading" : {
+      "comment" : "Run log: tool call in progress"
+    },
+    "Downloading %@…" : {},
+    "Earlier reasoning couldn't be reused" : {},
+    "Edit" : {
+      "comment" : "Run log: tool call that ended"
+    },
+    "Edit file" : {},
+    "Editing" : {
+      "comment" : "Run log: tool call in progress"
+    },
+    "Editing %@" : {},
+    "Editing files" : {},
+    "Editing files…" : {},
+    "Editing…" : {},
+    "Enter a full URL, like https://example.com/v1." : {},
+    "Enter a whole number of tokens, like 128000." : {},
+    "Enter dollars per million tokens, like 0.50, or leave it blank." : {},
+    "Files the app supplied." : {},
+    "Final check: crashed" : {},
+    "Final check: didn't launch" : {},
+    "Final check: healthy" : {},
+    "Final check: not available" : {},
+    "Final check: stopped" : {},
+    "Finding the right versions…" : {},
+    "Finish or start a new chat before reopening another." : {},
+    "Finished" : {},
+    "Game" : {
+      "comment" : "Project template"
+    },
+    "GitHub took too long to answer." : {},
+    "GitHub's anonymous rate limit was hit (60 requests an hour). Try again later." : {},
+    "GitHub's answer wasn't what was expected." : {},
+    "Hang %@ s" : {},
+    "Invalid response: %@" : {},
+    "It compiled on this iPhone. Launching it now." : {},
+    "Key Rejected" : {},
+    "Key is valid: %lld models, updated %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key is valid: %#@count@, updated %2$@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg model"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg models"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "List" : {
+      "comment" : "Project template"
+    },
+    "List files" : {},
+    "Listed files" : {
+      "comment" : "Run log: tool call that ended"
+    },
+    "Listing files" : {
+      "comment" : "Run log: tool call in progress"
+    },
+    "Look at" : {
+      "comment" : "Run log: tool call that ended"
+    },
+    "Look up Apple docs" : {
+      "comment" : "Run log: tool call that ended"
+    },
+    "Looked at %@" : {},
+    "Looked up Apple docs: %@" : {},
+    "Looking at" : {
+      "comment" : "Run log: tool call in progress"
+    },
+    "Looking up Apple docs" : {
+      "comment" : "Run log: tool call in progress"
+    },
+    "Lost the connection while away" : {},
+    "Lost the connection. Open the app to continue" : {},
+    "More than one package provides a module named %@ (%@)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "More than one package provides a module named %1$@ (%2$@)."
+          }
+        }
+      }
+    },
+    "Moving \"%@\" to \"%@\" would nest files more than %@ levels deep." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Moving \"%1$@\" to \"%2$@\" would nest files more than %3$@ levels deep."
+          }
+        }
+      }
+    },
+    "Name can't be empty." : {},
+    "Named the app %@" : {},
+    "Needs Attention" : {},
+    "Needs Setup" : {},
+    "Needs your answer" : {},
+    "Network access allowed" : {},
+    "Network access denied" : {},
+    "Network error: %@" : {},
+    "No API key is saved." : {},
+    "No asset named %@." : {},
+    "No attachment named %@." : {},
+    "No file named “%@”." : {},
+    "No files were changed." : {},
+    "No output captured" : {},
+    "No tests ran" : {},
+    "None" : {
+      "comment" : "An empty list"
+    },
+    "Not Checked" : {},
+    "Not answered" : {},
+    "Off" : {
+      "comment" : "A feature is switched off"
+    },
+    "On" : {
+      "comment" : "A feature is switched on"
+    },
+    "Only GitHub packages work: use a URL like https://github.com/<owner>/<repo> (got \"%@\")." : {},
+    "Only checkpoints you saved yourself can be deleted." : {},
+    "Optimization" : {},
+    "Packages are already being changed." : {},
+    "Packages can't be changed here." : {},
+    "Packages depend on each other in a cycle (%@)." : {},
+    "Packages.resolved is damaged. Remove the packages and add them again." : {},
+    "Packages.resolved is from a newer Appwright (format %@)." : {},
+    "Paste a new %@" : {},
+    "Paste a new key" : {},
+    "Paste a new token" : {},
+    "Paste your %@" : {},
+    "Paste your key" : {},
+    "Paste your token" : {},
+    "Peak %@ MB" : {
+      "comment" : "Peak memory use"
+    },
+    "Pick or type the model's ID." : {},
+    "Plain http only works for this device or your local network. Use https." : {},
+    "Project not found." : {},
+    "Ran tests: %@ passed" : {},
+    "Ran tests: %@ passed, %@ failed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ran tests: %1$@ passed, %2$@ failed"
+          }
+        }
+      }
+    },
+    "Ran the app: crashed" : {},
+    "Ran the app: didn't launch" : {},
+    "Ran the app: healthy" : {},
+    "Ran the app: not available" : {},
+    "Ran the app: stopped" : {},
+    "Rate limited by the API." : {},
+    "Read" : {
+      "comment" : "Run log: tool call that ended"
+    },
+    "Read %@" : {
+      "comment" : "Run log: the agent read a web page with this title"
+    },
+    "Read design guide" : {
+      "comment" : "Run log: tool call that ended"
+    },
+    "Read design guide: %@" : {},
+    "Read file" : {},
+    "Read page" : {},
+    "Reading" : {
+      "comment" : "Run log: tool call in progress"
+    },
+    "Reading files" : {},
+    "Reading the design guide" : {
+      "comment" : "Run log: tool call in progress"
+    },
+    "Ready" : {
+      "comment" : "Status of a settings row"
+    },
+    "Ready for you to test" : {},
+    "Rebuilding after fixing %lld errors" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rebuilding after fixing %lld error"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rebuilding after fixing %lld errors"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "comment" : "Run log: tool call that ended"
+    },
+    "Remove package" : {},
+    "Remove the ? or # part of the URL." : {},
+    "Remove the user name and password from the URL; put the key in the key field." : {},
+    "Removed %@" : {},
+    "Removing" : {
+      "comment" : "Run log: tool call in progress"
+    },
+    "Removing %@…" : {},
+    "Rename the app" : {
+      "comment" : "Run log: tool call that ended"
+    },
+    "Renamed to %@" : {},
+    "Renaming the app" : {
+      "comment" : "Run log: tool call in progress"
+    },
+    "Request Declined" : {},
+    "Run" : {
+      "comment" : "Run log: tool call that ended"
+    },
+    "Run tests" : {
+      "comment" : "Run log: tool call that ended"
+    },
+    "Run the app" : {},
+    "Running tests" : {
+      "comment" : "Run log: tool call in progress"
+    },
+    "Running the app" : {
+      "comment" : "Run log: tool call in progress"
+    },
+    "Scrolled down" : {},
+    "Scrolled up" : {},
+    "Search files" : {},
+    "Search for" : {
+      "comment" : "Run log: tool call that ended"
+    },
+    "Search the web" : {
+      "comment" : "Run log: tool call that ended"
+    },
+    "Searched the web: “%@”" : {},
+    "Searching files" : {},
+    "Searching for" : {
+      "comment" : "Run log: tool call in progress"
+    },
+    "Searching the web" : {
+      "comment" : "Run log: tool call in progress"
+    },
+    "Sent only to %@." : {},
+    "Sent only to %@; without a key the agent can read pages but can't search." : {},
+    "Skipped %lld steps" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Skipped %lld step"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Skipped %lld steps"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Start a New Chat" : {},
+    "Starting" : {},
+    "Step %@ of %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$@ of %2$@"
+          }
+        }
+      }
+    },
+    "Still Not Compiling" : {},
+    "Stopped" : {},
+    "Stopped Without a Build" : {},
+    "Stopped in background" : {},
+    "Strict concurrency" : {},
+    "Supplied" : {
+      "comment" : "Project template"
+    },
+    "Swift language mode" : {},
+    "Tapped %@" : {},
+    "Testing the app…" : {},
+    "Tests crashed" : {},
+    "Tests didn't build" : {},
+    "Tests didn't launch" : {},
+    "Tests interrupted" : {},
+    "Tests not available" : {},
+    "Tests timed out" : {},
+    "That chat is no longer in the list." : {},
+    "That checkpoint is no longer there." : {},
+    "That doesn't look like an API key. Paste it without spaces or line breaks." : {},
+    "That request can't be reviewed: its files from before and after are no longer saved." : {},
+    "The API is overloaded." : {},
+    "The API key was rejected." : {},
+    "The agent can still read pages, but it can't search the web." : {},
+    "The agent declined to build this app." : {},
+    "The agent finished without building its latest changes." : {},
+    "The agent is already working on a request." : {},
+    "The agent is waiting for you to come back to test the app. Resume it or cancel first." : {},
+    "The agent is waiting for your answers. Answer its questions or cancel first." : {},
+    "The agent used all %@ turns without finishing a successful build." : {},
+    "The compiler couldn't run, so the agent stopped." : {},
+    "The flag name “%@” is too long." : {},
+    "The list of packages %@ uses can't be read." : {},
+    "The list of packages this app uses can't be read." : {},
+    "The new file order doesn't match the project's files." : {},
+    "The notes are %@ bytes; the limit is %@. Send shorter notes: keep only what is durable." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The notes are %1$@ bytes; the limit is %2$@. Send shorter notes: keep only what is durable."
+          }
+        }
+      }
+    },
+    "The package archive contains an unsafe path (%@)." : {},
+    "The package archive doesn't have a single top-level folder." : {},
+    "The package archive is corrupt (%@)." : {},
+    "The package archive is cut short." : {},
+    "The package archive is malformed (%@)." : {},
+    "The package archive uses an unsupported gzip feature (%@)." : {},
+    "The package archive uses an unsupported tar feature (%@)." : {},
+    "The package download isn't a gzip archive." : {},
+    "The package has too many files (limit 10,000)." : {},
+    "The package is too large (limit 25 MB compressed)." : {},
+    "The package is too large (limit 25 MB compressed, 150 MB unpacked)." : {},
+    "The package versions couldn't be settled." : {},
+    "The preview isn't in %@ any more." : {},
+    "The project failed to build %@ times, so the agent stopped. These are the last errors." : {},
+    "The project has no .swift files to build." : {},
+    "The project's assets are full (%@)." : {},
+    "The provider didn't accept the saved key. Check it in Agent Settings, then try again." : {},
+    "The provider rejected part of this conversation, so it can't be continued. Start a new chat to keep going." : {},
+    "The request to the provider failed." : {},
+    "The review ended without a result. Try again." : {},
+    "The run was stopped. Files written so far are in the project." : {},
+    "The saved copy of the files is damaged (%@)." : {},
+    "The server's model list wasn't in the expected format." : {},
+    "There are no agent changes left to undo." : {},
+    "There is no \"%@\" in the assets." : {},
+    "There is no chat to keep." : {},
+    "There is no failed request to retry." : {},
+    "There is no interrupted request to continue." : {},
+    "There is no paused request to resume." : {},
+    "There is no question waiting for an answer." : {},
+    "There's no package named %@." : {},
+    "Thinking" : {},
+    "Thinking…" : {},
+    "This chat is already in your chat list." : {},
+    "This chat is too long to continue. Start a new chat to keep working on this project." : {},
+    "This chat was saved by a newer version of the app. Start a new chat; your project files aren't affected." : {},
+    "This chat's history couldn't be read. Start a new chat; your project files aren't affected." : {},
+    "This chat's model is fixed once its first message is sent. Start a new chat to use another." : {},
+    "This chat's undo history can't advance." : {},
+    "This file has no supported type." : {},
+    "This file isn't %@." : {},
+    "This file isn't a CAF audio file." : {},
+    "This file isn't a GIF." : {},
+    "This file isn't a HEIC image." : {},
+    "This file isn't a JPEG." : {},
+    "This file isn't a PDF." : {},
+    "This file isn't a PNG." : {},
+    "This file isn't a QuickTime video." : {},
+    "This file isn't a WAV file." : {},
+    "This file isn't a WebP image." : {},
+    "This file isn't an M4A audio file." : {},
+    "This file isn't an MP3 file." : {},
+    "This file isn't an MP4 video." : {},
+    "This package needs a newer Swift (tools version %@; this app supports up to %@.%@)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This package needs a newer Swift (tools version %1$@; this app supports up to %2$@.%3$@)."
+          }
+        }
+      }
+    },
+    "This would need more than %@ packages, which is the most a project can use." : {},
+    "Those answers don't fit the questions (%@)." : {},
+    "Timer" : {
+      "comment" : "Project template"
+    },
+    "Too large (%@); the limit is %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Too large (%1$@); the limit is %2$@."
+          }
+        }
+      }
+    },
+    "Took a screenshot" : {},
+    "Turn %@" : {
+      "comment" : "Run log: heading of a model turn, with its number"
+    },
+    "Turn Limit Reached" : {},
+    "Typed “%@”" : {},
+    "Typed “%@” in %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Typed “%1$@” in %2$@"
+          }
+        }
+      }
+    },
+    "Untitled Chat" : {},
+    "Update project notes" : {
+      "comment" : "Run log: tool call that ended"
+    },
+    "Updated project notes" : {},
+    "Updating project notes" : {
+      "comment" : "Run log: tool call in progress"
+    },
+    "Use an https:// URL." : {},
+    "Version conflict on %@: %@, but %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Version conflict on %1$@: %2$@, but %3$@."
+          }
+        }
+      }
+    },
+    "View attachment" : {},
+    "Waited %@ s" : {},
+    "Waiting for a connection…" : {},
+    "Waiting for you to come back" : {},
+    "Waiting for your answers" : {},
+    "Web Search" : {},
+    "Went back" : {},
+    "Working" : {},
+    "Write" : {
+      "comment" : "Run log: tool call that ended"
+    },
+    "Write asset" : {},
+    "Write file" : {},
+    "Writing" : {
+      "comment" : "Run log: tool call in progress"
+    },
+    "Writing %@" : {},
+    "Writing files" : {},
+    "Writing…" : {},
+    "Wrote" : {
+      "comment" : "Run log: the agent wrote a file; the file name follows"
+    },
+    "Wrote %@ (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wrote %1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "You added" : {
+      "comment" : "Run log: heading of a message the user added mid-run"
+    },
+    "You decide" : {},
+    "You stopped the check" : {},
+    "You'll need to enter it again to use the agent." : {},
+    "a header file name has characters a module map can't safely carry (letters, digits and . _ + - only)" : {},
+    "any release" : {},
+    "debug or release" : {},
+    "in %@" : {
+      "comment" : "The test a run stopped in"
+    },
+    "it has C, C++ or Objective-C code (only Swift packages work)" : {},
+    "it has more than %@ resource files" : {},
+    "it has no Swift source files" : {},
+    "it has no library products" : {},
+    "it has no source folder (looked in Sources/%@)" : {},
+    "it has resources (asset catalogs, storyboards, shaders), and resources aren't supported" : {},
+    "it is a local path dependency, which isn't supported" : {},
+    "it isn't a library product" : {},
+    "it isn't declared in Package.swift" : {},
+    "it needs a branch, and only released versions are supported" : {},
+    "it needs a revision, and only released versions are supported" : {},
+    "it uses C++ interoperability" : {},
+    "it uses a build plugin" : {},
+    "it uses a localized resource rule (.process with localization:), which isn't supported" : {},
+    "it uses a package registry, which isn't supported" : {},
+    "it uses the resource rule .%@, which isn't supported (only .process and .copy)" : {},
+    "it uses unsafeFlags" : {},
+    "it's a build plugin" : {},
+    "it's a macro, and macros can't be built here" : {},
+    "it's a prebuilt binary framework" : {},
+    "it's a system library target" : {},
+    "it's a test target" : {},
+    "it's an executable, not a library" : {},
+    "its name can't be a folder name" : {},
+    "its path %@ doesn't exist" : {},
+    "its path points outside the package" : {},
+    "its resource files are larger than %@ MB" : {},
+    "its source folder is outside the package" : {},
+    "label changed" : {
+      "comment" : "Why a step failed"
+    },
+    "links" : {
+      "comment" : "Which part of a web page was read"
+    },
+    "minimal, targeted or complete" : {},
+    "no answer" : {
+      "comment" : "Why a step failed"
+    },
+    "no change" : {
+      "comment" : "Why a step failed"
+    },
+    "none" : {
+      "comment" : "No custom compiler flags"
+    },
+    "not found" : {
+      "comment" : "Why a step failed"
+    },
+    "outline" : {
+      "comment" : "Which part of a web page was read"
+    },
+    "section %@" : {},
+    "targets depend on each other in a cycle (%@)" : {},
+    "the package's name can't be a folder name" : {},
+    "the resource file %@ can't be read" : {},
+    "the resource file %@ has a name that can't go in an app bundle" : {},
+    "the resource file %@ has a type that isn't supported (use png, jpg, json, txt, strings, stringsdict, xcstrings, mp3, ttf, pdf and the other asset types, or anything inside an .lproj folder)" : {},
+    "the resource file %@ would be a file where %@ needs a folder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "the resource file %1$@ would be a file where %2$@ needs a folder"
+          }
+        }
+      }
+    },
+    "the resource files %@ and %@ would both be %@ in the bundle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "the resource files %1$@ and %2$@ would both be %3$@ in the bundle"
+          }
+        }
+      }
+    },
+    "the resource folder %@ can't be read" : {},
+    "the resource folder %@ is nested too deeply" : {},
+    "the resource path \"%@\" isn't a plain path inside the target's folder" : {},
+    "the resource path %@ doesn't exist" : {},
+    "the resource path %@ is a symbolic link, which isn't supported" : {},
+    "the resource path %@ isn't a file or folder" : {},
+    "under 1 cent" : {},
+    "your project" : {},
+    "“%@” isn't a valid file name. Use a plain name ending in .swift, or Tests/<name>.swift for a test file." : {},
+    "“%@” isn't a valid flag name. Use letters, digits and underscores, starting with a letter or underscore." : {},
+    "“%@” isn't a valid value for %@. Use %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "“%1$@” isn't a valid value for %2$@. Use %3$@."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

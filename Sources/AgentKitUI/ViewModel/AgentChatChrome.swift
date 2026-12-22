@@ -14,8 +14,11 @@ public enum AgentChatChrome {
 
     /// The empty chat's description. It mentions undoing requests only when the host offers `.undo`.
     public static func emptyIntro(features: AgentChatFeatures) -> String {
-        "The agent reads this project, edits its files, builds it on this iPhone and fixes compile errors."
-            + (features.contains(.undo) ? " You can undo each request." : "")
+        features.contains(.undo)
+            ? String(localized: "The agent reads this project, edits its files, builds it on this iPhone and fixes compile errors. You can undo each request.",
+                     bundle: .module)
+            : String(localized: "The agent reads this project, edits its files, builds it on this iPhone and fixes compile errors.",
+                     bundle: .module)
     }
 
     /// Whether the model badge opens the model list. Without `.modelPicker` it stays a read-only label.

@@ -59,11 +59,11 @@ private struct AgentTurnHeaderRow: View {
     private static let minHeight: CGFloat = 30
 
     private var title: some View {
-        Text(row.title).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+        Text(row.title).font(.footnote.weight(.semibold)).foregroundStyle(.secondary) // l10n: AgentLogRow
     }
 
     private var detail: some View {
-        Text(row.detail ?? "").font(.footnote).monospacedDigit().foregroundStyle(.secondary)
+        Text(row.detail ?? "").font(.footnote).monospacedDigit().foregroundStyle(.secondary) // l10n: AgentLogRow
     }
 }
 
@@ -98,11 +98,11 @@ struct AgentLogRowView: View {
         IconRow {
             Image(systemName: row.symbol).foregroundStyle(.tint)
         } content: {
-            Text(row.message ?? "").font(.body).textSelection(.enabled)
+            Text(verbatim: row.message ?? "").font(.body).textSelection(.enabled)
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(row.title): \(row.message ?? "")")
+        .accessibilityLabel(Text(verbatim: "\(row.title): \(row.message ?? "")"))
     }
 
     @ViewBuilder private var plainRow: some View {
@@ -121,7 +121,7 @@ struct AgentLogRowView: View {
         VStack(alignment: .leading, spacing: 3) {
             headline
             if let message = row.message {
-                Text(message).font(.footnote).foregroundStyle(.secondary).lineLimit(3)
+                Text(message).font(.footnote).foregroundStyle(.secondary).lineLimit(3) // l10n: AgentLogRow
             }
             if RunStepsDetail.isShown(for: row) { RunStepsDetail(row: row) }
         }
@@ -129,7 +129,7 @@ struct AgentLogRowView: View {
 
     @ViewBuilder private var rowTrailing: some View {
         if let detail = row.detail {
-            Text(detail).font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
+            Text(detail).font(.subheadline).monospacedDigit().foregroundStyle(.secondary) // l10n: AgentLogRow
         }
         if let screenshot = row.screenshot, !RunStepsDetail.isShown(for: row) { RunScreenshotThumbnail(ref: screenshot) }
     }
@@ -191,10 +191,10 @@ struct AgentTitleWithFile: View {
         }
     }
 
-    private var verb: some View { Text(title).foregroundStyle(titleStyle) }
+    private var verb: some View { Text(title).foregroundStyle(titleStyle) } // l10n: AgentLogRow
 
     private func name(_ text: String) -> some View {
-        Text(text).font(.callout.monospaced()).foregroundStyle(.primary)
+        Text(verbatim: text).font(.callout.monospaced()).foregroundStyle(.primary)
     }
 }
 
@@ -215,7 +215,7 @@ private struct AgentLiveRow: View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             BaselineSpinner(font: .subheadline.weight(.medium)).scaledIconColumn()
             VStack(alignment: .leading, spacing: 4) {
-                Text(stream.isThinking || stream.text.isEmpty ? "\(status)…" : status)
+                Text(verbatim: stream.isThinking || stream.text.isEmpty ? String(localized: "\(status)…", bundle: .module) : status)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.secondary)
                 if !stream.text.isEmpty {

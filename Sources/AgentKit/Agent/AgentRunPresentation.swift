@@ -22,21 +22,21 @@ public struct AgentRunHeader: Equatable, Sendable {
     /// What the agent is doing right now, or nil once the run is over.
     public static func status(_ phase: AgentRunner.Phase) -> String? {
         switch phase {
-        case .idle: "Starting"
-        case .thinking: "Thinking"
+        case .idle: String(localized: "Starting", bundle: .module)
+        case .thinking: String(localized: "Thinking", bundle: .module)
         case .tool(let name):
             switch name {
-            case "write_file": "Writing files"
-            case AgentTools.editFileName: "Editing files"
-            case "read_file", "list_files": "Reading files"
-            case "delete_file": "Deleting a file"
-            case AgentTools.grepFilesName: "Searching files"
+            case "write_file": String(localized: "Writing files", bundle: .module)
+            case AgentTools.editFileName: String(localized: "Editing files", bundle: .module)
+            case "read_file", "list_files": String(localized: "Reading files", bundle: .module)
+            case "delete_file": String(localized: "Deleting a file", bundle: .module)
+            case AgentTools.grepFilesName: String(localized: "Searching files", bundle: .module)
             default: AgentLogPresentation.label(of: name)
             }
-        case .building: "Building"
-        case .runningApp: "Running the app"
-        case .paused: "Waiting for you to come back"
-        case .asking: "Waiting for your answers"
+        case .building: String(localized: "Building", bundle: .module)
+        case .runningApp: String(localized: "Running the app", bundle: .module)
+        case .paused: String(localized: "Waiting for you to come back", bundle: .module)
+        case .asking: String(localized: "Waiting for your answers", bundle: .module)
         case .finished: nil
         }
     }
@@ -75,44 +75,44 @@ public struct AgentOutcomeSummary: Equatable, Sendable {
         let symbol: String, title: String, message: String
         switch outcome {
         case .succeeded(let launched):
-            (tone, symbol, title, launches) = (.success, "checkmark.seal.fill", "App Built", launched)
-            message = "It compiled on this iPhone. Launching it now."
+            (tone, symbol, title, launches) = (.success, "checkmark.seal.fill", String(localized: "App Built", bundle: .module), launched)
+            message = String(localized: "It compiled on this iPhone. Launching it now.", bundle: .module)
         case .failedBuilds(let found):
-            (tone, symbol, title) = (.failure, "xmark.octagon.fill", "Still Not Compiling")
-            message = "The project failed to build \(caps.maxFailedBuilds) times, so the agent stopped. These are the last errors."
+            (tone, symbol, title) = (.failure, "xmark.octagon.fill", String(localized: "Still Not Compiling", bundle: .module))
+            message = String(localized: "The project failed to build \(String(caps.maxFailedBuilds)) times, so the agent stopped. These are the last errors.", bundle: .module)
             diagnostics = found.filter { $0.severity == .error } + found.filter { $0.severity != .error }
         case .turnLimit:
-            (symbol, title) = ("clock.badge.exclamationmark", "Turn Limit Reached")
-            message = "The agent used all \(caps.maxTurns) turns without finishing a successful build."
+            (symbol, title) = ("clock.badge.exclamationmark", String(localized: "Turn Limit Reached", bundle: .module))
+            message = String(localized: "The agent used all \(String(caps.maxTurns)) turns without finishing a successful build.", bundle: .module)
         case .refused(let category):
-            (symbol, title, detail) = ("hand.raised.fill", "Request Declined", category)
-            message = "The agent declined to build this app."
+            (symbol, title, detail) = ("hand.raised.fill", String(localized: "Request Declined", bundle: .module), category)
+            message = String(localized: "The agent declined to build this app.", bundle: .module)
         case .needsKey:
-            (symbol, title, action) = ("key.fill", "API Key Needed", .openSettings)
-            message = "The provider didn't accept the saved key. Check it in Agent Settings, then try again."
+            (symbol, title, action) = ("key.fill", String(localized: "API Key Needed", bundle: .module), .openSettings)
+            message = String(localized: "The provider didn't accept the saved key. Check it in Agent Settings, then try again.", bundle: .module)
         case .missingKey:
-            (symbol, title, action) = ("key.fill", "API Key Needed", .addKey)
-            message = "Add an API key to use the agent."
+            (symbol, title, action) = ("key.fill", String(localized: "API Key Needed", bundle: .module), .addKey)
+            message = String(localized: "Add an API key to use the agent.", bundle: .module)
         case .apiError(let text):
-            (tone, symbol, title, detail) = (.failure, "exclamationmark.triangle.fill", "API Error", text)
-            message = "The request to the provider failed."
+            (tone, symbol, title, detail) = (.failure, "exclamationmark.triangle.fill", String(localized: "API Error", bundle: .module), text)
+            message = String(localized: "The request to the provider failed.", bundle: .module)
         case .buildUnavailable(let reason):
-            (symbol, title, detail) = ("hammer", "Couldn't Build", reason)
-            message = "The compiler couldn't run, so the agent stopped."
+            (symbol, title, detail) = ("hammer", String(localized: "Couldn't Build", bundle: .module), reason)
+            message = String(localized: "The compiler couldn't run, so the agent stopped.", bundle: .module)
         case .cancelled:
-            (tone, symbol, title) = (.neutral, "stop.circle", "Cancelled")
-            message = "The run was stopped. Files written so far are in the project."
+            (tone, symbol, title) = (.neutral, "stop.circle", String(localized: "Cancelled", bundle: .module))
+            message = String(localized: "The run was stopped. Files written so far are in the project.", bundle: .module)
         case .endedWithoutBuild:
-            (symbol, title) = ("questionmark.circle", "Stopped Without a Build")
-            message = "The agent finished without building its latest changes."
+            (symbol, title) = ("questionmark.circle", String(localized: "Stopped Without a Build", bundle: .module))
+            message = String(localized: "The agent finished without building its latest changes.", bundle: .module)
         case .answered:
-            (tone, symbol, title) = (.neutral, "text.bubble", "Answer")
-            message = "No files were changed."
+            (tone, symbol, title) = (.neutral, "text.bubble", String(localized: "Answer", bundle: .module, comment: "Card title: the agent answered a question"))
+            message = String(localized: "No files were changed.", bundle: .module)
         case .newChatNeeded:
-            (tone, symbol, title, offersNewChat) = (.failure, "arrow.triangle.2.circlepath", "Start a New Chat", true)
-            message = "The provider rejected part of this conversation, so it can't be continued. Start a new chat to keep going."
+            (tone, symbol, title, offersNewChat) = (.failure, "arrow.triangle.2.circlepath", String(localized: "Start a New Chat", bundle: .module), true)
+            message = String(localized: "The provider rejected part of this conversation, so it can't be continued. Start a new chat to keep going.", bundle: .module)
         case .contextFull:
-            (tone, symbol, title, offersNewChat) = (.failure, "text.badge.xmark", "Chat Too Long", true)
+            (tone, symbol, title, offersNewChat) = (.failure, "text.badge.xmark", String(localized: "Chat Too Long", bundle: .module), true)
             message = AgentRunner.contextFullMessage
         }
         self.offersNewChat = offersNewChat

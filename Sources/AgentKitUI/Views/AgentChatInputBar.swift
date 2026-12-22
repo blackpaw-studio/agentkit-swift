@@ -48,13 +48,13 @@ struct AgentChatInputBar: View {
 
     private var resumeBar: some View {
         actionBar {
-            Button("Stop", role: .cancel, action: model.cancel)
+            Button(String(localized: "Stop", bundle: .module), role: .cancel, action: model.cancel)
                 .chatSecondaryAction()
         } primary: {
             Button {
                 model.resumePaused()
             } label: {
-                Text("Resume").frame(maxWidth: .infinity)
+                Text("Resume", bundle: .module).frame(maxWidth: .infinity)
             }
             .chatPrimaryAction()
         }
@@ -75,7 +75,7 @@ struct AgentChatInputBar: View {
 
     /// While the agent asks to use a network domain, the card carries Allow and Don't Allow; the bar only cancels.
     private var approvalBar: some View {
-        Button("Cancel Request", role: .cancel, action: model.cancel)
+        Button(String(localized: "Cancel Request", bundle: .module), role: .cancel, action: model.cancel)
             .chatSecondaryAction()
             .frame(maxWidth: .infinity)
             .chatInputChrome()
@@ -84,13 +84,13 @@ struct AgentChatInputBar: View {
     /// While the agent waits for answers, the prompt field gives way to Continue and Cancel.
     private var answerBar: some View {
         actionBar {
-            Button("Cancel", role: .cancel, action: model.cancel)
+            Button(String(localized: "Cancel", bundle: .module), role: .cancel, action: model.cancel)
                 .chatSecondaryAction()
         } primary: {
             Button {
                 model.answer(model.answerDraft.answers)
             } label: {
-                Text("Continue").frame(maxWidth: .infinity)
+                Text("Continue", bundle: .module).frame(maxWidth: .infinity)
             }
             .chatPrimaryAction()
             .disabled(!model.answerDraft.canContinue || !model.isAnswerReady)
@@ -104,12 +104,12 @@ struct AgentChatInputBar: View {
         VStack(alignment: .leading, spacing: 6) {
             if !composer.isEmpty { AttachmentChips(composer: composer, floating: true) }
             if !model.supportsAttachments {
-                Text("Start a new chat to attach files.")
+                Text("Start a new chat to attach files.", bundle: .module)
                     .font(.footnote).foregroundStyle(.secondary).padding(.horizontal, 8)
             }
             if let note = model.host?.composerNote {
                 // Capped so a standing note above the composer leaves the transcript room at the largest sizes.
-                Text(note)
+                Text(note) // l10n: AgentChatHost
                     .font(.footnote).foregroundStyle(.secondary).padding(.horizontal, 8)
                     .fixedSize(horizontal: false, vertical: true)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -125,7 +125,7 @@ struct AgentChatInputBar: View {
                 AttachmentPaperclip(composer: composer)
                     .disabled(model.isRunning || model.unusableReason != nil)
             }
-            TextField(placeholder, text: $model.draftText, axis: .vertical)
+            TextField(placeholder, text: $model.draftText, axis: .vertical) // l10n: placeholder
                 .focused($isFieldFocused)
                 .lineLimit(1...5)
                 .padding(.vertical, 11)
@@ -140,7 +140,7 @@ struct AgentChatInputBar: View {
                         .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                 }
                 .tint(.red)
-                .accessibilityLabel("Cancel")
+                .accessibilityLabel(Text("Cancel", bundle: .module))
             } else {
                 sendButton
             }
@@ -154,14 +154,16 @@ struct AgentChatInputBar: View {
                 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }
         .disabled(isSendDisabled)
-        .accessibilityLabel(model.isRunning ? "Add to request" : "Send")
+        .accessibilityLabel(model.isRunning ? String(localized: "Add to request", bundle: .module)
+            : String(localized: "Send", bundle: .module))
     }
 
     /// While the agent works the field takes text to add to the request (it queues until the agent's next step); a
     /// review of a finished request keeps it locked.
     private var placeholder: String {
-        if model.isReviewing { return "Reviewing…" }
-        return model.isRunning ? "Add to this request" : "Ask for a change"
+        if model.isReviewing { return String(localized: "Reviewing…", bundle: .module) }
+        return model.isRunning ? String(localized: "Add to this request", bundle: .module)
+            : String(localized: "Ask for a change", bundle: .module)
     }
     private var isComposerDisabled: Bool { model.isReviewing || model.unusableReason != nil }
     private var isSendDisabled: Bool {

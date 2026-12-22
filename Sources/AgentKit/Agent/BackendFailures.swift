@@ -27,8 +27,8 @@ struct BackendFailures: Sendable {
         case is CancellationError: return .cancelled
         case let e as URLError where e.code == .cancelled: return .cancelled
         case let e as URLError:
-            return .network(scrub("\(e.localizedDescription) (URLError \(e.code.rawValue))"), code: e.code.rawValue)
-        default: return .network(scrub(error.localizedDescription))
+            return .network(scrub(AgentError.urlErrorDetail(e.localizedDescription, code: e.code.rawValue)), code: e.code.rawValue)
+        default: return .network(scrub(error.message(for: .model)))
         }
     }
 

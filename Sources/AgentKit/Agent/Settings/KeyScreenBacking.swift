@@ -37,10 +37,10 @@ public struct ProviderKeyBacking: KeyScreenBacking {
         switch providers.status(provider) {
         case .noKey, .unchecked, .checking, .invalid: nil  // an invalid key's status already says it
         case .valid(let count, let fetchedAt):
-            "Key is valid: \(RowStatus.models(count)), updated \(Self.ago(fetchedAt))"
+            String(localized: "Key is valid: \(count) models, updated \(Self.ago(fetchedAt))", bundle: .module)
         case .failed(let message): message
         case .offline(let count, let fetchedAt, let reason):
-            "\(reason) Using the \(RowStatus.models(count)) from \(Self.ago(fetchedAt))."
+            String(localized: "\(reason) Using the \(count) models from \(Self.ago(fetchedAt)).", bundle: .module)
         }
     }
 

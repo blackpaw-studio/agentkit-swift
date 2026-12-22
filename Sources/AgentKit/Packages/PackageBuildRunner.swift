@@ -63,7 +63,7 @@ public struct PackageBuildRunner: Sendable {
                 try Data().write(to: step.marker)
             } catch {
                 try? fm.removeItem(at: step.directory)
-                return .setupFailed("\(step.package): \(error.localizedDescription)")
+                return .setupFailed("\(step.package): \(error.message(for: .model))")
             }
             compiled.append(step.module)
         }

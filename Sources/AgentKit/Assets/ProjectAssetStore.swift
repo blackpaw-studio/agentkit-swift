@@ -1,19 +1,23 @@
 import Foundation
 
-public enum ProjectAssetError: Error, Equatable, LocalizedError {
+public enum ProjectAssetError: Error, Equatable, AudienceDescribing {
     case notFound(String)
     case invalidPath(String)
     case symlinkInPath(String)
     case alreadyExists(String)
     case moveRejected(String)
-    public var errorDescription: String? {
+    public func description(for audience: TextAudience) -> String {
+        let text: LocalizedStringResource
         switch self {
-        case .notFound(let name): "No asset named \(name)."
-        case .invalidPath(let path): "\"\(path)\" is not a valid asset path."
-        case .symlinkInPath(let path): "\"\(path)\" goes through a symbolic link, which assets can't use."
-        case .alreadyExists(let path): "\"\(path)\" already exists."
-        case .moveRejected(let reason): reason
+        case .notFound(let name): text = LocalizedStringResource("No asset named \(name).", bundle: .module)
+        case .invalidPath(let path): text = LocalizedStringResource("\"\(path)\" is not a valid asset path.", bundle: .module)
+        case .symlinkInPath(let path):
+            text = LocalizedStringResource("\"\(path)\" goes through a symbolic link, which assets can't use.", bundle: .module)
+        case .alreadyExists(let path): text = LocalizedStringResource("\"\(path)\" already exists.", bundle: .module)
+        // Only `move` throws this, for the Assets sheet: the reason is already in the user's language.
+        case .moveRejected(let reason): return reason
         }
+        return text.string(for: audience)
     }
 }
 
@@ -154,15 +158,15 @@ public struct ProjectAssetStore: Sendable {
         let fromKey = from.joined(separator: "/").lowercased(), toKey = to.joined(separator: "/").lowercased()
         let isCaseOnlyRename = fromKey == toKey
         if !isCaseOnlyRename, toKey.hasPrefix(fromKey + "/") {
-            throw ProjectAssetError.moveRejected("Can't move \"\(source)\" into itself.")
+            throw ProjectAssetError.moveRejected(String(localized: "Can't move \"\(source)\" into itself.", bundle: .module))
         }
         if sourceType == .typeDirectory {
             let deepest = to.count + subtreeDepth(of: from)
             guard deepest <= AssetPath.maxDepth else {
-                throw ProjectAssetError.moveRejected("Moving \"\(source)\" to \"\(destination)\" would nest files more than \(AssetPath.maxDepth) levels deep.")
+                throw ProjectAssetError.moveRejected(String(localized: "Moving \"\(source)\" to \"\(destination)\" would nest files more than \(String(AssetPath.maxDepth)) levels deep.", bundle: .module))
             }
         } else if AssetKind(fileName: to[to.count - 1]) == nil {
-            throw ProjectAssetError.moveRejected("\"\(destination)\" needs an allowed file extension.")
+            throw ProjectAssetError.moveRejected(String(localized: "\"\(destination)\" needs an allowed file extension.", bundle: .module))
         }
         try rejectSymlinks(in: Array(to.dropLast()), name: destination)
         try requireExactAncestors(of: to, name: destination)
@@ -229,7 +233,7 @@ public struct ProjectAssetStore: Sendable {
             let parent = Array(parts[..<end])
             guard let existing = siblingMatching(parts[end], inParent: parent) else { continue }
             guard existing == parts[end] else {
-                throw ProjectAssetError.moveRejected("\"\(name)\" spells \"\(parts[end])\" differently from the existing folder \"\(existing)\".")
+                throw ProjectAssetError.moveRejected(String(localized: "\"\(name)\" spells \"\(parts[end])\" differently from the existing folder \"\(existing)\".", bundle: .module))
             }
             if type(of: parent + [existing]) != .typeDirectory { throw ProjectAssetError.alreadyExists(name) }
         }

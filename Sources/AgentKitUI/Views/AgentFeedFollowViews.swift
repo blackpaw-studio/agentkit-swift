@@ -49,7 +49,7 @@ struct AgentJumpToLatestButton: View {
 
     var body: some View {
         Button(action: action) {
-            Label("Jump to Latest", systemImage: "arrow.down")
+            Label(String(localized: "Jump to Latest", bundle: .module), systemImage: "arrow.down")
                 .labelStyle(.iconOnly)
                 .font(.body.weight(.semibold))
         }

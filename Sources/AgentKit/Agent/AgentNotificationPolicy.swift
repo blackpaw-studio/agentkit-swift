@@ -23,7 +23,7 @@ public struct AgentNotification: Equatable, Sendable {
 /// Decides which agent events become local notifications. Nothing fires while the app is in the foreground.
 public struct AgentNotificationPolicy: Sendable {
     public static let maxBodyLength = 140
-    public static let connectionLostBody = "Lost the connection. Open the app to continue"
+    public static let connectionLostBody = String(localized: "Lost the connection. Open the app to continue", bundle: .module)
     public let projectID: UUID
     public let projectName: String
     public let identity: AgentIdentity
@@ -41,12 +41,12 @@ public struct AgentNotificationPolicy: Sendable {
     private func body(for event: AgentNotificationEvent) -> String? {
         switch event {
         case .progress, .stopped, .cancelled: nil
-        case .question(let n): "\(n) \(n == 1 ? "question needs" : "questions need") your answer"
-        case .networkApproval(let domain): "Allow network access to \(domain)?"
-        case .readyToTest: "Ready for you to test"
+        case .question(let n): String(localized: "\(n) questions need your answer", bundle: .module)
+        case .networkApproval(let domain): String(localized: "Allow network access to \(domain)?", bundle: .module)
+        case .readyToTest: String(localized: "Ready for you to test", bundle: .module)
         case .connectionLost: Self.connectionLostBody
-        case .done(let summary): Self.firstLine(summary) ?? "Finished"
-        case .failed(let reason): Self.firstLine(reason) ?? "Couldn't finish the request"
+        case .done(let summary): Self.firstLine(summary) ?? String(localized: "Finished", bundle: .module)
+        case .failed(let reason): Self.firstLine(reason) ?? String(localized: "Couldn't finish the request", bundle: .module)
         }
     }
 

@@ -12,19 +12,36 @@ public enum Optimization: String, Codable, CaseIterable, Sendable {
     case debug, release
 }
 
-public enum BuildSettingError: Error, Equatable, LocalizedError {
+public enum BuildSettingError: Error, Equatable, AudienceDescribing {
     case invalidValue(key: String, value: String, allowed: String)
     case invalidFlagName(String)
     case tooManyFlags(Int)
     case flagTooLong(String)
 
-    public var errorDescription: String? {
-        switch self {
-        case let .invalidValue(key, value, allowed): "“\(value)” isn't a valid value for \(key). Use \(allowed)."
-        case .invalidFlagName(let n): "“\(n)” isn't a valid flag name. Use letters, digits and underscores, starting with a letter or underscore."
-        case .tooManyFlags(let max): "A project can have at most \(max) custom flags."
-        case .flagTooLong(let n): "The flag name “\(n)” is too long."
+    public func description(for audience: TextAudience) -> String {
+        let text = switch self {
+        case let .invalidValue(key, value, allowed):
+            LocalizedStringResource("“\(value)” isn't a valid value for \(key). Use \(Self.choices(allowed, for: audience)).",
+                                    bundle: .module)
+        case .invalidFlagName(let n):
+            LocalizedStringResource("“\(n)” isn't a valid flag name. Use letters, digits and underscores, starting with a letter or underscore.",
+                                    bundle: .module)
+        case .tooManyFlags(let max): LocalizedStringResource("A project can have at most \(max) custom flags.", bundle: .module)
+        case .flagTooLong(let n): LocalizedStringResource("The flag name “\(n)” is too long.", bundle: .module)
         }
+        return text.string(for: audience)
+    }
+
+    /// The lists of values `BuildSettings.setting` names, which join them with a word to translate.
+    private static func choices(_ allowed: String, for audience: TextAudience) -> String {
+        let text: LocalizedStringResource
+        switch allowed {
+        case "5 or 6": text = LocalizedStringResource("5 or 6", bundle: .module)
+        case "minimal, targeted or complete": text = LocalizedStringResource("minimal, targeted or complete", bundle: .module)
+        case "debug or release": text = LocalizedStringResource("debug or release", bundle: .module)
+        default: return allowed
+        }
+        return text.string(for: audience)
     }
 }
 
@@ -104,23 +121,28 @@ public struct BuildSettings: Codable, Equatable, Sendable {
         case optimization
         case customFlags = "custom_flags"
 
-        public var title: String {
-            switch self {
-            case .swiftVersion: "Swift language mode"
-            case .strictConcurrency: "Strict concurrency"
-            case .optimization: "Optimization"
-            case .customFlags: "Custom flags"
+        public var title: String { title(for: .user) }
+
+        public func title(for audience: TextAudience) -> String {
+            let text = switch self {
+            case .swiftVersion: LocalizedStringResource("Swift language mode", bundle: .module)
+            case .strictConcurrency: LocalizedStringResource("Strict concurrency", bundle: .module)
+            case .optimization: LocalizedStringResource("Optimization", bundle: .module)
+            case .customFlags: LocalizedStringResource("Custom flags", bundle: .module)
             }
+            return text.string(for: audience)
         }
     }
 
     /// The setting's value as plain words, for confirmations ("6", "release", "SHOW_X, B", "none").
-    public func valueDescription(for key: Key) -> String {
+    public func valueDescription(for key: Key, audience: TextAudience = .user) -> String {
         switch key {
         case .swiftVersion: String(swiftMode.rawValue)
         case .strictConcurrency: strictConcurrency.rawValue
         case .optimization: optimization.rawValue
-        case .customFlags: customFlags.isEmpty ? "none" : customFlags.joined(separator: ", ")
+        case .customFlags: customFlags.isEmpty
+            ? LocalizedStringResource("none", bundle: .module, comment: "No custom compiler flags").string(for: audience)
+            : customFlags.joined(separator: ", ")
         }
     }
 

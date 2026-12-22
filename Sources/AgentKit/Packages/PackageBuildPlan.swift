@@ -17,21 +17,31 @@ public struct PackageBuildInput: Sendable {
     }
 }
 
-public enum PackageBuildPlanError: Error, Equatable, Sendable {
+public enum PackageBuildPlanError: Error, Equatable, Sendable, AudienceDescribing {
     case rejected(TargetRejection)
     case missingPackage(requirer: String, name: String)
     case missingProduct(package: String, product: String)
     case cycle([String])
     case duplicateModule(String, [String])
 
-    public var message: String {
+    public var message: String { description(for: .user) }
+
+    public func description(for audience: TextAudience) -> String {
+        let text: LocalizedStringResource
         switch self {
-        case .rejected(let rejection): rejection.message
-        case .missingPackage(let requirer, let name): "\(requirer) needs \(name), which isn't one of the project's packages."
-        case .missingProduct(let package, let product): "\(package) has no library product \(product) that can be built here."
-        case .cycle(let path): "Packages depend on each other in a cycle (\(path.joined(separator: " → ")))."
-        case .duplicateModule(let module, let owners): "More than one package provides a module named \(module) (\(owners.joined(separator: ", ")))."
+        case .rejected(let rejection): return rejection.description(for: audience)
+        case .missingPackage(let requirer, let name):
+            text = LocalizedStringResource("\(requirer) needs \(name), which isn't one of the project's packages.", bundle: .module)
+        case .missingProduct(let package, let product):
+            text = LocalizedStringResource("\(package) has no library product \(product) that can be built here.", bundle: .module)
+        case .cycle(let path):
+            text = LocalizedStringResource("Packages depend on each other in a cycle (\(path.joined(separator: " → "))).",
+                                           bundle: .module)
+        case .duplicateModule(let module, let owners):
+            text = LocalizedStringResource("More than one package provides a module named \(module) (\(owners.joined(separator: ", "))).",
+                                           bundle: .module)
         }
+        return text.string(for: audience)
     }
 }
 
@@ -260,7 +270,8 @@ extension PackageBuildPlan {
         guard !validated.resources.isEmpty else { return nil }
         let name = package.manifest.name
         guard TargetValidator.isSafeTargetName(name) else {
-            throw PackageBuildPlanError.rejected(TargetRejection(target: validated.target.name, reason: "the package's name can't be a folder name"))
+            throw PackageBuildPlanError.rejected(TargetRejection(target: validated.target.name,
+                                                                              localized: LocalizedStringResource("the package's name can't be a folder name", bundle: .module)))
         }
         let bundle = ResourceBundleSpec(package: name, target: validated.target.name, files: validated.resources,
                                         defaultLocalization: package.manifest.defaultLocalization, accessorSource: "")
@@ -272,7 +283,8 @@ extension PackageBuildPlan {
     private static func resourceDigestFiles(_ validated: ValidatedTarget) throws -> [(name: String, contents: Data)] {
         try validated.resources.map { file in
             guard let data = try? Data(contentsOf: file.source) else {
-                throw PackageBuildPlanError.rejected(TargetRejection(target: validated.target.name, reason: "the resource file \(file.destination) can't be read"))
+                throw PackageBuildPlanError.rejected(TargetRejection(target: validated.target.name,
+                                                                              localized: LocalizedStringResource("the resource file \(file.destination) can't be read", bundle: .module)))
             }
             return ((file.isCopy ? "copy:" : "process:") + file.destination, data)
         }

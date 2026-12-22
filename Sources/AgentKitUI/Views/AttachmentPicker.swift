@@ -29,10 +29,10 @@ public struct AttachmentSourceMenu<Label: View>: View {
 
     public var body: some View {
         Menu {
-            Button("Photos", systemImage: "photo.on.rectangle") { isShowingPhotos = true }
-            Button("Files", systemImage: "folder") { isShowingFiles = true }
+            Button(String(localized: "Photos", bundle: .module), systemImage: "photo.on.rectangle") { isShowingPhotos = true }
+            Button(String(localized: "Files", bundle: .module), systemImage: "folder") { isShowingFiles = true }
             if let onPaste, SystemPasteboardAccess.hasImages {
-                Button("Paste Image", systemImage: "doc.on.clipboard") { Task { await onPaste() } }
+                Button(String(localized: "Paste Image", bundle: .module), systemImage: "doc.on.clipboard") { Task { await onPaste() } }
             }
         } label: {
             label()
@@ -81,7 +81,7 @@ public struct AttachmentPaperclip: View {
                 .contentShape(Rectangle())
         }
         .disabled(!composer.canAddMore)
-        .accessibilityLabel("Attach")
+        .accessibilityLabel(Text("Attach", bundle: .module))
     }
 }
 
@@ -113,7 +113,7 @@ public struct AttachmentChips: View {
                 AttachmentChip(chip: chip) { composer.remove(chip.id) }
             }
             if composer.showsNotice {
-                Text(AttachmentDraft.noticeText)
+                Text(AttachmentDraft.noticeText) // l10n: AttachmentDraft
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -131,11 +131,11 @@ private struct AttachmentChip: View {
         HStack(spacing: 8) {
             thumbnail
             VStack(alignment: .leading, spacing: 1) {
-                Text(chip.name).font(.footnote.weight(.medium)).lineLimit(1).truncationMode(.middle)
+                Text(verbatim: chip.name).font(.footnote.weight(.medium)).lineLimit(1).truncationMode(.middle)
                 if let reason = chip.reason {
-                    Text(reason).font(.caption2).foregroundStyle(.red).lineLimit(2)
+                    Text(reason).font(.caption2).foregroundStyle(.red).lineLimit(2) // l10n: AttachmentReject
                 } else if let file = chip.staged {
-                    Text(AssetSize.label(file.bytes)).font(.caption2).foregroundStyle(.secondary)
+                    Text(verbatim: AssetSize.label(file.bytes)).font(.caption2).foregroundStyle(.secondary)
                 }
             }
             .frame(maxWidth: chip.reason == nil ? 170 : .infinity, alignment: .leading)
@@ -144,7 +144,7 @@ private struct AttachmentChip: View {
                     .frame(minWidth: 32, minHeight: 44).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Remove \(chip.name)")
+            .accessibilityLabel(Text("Remove \(chip.name)", bundle: .module))
         }
         // The tile is fixed-size chrome next to a 44 pt thumbnail: past xxxLarge its text would outgrow the bar.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
