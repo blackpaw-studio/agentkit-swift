@@ -97,8 +97,13 @@ public struct AgentOutcomeSummary: Equatable, Sendable {
             (tone, symbol, title, detail) = (.failure, "exclamationmark.triangle.fill", String(localized: "API Error", bundle: .module), text)
             message = String(localized: "The request to the provider failed.", bundle: .module)
         case .buildUnavailable(let reason):
-            (symbol, title, detail) = ("hammer", String(localized: "Couldn't Build", bundle: .module), reason)
-            message = String(localized: "The compiler couldn't run, so the agent stopped.", bundle: .module)
+            if let unrunnable = AgentUnrunnableBuild.detail(in: reason) {
+                (symbol, title, detail) = ("hammer", String(localized: "Couldn't Load", bundle: .module), unrunnable)
+                message = String(localized: "It compiled, but the result couldn't be signed or loaded, so the agent stopped.", bundle: .module)
+            } else {
+                (symbol, title, detail) = ("hammer", String(localized: "Couldn't Build", bundle: .module), reason)
+                message = String(localized: "The compiler couldn't run, so the agent stopped.", bundle: .module)
+            }
         case .cancelled:
             (tone, symbol, title) = (.neutral, "stop.circle", String(localized: "Cancelled", bundle: .module))
             message = String(localized: "The run was stopped. Files written so far are in the project.", bundle: .module)
