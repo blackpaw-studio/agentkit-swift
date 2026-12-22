@@ -17,7 +17,7 @@ struct AgentReplyView: View {
         .textSelection(.enabled)
         .padding(.vertical, 2)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Agent reply")
+        .accessibilityLabel(Text("Agent reply", bundle: .module))
     }
 
     @ViewBuilder private func view(for block: AgentMarkdown.Block) -> some View {
@@ -57,6 +57,6 @@ struct AgentReplyView: View {
     /// Bold, italic, code and links inside one block; text that isn't valid Markdown shows as typed.
     private func inline(_ text: String) -> Text {
         let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
-        return Text((try? AttributedString(markdown: text, options: options)) ?? AttributedString(text))
+        return Text((try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)) // l10n: model reply
     }
 }

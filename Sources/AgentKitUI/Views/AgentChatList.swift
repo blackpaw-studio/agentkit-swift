@@ -20,18 +20,18 @@ struct AgentChatList: View {
         Group {
             if session.chats.isEmpty { emptyState } else { list }
         }
-        .navigationTitle("Chats")
+        .navigationTitle(Text("Chats", bundle: .module))
         .inlineNavigationTitle()
         .toolbar { ToolbarItem(placement: .cancellationAction) { ChatCloseButton() } }
-        .alert("Rename Chat", isPresented: isRenaming, presenting: renaming) { entry in
-            TextField("Title", text: $renameDraft)
-            Button("Cancel", role: .cancel) {}
-            Button("Save") { session.renameChat(entry.id, renameDraft) }
+        .alert(String(localized: "Rename Chat", bundle: .module), isPresented: isRenaming, presenting: renaming) { entry in
+            TextField(String(localized: "Title", bundle: .module), text: $renameDraft)
+            Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
+            Button(String(localized: "Save", bundle: .module)) { session.renameChat(entry.id, renameDraft) }
         }
-        .confirmationDialog("Delete This Chat?", isPresented: isDeleting, titleVisibility: .visible, presenting: deleting) { entry in
-            Button("Delete Chat", role: .destructive) { session.deleteChat(entry.id) }
+        .confirmationDialog(String(localized: "Delete This Chat?", bundle: .module), isPresented: isDeleting, titleVisibility: .visible, presenting: deleting) { entry in
+            Button(String(localized: "Delete Chat", bundle: .module), role: .destructive) { session.deleteChat(entry.id) }
         } message: { _ in
-            Text("Its conversation and undo history are removed. Your files stay as they are.")
+            Text("Its conversation and undo history are removed. Your files stay as they are.", bundle: .module)
         }
         .task { await openDemoPanelIfAsked() }
         .onAppear { session.refreshChats() }
@@ -40,18 +40,18 @@ struct AgentChatList: View {
     private var list: some View {
         List {
             if !current.isEmpty {
-                Section("Current") { ForEach(current) { row($0) } }
+                Section(String(localized: "Current", bundle: .module)) { ForEach(current) { row($0) } }
             }
             if !archived.isEmpty {
-                Section("Earlier") { ForEach(archived) { row($0) } }
+                Section(String(localized: "Earlier", bundle: .module)) { ForEach(archived) { row($0) } }
             }
         }
         .insetGroupedListStyle()
     }
 
     private var emptyState: some View {
-        ContentUnavailableView("No Chats Yet", systemImage: "bubble.left.and.text.bubble.right",
-                               description: Text("Chats you start in this project are kept here."))
+        ContentUnavailableView(String(localized: "No Chats Yet", bundle: .module), systemImage: "bubble.left.and.text.bubble.right",
+                               description: Text("Chats you start in this project are kept here.", bundle: .module))
     }
 
     private func row(_ entry: AgentChatViewModel.ChatEntry) -> some View {
@@ -64,16 +64,20 @@ struct AgentChatList: View {
         .buttonStyle(.plain)
         .disabled(!entry.isCurrent && !session.canSwitchChats)
         .contextMenu {
-            Button("Rename", systemImage: "pencil") { beginRename(entry) }
+            Button(String(localized: "Rename", bundle: .module), systemImage: "pencil") { beginRename(entry) }
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             if !entry.isCurrent {
-                Button("Delete", systemImage: "trash", role: .destructive) { deleting = entry }
+                Button(String(localized: "Delete", bundle: .module), systemImage: "trash", role: .destructive) { deleting = entry }
             }
         }
         .swipeActions(edge: .leading, allowsFullSwipe: false) {
-            Button("Rename", systemImage: "pencil") { beginRename(entry) }.tint(.indigo)
+            Button(String(localized: "Rename", bundle: .module), systemImage: "pencil") { beginRename(entry) }.tint(.indigo)
         }
+    }
+
+    static func requestCountText(_ count: Int) -> String {
+        String(localized: "\(count) requests", bundle: .module)
     }
 
     private func beginRename(_ entry: AgentChatViewModel.ChatEntry) {
@@ -108,17 +112,17 @@ private struct AgentChatRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(meta.title ?? ChatTitle.untitled)
+                Text(meta.title ?? ChatTitle.untitled) // l10n: ChatTitle
                     .font(.body.weight(.medium))
                     .foregroundStyle(meta.title == nil ? .secondary : .primary)
                     .lineLimit(2)
-                Text(detail)
+                Text(verbatim: detail)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 8)
             if isCurrent {
-                Text("Current")
+                Text("Current", bundle: .module)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.tint)
                     .padding(.horizontal, 8).padding(.vertical, 3)
@@ -131,8 +135,8 @@ private struct AgentChatRow: View {
     }
 
     private var detail: String {
-        let count = meta.requestCount == 0 ? "Interrupted"
-            : "\(meta.requestCount) \(meta.requestCount == 1 ? "request" : "requests")"
+        let count = meta.requestCount == 0 ? String(localized: "Interrupted", bundle: .module)
+            : AgentChatList.requestCountText(meta.requestCount)
         return "\(count) · \(Self.relative(meta.updatedAt, now: now))"
     }
 

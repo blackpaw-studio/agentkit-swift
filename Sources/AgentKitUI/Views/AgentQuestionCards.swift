@@ -21,7 +21,7 @@ private struct AgentQuestionCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Label {
-                Text(question.question).font(.subheadline.weight(.semibold))
+                Text(verbatim: question.question).font(.subheadline.weight(.semibold))
             } icon: {
                 Image(systemName: "questionmark.bubble.fill").foregroundStyle(.tint)
             }
@@ -37,7 +37,7 @@ private struct AgentQuestionCard: View {
                 }
             }
             if question.allowText {
-                TextField(question.options.isEmpty ? "Your answer" : "Or type your own", text: textBinding, axis: .vertical)
+                TextField(question.options.isEmpty ? String(localized: "Your answer", bundle: .module) : String(localized: "Or type your own", bundle: .module), text: textBinding, axis: .vertical)
                     .lineLimit(1...4)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
@@ -64,7 +64,7 @@ private struct AgentChip: View {
         Button(action: action) {
             HStack(spacing: 4) {
                 if let symbol { Image(systemName: symbol).imageScale(.small) }
-                Text(title).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                Text(title).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true) // l10n: model option or AgentQuestionExchange
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .font(.subheadline)
@@ -123,21 +123,25 @@ struct AgentAnsweredRounds: View {
 
     private var count: Int { rounds.reduce(0) { $0 + $1.count } }
 
+    static func title(count: Int) -> String {
+        String(localized: "\(count) questions answered", bundle: .module)
+    }
+
     var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
             ForEach(Array(rounds.enumerated()), id: \.offset) { _, round in
                 ForEach(Array(round.enumerated()), id: \.offset) { _, exchange in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(exchange.question).font(.footnote).foregroundStyle(.secondary)
-                        Text(exchange.answer).font(.subheadline)
+                        Text(verbatim: exchange.question).font(.footnote).foregroundStyle(.secondary)
+                        Text(verbatim: exchange.answer).font(.subheadline)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityElement(children: .combine)
-                    .accessibilityLabel("\(exchange.question) \(exchange.answer)")
+                    .accessibilityLabel(Text(verbatim: "\(exchange.question) \(exchange.answer)"))
                 }
             }
         } label: {
-            Label(AgentFormat.count(count, "question") + " answered", systemImage: "questionmark.bubble")
+            Label(Self.title(count: count), systemImage: "questionmark.bubble") // l10n: AgentAnsweredRounds
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }

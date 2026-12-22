@@ -58,16 +58,22 @@ struct RunScreenshotThumbnail: View {
     private var edge: Color { colorScheme == .dark ? Color.white.opacity(0.3) : Color.separatorLine }
 
     private var label: String {
-        let run = ref.run.replacingOccurrences(of: "app-run-", with: "run ")
-        guard let position else { return "Screenshot from \(run)" }
-        return "Screenshot \(position.index) of \(position.of) from \(run)"
+        // Run ids are "app-run-N"; anything else is shown as it is.
+        let number = ref.run.hasPrefix("app-run-") ? String(ref.run.dropFirst("app-run-".count)) : nil
+        guard let position else {
+            guard let number else { return String(localized: "Screenshot from \(ref.run)", bundle: .module) }
+            return String(localized: "Screenshot from run \(number)", bundle: .module)
+        }
+        let index = String(position.index), total = String(position.of)
+        guard let number else { return String(localized: "Screenshot \(index) of \(total) from \(ref.run)", bundle: .module) }
+        return String(localized: "Screenshot \(index) of \(total) from run \(number)", bundle: .module)
     }
 
     var body: some View {
         Button { isShowingViewer = true } label: { thumbnail }
             .buttonStyle(.plain)
-            .accessibilityLabel(label)
-            .accessibilityHint("Shows what the agent saw")
+            .accessibilityLabel(label) // l10n: label
+            .accessibilityHint(Text("Shows what the agent saw", bundle: .module))
             .accessibilityAddTraits(.isImage)
             .task(id: ref.file) { image = await StoredScreenshot.load(ref, from: store) }
             .sheet(isPresented: $isShowingViewer) { ScreenshotViewer(ref: ref, title: label) }
@@ -103,19 +109,19 @@ struct ScreenshotViewer: View {
             Group {
                 if let image {
                     Image(platformImage: image).resizable().scaledToFit().padding()
-                        .accessibilityLabel("What the agent saw")
+                        .accessibilityLabel(Text("What the agent saw", bundle: .module))
                 } else if didFail {
-                    ContentUnavailableView("Screenshot unavailable", systemImage: "photo",
-                                           description: Text("The file is no longer on this device."))
+                    ContentUnavailableView(String(localized: "Screenshot unavailable", bundle: .module), systemImage: "photo",
+                                           description: Text("The file is no longer on this device.", bundle: .module))
                 } else {
                     ProgressView()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.groupedBackground)
-            .navigationTitle(title)
+            .navigationTitle(title) // l10n: RunScreenshotThumbnail
             .inlineNavigationTitle()
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Done", bundle: .module)) { dismiss() } } }
         }
         .task {
             image = await StoredScreenshot.load(ref, from: store)

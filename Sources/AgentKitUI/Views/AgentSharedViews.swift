@@ -16,12 +16,12 @@ public struct AgentMetric: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(value)
+            Text(value) // l10n: AgentMetric caller
                 .font(.headline)
                 .monospacedDigit()
                 .foregroundStyle(isAlert ? Color.orange : .primary)
                 .contentTransition(.numericText())
-            Text(caption).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+            Text(caption).font(.caption2).foregroundStyle(.secondary).lineLimit(1) // l10n: AgentMetric caller
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -38,12 +38,13 @@ public struct AgentModelBadge: View {
         self.showsChevron = showsChevron
     }
 
-    public static func name(_ model: AgentModel?) -> String { model?.displayName ?? "Choose a model" }
+    public static func name(_ model: AgentModel?) -> String { model?.displayName
+        ?? String(localized: "Choose a model", bundle: .module) }
 
     public var body: some View {
         HStack(spacing: 4) {
             Image(systemName: "sparkles").imageScale(.small)
-            Text(Self.name(model))
+            Text(Self.name(model)) // l10n: AgentModelBadge
             if showsChevron { Image(systemName: "chevron.up.chevron.down").imageScale(.small) }
         }
         .font(.caption.weight(.semibold))
@@ -62,10 +63,10 @@ struct AgentResultLineView: View {
         if line.isInProgress {
             HStack(spacing: 8) {
                 ProgressView().controlSize(.small)
-                Text(line.text).font(.subheadline).foregroundStyle(.secondary)
+                Text(line.text).font(.subheadline).foregroundStyle(.secondary) // l10n: AgentChatHost
             }
         } else {
-            Label { Text(line.text) } icon: { Image(systemName: line.systemImage).foregroundStyle(line.tone.color) }
+            Label { Text(line.text) } icon: { Image(systemName: line.systemImage).foregroundStyle(line.tone.color) } // l10n: AgentChatHost
                 .font(.subheadline)
                 .foregroundStyle(line.tone == .neutral ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
         }
@@ -91,8 +92,8 @@ struct AgentDiagnosticRow: View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Image(systemName: diagnostic.severity.symbol).foregroundStyle(diagnostic.severity.color).frame(width: 22)
             VStack(alignment: .leading, spacing: 3) {
-                Text(diagnostic.message).font(.footnote.monospaced()).textSelection(.enabled)
-                Text(AgentFormat.location(diagnostic)).font(.caption.monospaced()).foregroundStyle(.secondary)
+                Text(verbatim: diagnostic.message).font(.footnote.monospaced()).textSelection(.enabled)
+                Text(verbatim: AgentFormat.location(diagnostic)).font(.caption.monospaced()).foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 2)
