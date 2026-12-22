@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "AgentKit",
+    defaultLocalization: "en",
     platforms: [.iOS(.v17), .macOS(.v14)],
     products: [
         .library(name: "AgentKit", targets: ["AgentKit"]),
@@ -14,14 +15,17 @@ let package = Package(
         .package(url: "https://github.com/scinfu/SwiftSoup.git", exact: "2.14.5"),
     ],
     targets: [
-        .target(name: "AgentActivityModel", swiftSettings: [.swiftLanguageMode(.v5)]),
+        .target(name: "AgentActivityModel", resources: [.process("Resources")],
+                swiftSettings: [.swiftLanguageMode(.v5)]),
         .target(name: "AgentKit",
                 dependencies: ["AgentActivityModel", .product(name: "SwiftSoup", package: "SwiftSoup")],
+                resources: [.process("Resources")],
                 swiftSettings: [.swiftLanguageMode(.v5)]),
         // The agent chat UI. Swift 6 language mode; AgentKit itself stays in v5 and never depends on this target.
-        .target(name: "AgentKitUI", dependencies: ["AgentKit"], swiftSettings: [.swiftLanguageMode(.v6)]),
+        .target(name: "AgentKitUI", dependencies: ["AgentKit"], resources: [.process("Resources")],
+                swiftSettings: [.swiftLanguageMode(.v6)]),
         .testTarget(name: "AgentKitTests", dependencies: ["AgentKit"],
-                    resources: [.copy("Fixtures")],
+                    resources: [.copy("Fixtures"), .process("Resources")],
                     swiftSettings: [.swiftLanguageMode(.v5)]),
         .testTarget(name: "AgentKitUITests", dependencies: ["AgentKitUI", "AgentKit"],
                     swiftSettings: [.swiftLanguageMode(.v6)]),

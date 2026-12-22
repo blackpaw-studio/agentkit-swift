@@ -1,0 +1,36 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld test files" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld test file" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld test files" } }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld fichier d’essai" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld fichiers d’essai" } }
+            }
+          }
+        }
+      }
+    },
+    "Test greeting" : {
+      "localizations" : {
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Bonjour d’essai" } }
+      }
+    },
+    "Test wrapper: %@" : {
+      "localizations" : {
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Enveloppe d’essai : %@" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

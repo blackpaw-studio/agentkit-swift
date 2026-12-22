@@ -1,0 +1,307 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {
+
+    },
+    "%@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "%lld more" : {
+
+    },
+    "Add a provider's API key in Settings, then its models appear here." : {
+
+    },
+    "Add an API key" : {
+
+    },
+    "Add to request" : {
+
+    },
+    "Agent" : {
+
+    },
+    "Agent Settings" : {
+
+    },
+    "Agent reply" : {
+
+    },
+    "Allow" : {
+
+    },
+    "Allow network access?" : {
+
+    },
+    "Ask for Changes" : {
+
+    },
+    "Asks the agent to fix the selected problems" : {
+
+    },
+    "Attach" : {
+
+    },
+    "Build failed · %@" : {
+
+    },
+    "Can't Continue This Chat" : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Cancel Request" : {
+
+    },
+    "Changed %@" : {
+
+    },
+    "Chats" : {
+
+    },
+    "Chats you start in this project are kept here." : {
+
+    },
+    "Close" : {
+
+    },
+    "Continue" : {
+
+    },
+    "Copy Details" : {
+
+    },
+    "Current" : {
+
+    },
+    "Delete" : {
+
+    },
+    "Delete Chat" : {
+
+    },
+    "Delete This Chat?" : {
+
+    },
+    "Don't Allow" : {
+
+    },
+    "Done" : {
+
+    },
+    "Double tap to %@ Fix these" : {
+
+    },
+    "Earlier" : {
+
+    },
+    "Files" : {
+
+    },
+    "Fix these" : {
+
+    },
+    "Fix these (%lld)" : {
+
+    },
+    "Fix: %@" : {
+
+    },
+    "Has a fresh reviewer check this request's changes for bugs" : {
+
+    },
+    "Hides the changed lines" : {
+
+    },
+    "Hides the errors" : {
+
+    },
+    "Interrupted" : {
+
+    },
+    "It's %@ tokens, and each request sends all of it again. A new chat is faster and cheaper; your files stay as they are." : {
+
+    },
+    "Its conversation and undo history are removed. Your files stay as they are." : {
+
+    },
+    "Jump to Latest" : {
+
+    },
+    "Model" : {
+
+    },
+    "Model: %@" : {
+
+    },
+    "More" : {
+
+    },
+    "New Chat" : {
+
+    },
+    "No Chats Yet" : {
+
+    },
+    "No Models Yet" : {
+
+    },
+    "No problems found" : {
+
+    },
+    "Not selected" : {
+
+    },
+    "On your local network" : {
+
+    },
+    "Opens the chat" : {
+
+    },
+    "Opens the model list. The choice applies to this chat only." : {
+
+    },
+    "Or type your own" : {
+
+    },
+    "Paste Image" : {
+
+    },
+    "Photos" : {
+
+    },
+    "Reading the changes with fresh eyes…" : {
+
+    },
+    "Remove" : {
+
+    },
+    "Remove %@" : {
+
+    },
+    "Remove queued message" : {
+
+    },
+    "Rename" : {
+
+    },
+    "Rename Chat" : {
+
+    },
+    "Request %lld · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Request %1$lld · %2$@"
+          }
+        }
+      }
+    },
+    "Request %lld · Now" : {
+
+    },
+    "Resume" : {
+
+    },
+    "Resumes this request from where it stopped" : {
+
+    },
+    "Retry" : {
+
+    },
+    "Review" : {
+
+    },
+    "Save" : {
+
+    },
+    "Screenshot unavailable" : {
+
+    },
+    "Search models" : {
+
+    },
+    "Selected" : {
+
+    },
+    "Send" : {
+
+    },
+    "Sends at the next step" : {
+
+    },
+    "Shows the changed lines" : {
+
+    },
+    "Shows the errors" : {
+
+    },
+    "Shows what the agent saw" : {
+
+    },
+    "Start a new chat to attach files." : {
+
+    },
+    "Stop" : {
+
+    },
+    "The app closed before this request finished. Continue where it stopped, or type a new message to start over." : {
+
+    },
+    "The file is no longer on this device." : {
+
+    },
+    "This chat is getting long" : {
+
+    },
+    "Title" : {
+
+    },
+    "Undo Agent Changes" : {
+
+    },
+    "What the agent saw" : {
+
+    },
+    "You asked: %@" : {
+
+    },
+    "Your answer" : {
+
+    },
+    "→ Fixed" : {
+
+    }
+  },
+  "version" : "1.0"
+}
