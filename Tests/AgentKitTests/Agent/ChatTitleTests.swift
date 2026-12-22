@@ -78,6 +78,13 @@ import Foundation
         #expect(ChatTitle.summaryText(of: thread) == "Stopped at the cap")
     }
 
+    @Test func summaryLeavesOutTheUnrunnableBuildMark() {
+        var thread = AgentThread.new(model: "m")
+        thread.messages = [AgentMessage(role: .user, content: [.text("do it")])]
+        thread.requests = [req(0, first: 0, detail: AgentUnrunnableBuild.reason("dlopen failed"))]
+        #expect(ChatTitle.summaryText(of: thread) == "dlopen failed")
+    }
+
     @Test func summaryIsTruncated() {
         var thread = AgentThread.new(model: "m")
         thread.messages = [AgentMessage(role: .user, content: [.text("x")]),
