@@ -158,6 +158,15 @@ private func diag(_ file: String?, _ line: Int, _ msg: String, _ sev: Diagnostic
         #expect(out.text.contains("busy"))
         #expect(out.effect == .built(.unavailable("busy")))
     }
+
+    @Test func aBuildThatCouldNotBeLoadedTellsTheModelItCompiled() async throws {
+        let result = AgentBuildResult.unavailable(AgentUnrunnableBuild.reason("dlopen failed"))
+        let (exec, _, _) = try makeExecutor(builder: FakeBuilder(result))
+        let out = await exec.run(.build)
+        #expect(out.isError)
+        #expect(out.text == "The build compiled but could not be loaded: dlopen failed")
+        #expect(out.effect == .built(result))
+    }
 }
 
 @Suite struct BuildFeedbackTests {
