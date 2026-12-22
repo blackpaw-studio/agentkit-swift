@@ -234,6 +234,8 @@ public final class AgentRunner {
     public internal(set) var dropsMismatchedThinking: Bool
     /// Network pauses taken in this run; a connection that keeps failing after the user is back ends as an error.
     @ObservationIgnored var networkPauses = 0
+    /// The English of an `.apiError` detail that quoted an error, for the run record.
+    @ObservationIgnored var errorDetail: (shown: String, english: String)?
     @ObservationIgnored var turnStartedAt = Date.distantPast
     @ObservationIgnored var pauseStartedAt: Date?
     /// Time spent waiting on the foreground gate in this process. It never overlaps `runningSeconds`: the wait ends
@@ -400,7 +402,7 @@ public final class AgentRunner {
     public func makeRecord(threadRequest: Int? = nil, chatID: UUID? = nil, chatTitle: String? = nil) -> AgentRunRecord {
         let (label, detail) = outcomeDescription
         return AgentRunRecord(prompt: prompt, model: model.id, servedModels: servedModels, turns: turns, builds: builds,
-                              failedBuilds: failedBuilds, outcome: label, outcomeDetail: detail, usage: usage,
+                              failedBuilds: failedBuilds, outcome: label, outcomeDetail: recordDetail(detail), usage: usage,
                               estimatedCostUSD: costUSD, wallTimeSeconds: wallTimeSeconds, files: executor.snapshot(),
                               threadRequest: threadRequest, questions: questionRounds.isEmpty ? nil : questionRounds,
                               runs: AgentAppRunSummary.summaries(in: log),
@@ -464,7 +466,7 @@ public final class AgentRunner {
             switch await pauseForNetwork(after: error, &state) {
             case .retry: turns -= 1; return nil
             case .cancelled: return .cancelled
-            case .fail: return Self.outcome(for: error, continuing: messages.containsThinking)
+            case .fail: return outcome(failingWith: error)
             }
         }
         account(for: turn)
@@ -689,7 +691,7 @@ public final class AgentRunner {
         guard let foregroundGate, let failure = error as? AgentError, failure.isTransientNetwork,
               networkPauses < Self.maxNetworkPauses, foregroundGate.wasAway(since: turnStartedAt) else { return .fail }
         networkPauses += 1
-        append(.pausedForNetwork(detail: failure.localizedDescription))
+        append(.pausedForNetwork(detail: failure.message(for: .model)))
         return await waitForForeground(foregroundGate, reason: .network, &state) ? .retry : .cancelled
     }
 
@@ -816,6 +818,28 @@ public final class AgentRunner {
         let listing = "\(lead)\n\n\(prompt)\n\nThe project currently contains these files:\n"
             + files.map { "- \($0)" }.joined(separator: "\n")
         return [listing, AgentChatMessage.approvedDomainsLine(for: approvedDomains)].compactMap { $0 }.joined(separator: "\n\n")
+    }
+
+    /// The outcome a failed model call ends the run with.
+    private func outcome(failingWith error: any Error) -> Outcome {
+        let outcome = Self.outcome(for: error, continuing: messages.containsThinking)
+        if case .apiError(let shown) = outcome, shown == error.message(for: .user) {
+            errorDetail = (shown, error.message(for: .model))
+        }
+        return outcome
+    }
+
+    /// An `.apiError` that quotes `error` after `context`.
+    func apiError(_ context: String, _ error: any Error) -> Outcome {
+        let shown = context + error.message(for: .user)
+        errorDetail = (shown, context + error.message(for: .model))
+        return .apiError(shown)
+    }
+
+    /// The run files are English; an outcome holds the user's text.
+    private func recordDetail(_ detail: String?) -> String? {
+        guard let errorDetail, detail == errorDetail.shown else { return detail }
+        return errorDetail.english
     }
 
     static func outcome(for error: any Error, continuing: Bool) -> Outcome {

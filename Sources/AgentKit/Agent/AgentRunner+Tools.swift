@@ -135,7 +135,7 @@ extension AgentRunner {
         do { answers = try await askUser(batch) } catch {
             endAsk(since: asked)
             return .stop(Task.isCancelled || error is CancellationError ? .cancelled
-                         : .apiError("the question handler failed: \(error.localizedDescription)"))
+                         : apiError("the question handler failed: ", error))
         }
         endAsk(since: asked)
         if Task.isCancelled { return .stop(.cancelled) }
@@ -174,7 +174,7 @@ extension AgentRunner {
         do { answers = try await askUser(batch) } catch {
             endAsk(since: start)
             return .stop(Task.isCancelled || error is CancellationError ? .cancelled
-                         : .apiError("the question handler failed: \(error.localizedDescription)"))
+                         : apiError("the question handler failed: ", error))
         }
         endAsk(since: start)
         if Task.isCancelled { return .stop(.cancelled) }

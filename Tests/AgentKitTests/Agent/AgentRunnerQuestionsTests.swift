@@ -342,4 +342,13 @@ private let resumedThread: [AgentMessage] = [
         #expect(snapshot.askRounds == 1 && snapshot.questionRounds.isEmpty)
         #expect(snapshot.log.last?.kind == .askedQuestions(count: 2))
     }
+
+    @Test func theRunRecordOfAFailedQuestionHandlerIsEnglish() async throws {
+        let (runner, _, _, _) = try makeRunner([tools(ask("a1"))], askUser: { _ in
+            throw NSError(domain: NSURLErrorDomain, code: NSURLErrorTimedOut, userInfo: [NSLocalizedDescriptionKey: "请求超时。"])
+        })
+        await runner.run(prompt: "p")
+        #expect(runner.outcome == .apiError("the question handler failed: 请求超时。"))
+        #expect(runner.makeRecord().outcomeDetail == "the question handler failed: The request timed out.")
+    }
 }

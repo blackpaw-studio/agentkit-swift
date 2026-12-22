@@ -8,6 +8,12 @@ English is the source language and the only one shipped. Each library target has
 **Send a model only English: `message(for: .model)` for an error, `title(for: .model)` for a title.** `message`,
 `title`, `localizedDescription` and `errorDescription` are the user's text, in their language.
 
+`message(for: .model)` works on any error. Foundation translates a system error's `localizedDescription` once the app
+ships another language, so `EnglishErrorText` words URL, file and POSIX errors again from their domain and code; a code
+it doesn't know reads "<domain> error <code>". Use it, never `localizedDescription`, for anything a model or a log
+reads. A `LocalizedError` that isn't `AudienceDescribing` is taken at its word: a host whose errors are translated
+should conform them.
+
 ## Adding text
 
 - Build it where it is shown, as a whole sentence: `String(localized: "…", bundle: .module)`, or `Text("…", bundle:
@@ -99,8 +105,11 @@ prices" reason in the model picker.
 
 ## Persisted text
 
-`thread.json` stores rendered text: outcome details (`.apiError`), `.pausedForNetwork(detail:)`, chat titles. Saved
-chats keep the language they were written in. The stored format is unchanged.
+`thread.json` stores rendered text: outcome details (`.apiError`) and chat titles. Saved chats keep the language they
+were written in. The stored format is unchanged.
 
-The "Before restoring '…'" checkpoint label is the exception: it is stored in English (it also reaches the model) and
-translated when shown.
+The run files (`agent.json`, `progress.jsonl`) are English. An outcome holds the user's text, so the runner keeps the
+English of an error it quoted and `makeRecord` writes that; a network pause is logged in English to begin with.
+
+The "Before restoring '…'" checkpoint label is stored in English too (it also reaches the model) and translated when
+shown.
