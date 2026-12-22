@@ -9,7 +9,7 @@ struct ChatCloseButton: View {
         if #available(iOS 26, macOS 26, *) {
             Button(role: .close) { dismiss() }
         } else {
-            Button("Close") { dismiss() }
+            Button(String(localized: "Close", bundle: .module)) { dismiss() }
         }
     }
 }

@@ -1,41 +1,78 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {
+    "%@ · %@ tokens · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@ tokens · %3$@"
+          }
+        }
+      }
+    },
+    "%@…" : {
 
     },
-    "%@ %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ %2$@"
-          }
-        }
-      }
+    "%lld lines added" : {
+
     },
-    "%@ · %@" : {
+    "%lld lines added, %lld removed" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ · %2$@"
-          }
-        }
-      }
-    },
-    "%@: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@: %2$@"
+            "value" : "%1$lld lines added, %2$lld removed"
           }
         }
       }
     },
     "%lld more" : {
 
+    },
+    "%lld questions answered" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld question answered"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld questions answered"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld requests" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld request"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld requests"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "Add a provider's API key in Settings, then its models appear here." : {
 
@@ -46,10 +83,16 @@
     "Add to request" : {
 
     },
+    "Add to this request" : {
+
+    },
     "Agent" : {
 
     },
     "Agent Settings" : {
+
+    },
+    "Agent changes undone. The files are back to how they were before the last request." : {
 
     },
     "Agent reply" : {
@@ -64,14 +107,36 @@
     "Ask for Changes" : {
 
     },
+    "Ask for a change" : {
+
+    },
     "Asks the agent to fix the selected problems" : {
 
     },
     "Attach" : {
 
     },
-    "Build failed · %@" : {
-
+    "Build failed · %lld errors" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Build failed · %lld error"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Build failed · %lld errors"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "Can't Continue This Chat" : {
 
@@ -91,6 +156,9 @@
     "Chats you start in this project are kept here." : {
 
     },
+    "Choose a model" : {
+
+    },
     "Close" : {
 
     },
@@ -98,6 +166,12 @@
 
     },
     "Copy Details" : {
+
+    },
+    "Couldn't attach the files: %@" : {
+
+    },
+    "Couldn't save the chat: %@" : {
 
     },
     "Current" : {
@@ -118,13 +192,35 @@
     "Done" : {
 
     },
-    "Double tap to %@ Fix these" : {
+    "Double tap to include in Fix these" : {
+
+    },
+    "Double tap to leave out of Fix these" : {
 
     },
     "Earlier" : {
 
     },
+    "Editing a file" : {
+
+    },
+    "Error: %@" : {
+
+    },
+    "Error: %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Error: %1$@, %2$@"
+          }
+        }
+      }
+    },
     "Files" : {
+
+    },
+    "Finishing" : {
 
     },
     "Fix these" : {
@@ -145,6 +241,9 @@
     "Hides the errors" : {
 
     },
+    "High" : {
+
+    },
     "Interrupted" : {
 
     },
@@ -155,6 +254,12 @@
 
     },
     "Jump to Latest" : {
+
+    },
+    "Low" : {
+
+    },
+    "Medium" : {
 
     },
     "Model" : {
@@ -173,6 +278,9 @@
 
     },
     "No Models Yet" : {
+
+    },
+    "No model is set for this chat." : {
 
     },
     "No problems found" : {
@@ -217,17 +325,17 @@
     "Rename Chat" : {
 
     },
-    "Request %lld · %@" : {
+    "Request %@ · %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Request %1$lld · %2$@"
+            "value" : "Request %1$@ · %2$@"
           }
         }
       }
     },
-    "Request %lld · Now" : {
+    "Request %@ · Now" : {
 
     },
     "Resume" : {
@@ -242,7 +350,39 @@
     "Review" : {
 
     },
+    "Review again" : {
+
+    },
+    "Reviewing…" : {
+
+    },
     "Save" : {
+
+    },
+    "Screenshot %@ of %@ from %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Screenshot %1$@ of %2$@ from %3$@"
+          }
+        }
+      }
+    },
+    "Screenshot %@ of %@ from run %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Screenshot %1$@ of %2$@ from run %3$@"
+          }
+        }
+      }
+    },
+    "Screenshot from %@" : {
+
+    },
+    "Screenshot from run %@" : {
 
     },
     "Screenshot unavailable" : {
@@ -269,10 +409,22 @@
     "Shows what the agent saw" : {
 
     },
+    "Start a New Chat?" : {
+
+    },
     "Start a new chat to attach files." : {
 
     },
+    "Starting" : {
+
+    },
     "Stop" : {
+
+    },
+    "The agent reads this project, edits its files, builds it on this iPhone and fixes compile errors." : {
+
+    },
+    "The agent reads this project, edits its files, builds it on this iPhone and fixes compile errors. You can undo each request." : {
 
     },
     "The app closed before this request finished. Continue where it stopped, or type a new message to start over." : {
@@ -281,22 +433,63 @@
     "The file is no longer on this device." : {
 
     },
+    "The files go back to how they were before the last request. Edits you made by hand since then, including changes made in other chats, are lost too." : {
+
+    },
     "This chat is getting long" : {
+
+    },
+    "This chat is kept in Chats, so you can reopen it and keep going. Your files stay as they are." : {
 
     },
     "Title" : {
 
     },
+    "Turn %@" : {
+
+    },
+    "Turn %@, %@ elapsed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Turn %1$@, %2$@ elapsed"
+          }
+        }
+      }
+    },
+    "Turn %@, %@ elapsed, about %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Turn %1$@, %2$@ elapsed, about %3$@"
+          }
+        }
+      }
+    },
     "Undo Agent Changes" : {
 
     },
+    "Undo Agent Changes?" : {
+
+    },
+    "Undo Changes" : {
+
+    },
     "What the agent saw" : {
+
+    },
+    "Writing a file" : {
 
     },
     "You asked: %@" : {
 
     },
     "Your answer" : {
+
+    },
+    "Your unsaved edits couldn't be saved, so nothing was undone. Fix the problem shown in the editor and try again." : {
 
     },
     "→ Fixed" : {

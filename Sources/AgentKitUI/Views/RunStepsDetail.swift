@@ -17,7 +17,7 @@ struct RunStepsDetail: View {
                 VStack(alignment: .leading, spacing: 2) {
                     ForEach(Array(row.stepLines.enumerated()), id: \.offset) { _, line in
                         Label {
-                            Text(line.text)
+                            Text(line.text) // l10n: AgentLogRow
                         } icon: {
                             Image(systemName: line.isProblem ? "exclamationmark.circle" : "arrow.turn.down.right")
                                 .foregroundStyle(line.isProblem ? AnyShapeStyle(.orange) : AnyShapeStyle(.tertiary))
@@ -26,7 +26,7 @@ struct RunStepsDetail: View {
                         .accessibilityElement(children: .combine)
                     }
                     ForEach(row.notes, id: \.self) { note in
-                        Label(note, systemImage: "gauge.with.dots.needle.67percent")
+                        Label(note, systemImage: "gauge.with.dots.needle.67percent") // l10n: AgentLogRow
                             .labelStyle(NoteLabelStyle())
                     }
                 }

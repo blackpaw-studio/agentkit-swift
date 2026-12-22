@@ -74,13 +74,13 @@ private struct AgentStatusRow: View {
             HStack(spacing: 10) {
                 indicator.frame(width: 24)
                 if isInline {
-                    Text("\(status.projectName) · \(status.detail)")
+                    Text(verbatim: "\(status.projectName) · \(status.detail)")
                         .font(.subheadline.weight(.medium))
                         .lineLimit(1)
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(status.projectName).font(.subheadline.weight(.semibold)).lineLimit(1)
-                        Text(status.detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        Text(verbatim: status.projectName).font(.subheadline.weight(.semibold)).lineLimit(1)
+                        Text(verbatim: status.detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                     }
                 }
                 Spacer(minLength: 4)
@@ -97,11 +97,15 @@ private struct AgentStatusRow: View {
         // Viewer shows it at accessibility sizes (touch and hold).
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityShowsLargeContentViewer {
-            Label("\(status.projectName) · \(status.detail)", systemImage: status.kind == .asking ? "questionmark.bubble.fill" : "sparkles")
+            Label {
+                Text(verbatim: "\(status.projectName) · \(status.detail)")
+            } icon: {
+                Image(systemName: status.kind == .asking ? "questionmark.bubble.fill" : "sparkles")
+            }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(status.accessibilityLabel)
-        .accessibilityHint("Opens the chat")
+        .accessibilityLabel(status.accessibilityLabel) // l10n: AgentAccessoryStatus
+        .accessibilityHint(Text("Opens the chat", bundle: .module))
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("agent-status-accessory")
     }

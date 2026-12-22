@@ -154,12 +154,12 @@ struct AgentChatHistory: View {
             if let runner = session.chat.currentRunner, session.isRunning {
                 AgentLogView(rows: AgentLogPresentation.rows(from: runner.log, phase: runner.phase, hunks: runner.hunks),
                              stream: session.stream.visible(in: runner.phase),
-                             status: session.pendingAsk == nil ? (AgentRunHeader.status(runner.phase) ?? "Finishing") : nil)
+                             status: session.pendingAsk == nil ? (AgentRunHeader.status(runner.phase) ?? String(localized: "Finishing", bundle: .module)) : nil)
             } else if let paused = session.chat.thread?.pendingRequest {
                 AgentLogView(rows: AgentLogPresentation.rows(from: paused.progress.log, phase: .idle),
                              stream: AgentStreamText(), status: nil)
             } else {
-                AgentLogView(rows: [], stream: AgentStreamText(), status: "Starting")
+                AgentLogView(rows: [], stream: AgentStreamText(), status: String(localized: "Starting", bundle: .module))
             }
             ForEach(session.queuedSteer) { note in
                 AgentQueuedSteerRow(note: note) { session.withdrawSteer(note.id) }
@@ -214,7 +214,7 @@ struct AgentChatHistory: View {
             if let detail = outcome.detail { AgentDetailText(text: detail) }
         } label: {
             Label {
-                Text(digest.stats).font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
+                Text(digest.stats).font(.subheadline).monospacedDigit().foregroundStyle(.secondary) // l10n: AgentRequestDigest
             } icon: {
                 Image(systemName: "list.bullet.rectangle").foregroundStyle(.secondary)
             }
@@ -269,15 +269,16 @@ struct AgentChatHistory: View {
     // MARK: Notices
 
     @ViewBuilder private var notices: some View {
-        let messages = [session.didUndo ? "Agent changes undone. The files are back to how they were before the last request." : nil,
-                        session.lastError]
-            .compactMap { $0 }
+        let undone = String(localized: "Agent changes undone. The files are back to how they were before the last request.",
+                            bundle: .module)
+        let messages = [session.didUndo ? undone : nil, session.lastError].compactMap { $0 }
             + (session.host?.notices ?? [])
-            + [session.chat.persistError.map { "Couldn't save the chat: \($0)" }].compactMap { $0 }
+            + [session.chat.persistError.map { String(localized: "Couldn't save the chat: \($0)", bundle: .module) }]
+                .compactMap { $0 }
         if !messages.isEmpty {
             Section {
                 ForEach(messages, id: \.self) { message in
-                    Text(message).font(.footnote).foregroundStyle(.secondary)
+                    Text(message).font(.footnote).foregroundStyle(.secondary) // l10n: AgentChatViewModel or AgentChatHost
                 }
             }
         }
@@ -290,9 +291,9 @@ private struct AgentRequestHeader: View {
 
     var body: some View {
         if let startedAt {
-            Text("Request \(number) · \(startedAt, format: .dateTime.hour().minute())")
+            Text("Request \(String(number)) · \(startedAt, format: .dateTime.hour().minute())", bundle: .module)
         } else {
-            Text("Request \(number) · Now")
+            Text("Request \(String(number)) · Now", bundle: .module)
         }
     }
 }
@@ -320,7 +321,7 @@ public struct AgentLiveRequestHeader: View {
         }
     }
 
-    private var title: some View { Text("Request \(number) · Now") }
+    private var title: some View { Text("Request \(String(number)) · Now", bundle: .module) }
 
     private var meta: some View { AgentLiveMeta(turn: turn, costUSD: costUSD, activeSeconds: activeSeconds) }
 }
@@ -331,14 +332,19 @@ private struct AgentLiveMeta: View {
     let activeSeconds: (Date) -> Double
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    private func spoken(elapsed: String, cost: String?) -> String {
+        guard let cost else { return String(localized: "Turn \(String(turn)), \(elapsed) elapsed", bundle: .module) }
+        return String(localized: "Turn \(String(turn)), \(elapsed) elapsed, about \(cost)", bundle: .module)
+    }
+
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let elapsed = AgentFormat.elapsed(activeSeconds(context.date))
             let cost = costUSD.map { Pricing.format($0) }
-            Text(verbatim: ["Turn \(turn)", elapsed, cost].compactMap { $0 }.joined(separator: " · "))
+            Text(verbatim: [String(localized: "Turn \(String(turn))", bundle: .module), elapsed, cost].compactMap { $0 }.joined(separator: " · "))
                 .monospacedDigit()
                 .contentTransition(reduceMotion ? .opacity : .numericText())
-                .accessibilityLabel("Turn \(turn), \(elapsed) elapsed" + (cost.map { ", about \($0)" } ?? ""))
+                .accessibilityLabel(Text(verbatim: spoken(elapsed: elapsed, cost: cost)))
         }
     }
 }
@@ -353,11 +359,11 @@ public struct AgentPromptRow: View {
         IconRow {
             Image(systemName: "person.crop.circle.fill").foregroundStyle(.tint)
         } content: {
-            Text(prompt).font(.body).textSelection(.enabled)
+            Text(verbatim: prompt).font(.body).textSelection(.enabled)
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("You asked: \(prompt)")
+        .accessibilityLabel(Text("You asked: \(prompt)", bundle: .module))
     }
 }
 
@@ -380,11 +386,11 @@ private struct AgentQueuedSteerRow: View {
     }
 
     private var message: some View {
-        Text(note.text).font(.body).foregroundStyle(.secondary).textSelection(.enabled)
+        Text(verbatim: note.text).font(.body).foregroundStyle(.secondary).textSelection(.enabled)
     }
 
     private var caption: some View {
-        Text("Sends at the next step").font(.footnote).foregroundStyle(.secondary)
+        Text("Sends at the next step", bundle: .module).font(.footnote).foregroundStyle(.secondary)
     }
 
     /// The × at the trailing edge, a 44 pt target.
@@ -399,7 +405,7 @@ private struct AgentQueuedSteerRow: View {
                     .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Remove queued message")
+            .accessibilityLabel(Text("Remove queued message", bundle: .module))
         }
     }
 
@@ -409,9 +415,9 @@ private struct AgentQueuedSteerRow: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top, spacing: 12) { icon.padding(.top, 2); message }
             caption
-            Button("Remove", systemImage: "xmark.circle", action: onWithdraw)
+            Button(String(localized: "Remove", bundle: .module), systemImage: "xmark.circle", action: onWithdraw)
                 .buttonStyle(.bordered)
-                .accessibilityLabel("Remove queued message")
+                .accessibilityLabel(Text("Remove queued message", bundle: .module))
         }
     }
 }
@@ -425,10 +431,11 @@ private struct AgentInterruptedRow: View {
             Image(systemName: "exclamationmark.arrow.triangle.2.circlepath").foregroundStyle(.orange)
         } content: {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Interrupted").font(.subheadline.weight(.semibold))
-                Text("The app closed before this request finished. Continue where it stopped, or type a new message to start over.")
+                Text("Interrupted", bundle: .module).font(.subheadline.weight(.semibold))
+                Text("The app closed before this request finished. Continue where it stopped, or type a new message to start over.",
+                     bundle: .module)
                     .font(.footnote).foregroundStyle(.secondary)
-                Button("Continue", systemImage: "play.fill", action: onContinue)
+                Button(String(localized: "Continue", bundle: .module), systemImage: "play.fill", action: onContinue)
                     .buttonStyle(.borderedProminent).controlSize(.regular)
             }
         }
@@ -447,7 +454,7 @@ private struct AgentOutcomeRow: View {
             Image(systemName: outcome.symbol).foregroundStyle(outcome.tone.color)
         } content: {
             VStack(alignment: .leading, spacing: 6) {
-                Text(outcome.title).font(.subheadline.weight(.semibold))
+                Text(outcome.title).font(.subheadline.weight(.semibold)) // l10n: AgentRequestOutcome
                 if let filesChanged { AgentFilesLine(text: filesChanged) }
                 if let onRetry { AgentRetryButton(action: onRetry) }
             }
@@ -474,17 +481,17 @@ private struct AgentLatestOutcomeRow: View {
             Image(systemName: summary.symbol).foregroundStyle(summary.tone.color)
         } content: {
             VStack(alignment: .leading, spacing: 6) {
-                Text(summary.title).font(.subheadline.weight(.semibold))
-                Text(summary.message).font(.footnote).foregroundStyle(.secondary)
+                Text(summary.title).font(.subheadline.weight(.semibold)) // l10n: AgentOutcomeSummary
+                Text(summary.message).font(.footnote).foregroundStyle(.secondary) // l10n: AgentOutcomeSummary
                 if let filesChanged { AgentFilesLine(text: filesChanged) }
                 if let result { AgentResultLineView(line: result) }
                 if let onRetry { AgentRetryButton(action: onRetry) }
                 switch summary.action {
                 case .openSettings? where onOpenSettings != nil:
-                    Button("Agent Settings", systemImage: "key") { onOpenSettings?() }
+                    Button(String(localized: "Agent Settings", bundle: .module), systemImage: "key") { onOpenSettings?() }
                         .buttonStyle(.bordered).controlSize(.small)
                 case .addKey?:
-                    Button("Add an API key", systemImage: "key", action: onAddKey)
+                    Button(String(localized: "Add an API key", bundle: .module), systemImage: "key", action: onAddKey)
                         .buttonStyle(.bordered).controlSize(.small)
                 default:
                     EmptyView()
@@ -505,9 +512,9 @@ private struct AgentLatestOutcomeRow: View {
             Group {
                 // Label's icon column is wide at accessibility sizes and squeezes the title until a word breaks.
                 if isLarge {
-                    HStack(spacing: 8) { Image(systemName: "square.and.pencil"); Text("New Chat") }
+                    HStack(spacing: 8) { Image(systemName: "square.and.pencil"); Text("New Chat", bundle: .module) }
                 } else {
-                    Label("New Chat", systemImage: "square.and.pencil")
+                    Label(String(localized: "New Chat", bundle: .module), systemImage: "square.and.pencil")
                 }
             }
             .multilineTextAlignment(.center)
@@ -523,9 +530,9 @@ private struct AgentRetryButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) { Label("Retry", systemImage: "arrow.clockwise").labelStyle(.titleAndIcon) }
+        Button(action: action) { Label(String(localized: "Retry", bundle: .module), systemImage: "arrow.clockwise").labelStyle(.titleAndIcon) }
             .buttonStyle(.borderedProminent).controlSize(.small)
-            .accessibilityHint("Resumes this request from where it stopped")
+            .accessibilityHint(Text("Resumes this request from where it stopped", bundle: .module))
     }
 }
 
@@ -538,12 +545,12 @@ private struct AgentFilesLine: View {
             if dynamicTypeSize.isAccessibilitySize { stacked } else { inline }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Changed \(text)")
+        .accessibilityLabel(Text("Changed \(text)", bundle: .module))
     }
 
     private var inline: some View {
         Label {
-            Text(text).font(.caption.monospaced()).foregroundStyle(.secondary)
+            Text(text).font(.caption.monospaced()).foregroundStyle(.secondary) // l10n: AgentRequestDigest
                 .lineLimit(1).truncationMode(.middle)
         } icon: {
             Image(systemName: "doc.text").font(.caption).foregroundStyle(.secondary)
@@ -556,7 +563,7 @@ private struct AgentFilesLine: View {
     private var stacked: some View {
         VStack(alignment: .leading, spacing: 2) {
             Image(systemName: "doc.text").font(.caption).foregroundStyle(.secondary)
-            Text(text).font(.caption.monospaced()).foregroundStyle(.secondary)
+            Text(text).font(.caption.monospaced()).foregroundStyle(.secondary) // l10n: AgentRequestDigest
                 .lineLimit(1).minimumScaleFactor(0.5).truncationMode(.middle)
         }
     }
