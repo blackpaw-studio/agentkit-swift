@@ -15,7 +15,7 @@ struct AgentAttachmentRow: View {
                             AssetThumbnail(kind: file.kind, url: directory.appendingPathComponent(file.name), bytes: file.bytes)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(verbatim: file.name).font(.footnote.weight(.medium)).lineLimit(1).truncationMode(.middle)
-                                Text(AssetSize.label(file.bytes)).font(.caption2).foregroundStyle(.secondary) // l10n: AssetSize
+                                Text(verbatim: AssetSize.label(file.bytes)).font(.caption2).foregroundStyle(.secondary)
                             }
                             .frame(maxWidth: 160, alignment: .leading)
                         }

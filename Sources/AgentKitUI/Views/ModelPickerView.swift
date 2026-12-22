@@ -28,7 +28,7 @@ public struct ModelPickerView: View {
     @ViewBuilder private var list: some View {
         let content = List {
             ForEach(picker.groups) { group in
-                Section(group.title) { // l10n: ModelPickerModel
+                Section(group.title) { // l10n: ModelProvider.displayName
                     ForEach(group.models, id: \.key) { row($0) }
                 }
             }
@@ -65,7 +65,7 @@ public struct ModelPickerView: View {
                         Text(verbatim: model.id).font(.caption).foregroundStyle(.secondary)
                     }
                     if let reason {
-                        Text(reason).font(.caption).foregroundStyle(.secondary) // l10n: ModelPickerModel
+                        Text(verbatim: reason).font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 Spacer(minLength: 0)

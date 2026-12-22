@@ -1,6 +1,17 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ lines added" : {},
+    "%@ lines added, %@ removed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ lines added, %2$@ removed"
+          }
+        }
+      }
+    },
     "%@ · %@ tokens · %@" : {
       "localizations" : {
         "en" : {
@@ -11,25 +22,62 @@
         }
       }
     },
-    "%@…" : {
-
-    },
+    "%@…" : {},
     "%lld lines added" : {
-
-    },
-    "%lld lines added, %lld removed" : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld lines added, %2$lld removed"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld line added"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lines added"
+                }
+              }
+            }
           }
         }
       }
     },
-    "%lld more" : {
-
+    "%lld lines added, %@ removed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@ added, %2$@ removed"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg line"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg lines"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     },
+    "%lld more" : {},
     "%lld questions answered" : {
       "localizations" : {
         "en" : {
@@ -74,48 +122,20 @@
         }
       }
     },
-    "Add a provider's API key in Settings, then its models appear here." : {
-
-    },
-    "Add an API key" : {
-
-    },
-    "Add to request" : {
-
-    },
-    "Add to this request" : {
-
-    },
-    "Agent" : {
-
-    },
-    "Agent Settings" : {
-
-    },
-    "Agent changes undone. The files are back to how they were before the last request." : {
-
-    },
-    "Agent reply" : {
-
-    },
-    "Allow" : {
-
-    },
-    "Allow network access?" : {
-
-    },
-    "Ask for Changes" : {
-
-    },
-    "Ask for a change" : {
-
-    },
-    "Asks the agent to fix the selected problems" : {
-
-    },
-    "Attach" : {
-
-    },
+    "Add a provider's API key in Settings, then its models appear here." : {},
+    "Add an API key" : {},
+    "Add to request" : {},
+    "Add to this request" : {},
+    "Agent" : {},
+    "Agent Settings" : {},
+    "Agent changes undone. The files are back to how they were before the last request." : {},
+    "Agent reply" : {},
+    "Allow" : {},
+    "Allow network access?" : {},
+    "Ask for Changes" : {},
+    "Ask for a change" : {},
+    "Asks the agent to fix the selected problems" : {},
+    "Attach" : {},
     "Build failed · %lld errors" : {
       "localizations" : {
         "en" : {
@@ -138,75 +158,29 @@
         }
       }
     },
-    "Can't Continue This Chat" : {
-
-    },
-    "Cancel" : {
-
-    },
-    "Cancel Request" : {
-
-    },
-    "Changed %@" : {
-
-    },
-    "Chats" : {
-
-    },
-    "Chats you start in this project are kept here." : {
-
-    },
-    "Choose a model" : {
-
-    },
-    "Close" : {
-
-    },
-    "Continue" : {
-
-    },
-    "Copy Details" : {
-
-    },
-    "Couldn't attach the files: %@" : {
-
-    },
-    "Couldn't save the chat: %@" : {
-
-    },
-    "Current" : {
-
-    },
-    "Delete" : {
-
-    },
-    "Delete Chat" : {
-
-    },
-    "Delete This Chat?" : {
-
-    },
-    "Don't Allow" : {
-
-    },
-    "Done" : {
-
-    },
-    "Double tap to include in Fix these" : {
-
-    },
-    "Double tap to leave out of Fix these" : {
-
-    },
-    "Earlier" : {
-
-    },
-    "Editing a file" : {
-
-    },
-    "Error: %@" : {
-
-    },
+    "Can't Continue This Chat" : {},
+    "Cancel" : {},
+    "Cancel Request" : {},
+    "Changed %@" : {},
+    "Chats" : {},
+    "Chats you start in this project are kept here." : {},
+    "Choose a model" : {},
+    "Close" : {},
+    "Continue" : {},
+    "Copy Details" : {},
+    "Couldn't attach the files: %@" : {},
+    "Couldn't save the chat: %@" : {},
+    "Current" : {},
+    "Delete" : {},
+    "Delete Chat" : {},
+    "Delete This Chat?" : {},
+    "Don't Allow" : {},
+    "Done" : {},
+    "Double tap to include in Fix these" : {},
+    "Double tap to leave out of Fix these" : {},
+    "Earlier" : {},
+    "Editing a file" : {},
+    "Error: %@" : {},
     "Error: %@, %@" : {
       "localizations" : {
         "en" : {
@@ -217,114 +191,42 @@
         }
       }
     },
-    "Files" : {
-
-    },
-    "Finishing" : {
-
-    },
-    "Fix these" : {
-
-    },
-    "Fix these (%lld)" : {
-
-    },
-    "Fix: %@" : {
-
-    },
-    "Has a fresh reviewer check this request's changes for bugs" : {
-
-    },
-    "Hides the changed lines" : {
-
-    },
-    "Hides the errors" : {
-
-    },
-    "High" : {
-
-    },
-    "Interrupted" : {
-
-    },
-    "It's %@ tokens, and each request sends all of it again. A new chat is faster and cheaper; your files stay as they are." : {
-
-    },
-    "Its conversation and undo history are removed. Your files stay as they are." : {
-
-    },
-    "Jump to Latest" : {
-
-    },
-    "Low" : {
-
-    },
-    "Medium" : {
-
-    },
-    "Model" : {
-
-    },
-    "Model: %@" : {
-
-    },
-    "More" : {
-
-    },
-    "New Chat" : {
-
-    },
-    "No Chats Yet" : {
-
-    },
-    "No Models Yet" : {
-
-    },
-    "No model is set for this chat." : {
-
-    },
-    "No problems found" : {
-
-    },
-    "Not selected" : {
-
-    },
-    "On your local network" : {
-
-    },
-    "Opens the chat" : {
-
-    },
-    "Opens the model list. The choice applies to this chat only." : {
-
-    },
-    "Or type your own" : {
-
-    },
-    "Paste Image" : {
-
-    },
-    "Photos" : {
-
-    },
-    "Reading the changes with fresh eyes…" : {
-
-    },
-    "Remove" : {
-
-    },
-    "Remove %@" : {
-
-    },
-    "Remove queued message" : {
-
-    },
-    "Rename" : {
-
-    },
-    "Rename Chat" : {
-
-    },
+    "Files" : {},
+    "Finishing" : {},
+    "Fix these" : {},
+    "Fix these (%lld)" : {},
+    "Fix: %@" : {},
+    "Has a fresh reviewer check this request's changes for bugs" : {},
+    "Hides the changed lines" : {},
+    "Hides the errors" : {},
+    "High" : {},
+    "Interrupted" : {},
+    "It's %@ tokens, and each request sends all of it again. A new chat is faster and cheaper; your files stay as they are." : {},
+    "Its conversation and undo history are removed. Your files stay as they are." : {},
+    "Jump to Latest" : {},
+    "Low" : {},
+    "Medium" : {},
+    "Model" : {},
+    "Model: %@" : {},
+    "More" : {},
+    "New Chat" : {},
+    "No Chats Yet" : {},
+    "No Models Yet" : {},
+    "No model is set for this chat." : {},
+    "No problems found" : {},
+    "Not selected" : {},
+    "On your local network" : {},
+    "Opens the chat" : {},
+    "Opens the model list. The choice applies to this chat only." : {},
+    "Or type your own" : {},
+    "Paste Image" : {},
+    "Photos" : {},
+    "Reading the changes with fresh eyes…" : {},
+    "Remove" : {},
+    "Remove %@" : {},
+    "Remove queued message" : {},
+    "Rename" : {},
+    "Rename Chat" : {},
     "Request %@ · %@" : {
       "localizations" : {
         "en" : {
@@ -335,30 +237,14 @@
         }
       }
     },
-    "Request %@ · Now" : {
-
-    },
-    "Resume" : {
-
-    },
-    "Resumes this request from where it stopped" : {
-
-    },
-    "Retry" : {
-
-    },
-    "Review" : {
-
-    },
-    "Review again" : {
-
-    },
-    "Reviewing…" : {
-
-    },
-    "Save" : {
-
-    },
+    "Request %@ · Now" : {},
+    "Resume" : {},
+    "Resumes this request from where it stopped" : {},
+    "Retry" : {},
+    "Review" : {},
+    "Review again" : {},
+    "Reviewing…" : {},
+    "Save" : {},
     "Screenshot %@ of %@ from %@" : {
       "localizations" : {
         "en" : {
@@ -379,75 +265,29 @@
         }
       }
     },
-    "Screenshot from %@" : {
-
-    },
-    "Screenshot from run %@" : {
-
-    },
-    "Screenshot unavailable" : {
-
-    },
-    "Search models" : {
-
-    },
-    "Selected" : {
-
-    },
-    "Send" : {
-
-    },
-    "Sends at the next step" : {
-
-    },
-    "Shows the changed lines" : {
-
-    },
-    "Shows the errors" : {
-
-    },
-    "Shows what the agent saw" : {
-
-    },
-    "Start a New Chat?" : {
-
-    },
-    "Start a new chat to attach files." : {
-
-    },
-    "Starting" : {
-
-    },
-    "Stop" : {
-
-    },
-    "The agent reads this project, edits its files, builds it on this iPhone and fixes compile errors." : {
-
-    },
-    "The agent reads this project, edits its files, builds it on this iPhone and fixes compile errors. You can undo each request." : {
-
-    },
-    "The app closed before this request finished. Continue where it stopped, or type a new message to start over." : {
-
-    },
-    "The file is no longer on this device." : {
-
-    },
-    "The files go back to how they were before the last request. Edits you made by hand since then, including changes made in other chats, are lost too." : {
-
-    },
-    "This chat is getting long" : {
-
-    },
-    "This chat is kept in Chats, so you can reopen it and keep going. Your files stay as they are." : {
-
-    },
-    "Title" : {
-
-    },
-    "Turn %@" : {
-
-    },
+    "Screenshot from %@" : {},
+    "Screenshot from run %@" : {},
+    "Screenshot unavailable" : {},
+    "Search models" : {},
+    "Selected" : {},
+    "Send" : {},
+    "Sends at the next step" : {},
+    "Shows the changed lines" : {},
+    "Shows the errors" : {},
+    "Shows what the agent saw" : {},
+    "Start a New Chat?" : {},
+    "Start a new chat to attach files." : {},
+    "Starting" : {},
+    "Stop" : {},
+    "The agent reads this project, edits its files, builds it on this iPhone and fixes compile errors." : {},
+    "The agent reads this project, edits its files, builds it on this iPhone and fixes compile errors. You can undo each request." : {},
+    "The app closed before this request finished. Continue where it stopped, or type a new message to start over." : {},
+    "The file is no longer on this device." : {},
+    "The files go back to how they were before the last request. Edits you made by hand since then, including changes made in other chats, are lost too." : {},
+    "This chat is getting long" : {},
+    "This chat is kept in Chats, so you can reopen it and keep going. Your files stay as they are." : {},
+    "Title" : {},
+    "Turn %@" : {},
     "Turn %@, %@ elapsed" : {
       "localizations" : {
         "en" : {
@@ -468,33 +308,15 @@
         }
       }
     },
-    "Undo Agent Changes" : {
-
-    },
-    "Undo Agent Changes?" : {
-
-    },
-    "Undo Changes" : {
-
-    },
-    "What the agent saw" : {
-
-    },
-    "Writing a file" : {
-
-    },
-    "You asked: %@" : {
-
-    },
-    "Your answer" : {
-
-    },
-    "Your unsaved edits couldn't be saved, so nothing was undone. Fix the problem shown in the editor and try again." : {
-
-    },
-    "→ Fixed" : {
-
-    }
+    "Undo Agent Changes" : {},
+    "Undo Agent Changes?" : {},
+    "Undo Changes" : {},
+    "What the agent saw" : {},
+    "Writing a file" : {},
+    "You asked: %@" : {},
+    "Your answer" : {},
+    "Your unsaved edits couldn't be saved, so nothing was undone. Fix the problem shown in the editor and try again." : {},
+    "→ Fixed" : {}
   },
   "version" : "1.0"
 }

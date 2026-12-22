@@ -135,7 +135,7 @@ private struct AttachmentChip: View {
                 if let reason = chip.reason {
                     Text(reason).font(.caption2).foregroundStyle(.red).lineLimit(2) // l10n: AttachmentReject
                 } else if let file = chip.staged {
-                    Text(AssetSize.label(file.bytes)).font(.caption2).foregroundStyle(.secondary) // l10n: AssetSize
+                    Text(verbatim: AssetSize.label(file.bytes)).font(.caption2).foregroundStyle(.secondary)
                 }
             }
             .frame(maxWidth: chip.reason == nil ? 170 : .infinity, alignment: .leading)

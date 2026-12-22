@@ -234,8 +234,15 @@ struct AgentLineCounts: View {
     let removed: Int
     var font: Font = .subheadline
 
-    private var spokenCounts: String {
-        removed > 0 ? String(localized: "\(added) lines added, \(removed) removed", bundle: .module)
+    /// Line counts are printed without digit grouping, so from 1,000 up the added count goes in as text; only smaller
+    /// ones need the catalog's plural forms.
+    static func spokenCounts(added: Int, removed: Int) -> String {
+        let total = String(added), gone = String(removed)
+        if added >= 1_000 {
+            return removed > 0 ? String(localized: "\(total) lines added, \(gone) removed", bundle: .module)
+                : String(localized: "\(total) lines added", bundle: .module)
+        }
+        return removed > 0 ? String(localized: "\(added) lines added, \(gone) removed", bundle: .module)
             : String(localized: "\(added) lines added", bundle: .module)
     }
 
@@ -247,7 +254,7 @@ struct AgentLineCounts: View {
         .font(font.monospacedDigit().weight(.medium))
         .contentTransition(.numericText())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: spokenCounts))
+        .accessibilityLabel(Text(verbatim: Self.spokenCounts(added: added, removed: removed)))
     }
 }
 
