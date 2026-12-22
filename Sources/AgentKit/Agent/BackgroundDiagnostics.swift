@@ -28,6 +28,6 @@ public enum BackgroundDiagnostics {
     static func describe(_ error: any Error) -> String {
         if !(type(of: error) is NSError.Type), let described = (error as Any) as? any CustomStringConvertible { return described.description }
         let ns = error as NSError
-        return "\(ns.domain) \(ns.code): \(ns.localizedDescription)"
+        return "\(ns.domain) \(ns.code): \(error.message(for: .model))"
     }
 }

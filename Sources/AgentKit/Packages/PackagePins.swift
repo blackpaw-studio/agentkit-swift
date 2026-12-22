@@ -120,7 +120,7 @@ public struct PackagePins: Sendable {
         case PackageSourceError.rateLimited, PackageSourceError.badResponse: failure(.busy)
         case PackageArchiveError.io(let reason): failure(.disk(reason))
         case is PackageSourceError, is PackageArchiveError: failure(.gone)
-        default: failure(.disk(error.localizedDescription))
+        default: failure(.disk(error.message(for: .model)))
         }
     }
 }

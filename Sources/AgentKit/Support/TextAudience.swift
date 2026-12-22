@@ -38,8 +38,10 @@ extension AudienceDescribing {
 }
 
 extension Error {
-    /// The error's text for `audience`. Errors that aren't `AudienceDescribing` have only one: `localizedDescription`.
+    /// The error's text for `audience`. For an error that isn't `AudienceDescribing` the user reads
+    /// `localizedDescription`; the model reads English, rebuilt for system errors (`EnglishErrorText`).
     public func message(for audience: TextAudience) -> String {
-        (self as? any AudienceDescribing)?.description(for: audience) ?? localizedDescription
+        if let described = self as? any AudienceDescribing { return described.description(for: audience) }
+        return audience == .user ? localizedDescription : EnglishErrorText.describe(self)
     }
 }

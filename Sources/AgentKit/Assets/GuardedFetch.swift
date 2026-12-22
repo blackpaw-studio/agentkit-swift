@@ -78,7 +78,7 @@ public struct GuardedFetch: Sendable {
         if let e = error as? GuardedFetchError { return e }
         if let e = error as? AssetDownloadError { return .blocked(e) }
         if error is CancellationError { return .cancelled }
-        return .transport(error.localizedDescription)
+        return .transport(error.message(for: .model))
     }
 
     private func fetch(_ start: URL, maxBytes: Int, headers: Headers, sink: @Sendable (Data) -> Void) async throws {

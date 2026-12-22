@@ -88,7 +88,7 @@ public struct WebPageFetcher: WebPageFetching {
         } catch is CancellationError {
             return .failure(.transport("cancelled"))
         } catch {
-            return .failure(.transport(error.localizedDescription))
+            return .failure(.transport(error.message(for: .model)))
         }
     }
 

@@ -19,10 +19,10 @@ public enum AgentReviewError: Error, Equatable, Sendable {
     case incomplete
 }
 
-extension AgentReviewError: LocalizedError {
-    public var errorDescription: String? {
+extension AgentReviewError: AudienceDescribing {
+    public func description(for audience: TextAudience) -> String {
         switch self {
-        case .incomplete: String(localized: "The review ended without a result. Try again.", bundle: .module)
+        case .incomplete: LocalizedStringResource("The review ended without a result. Try again.", bundle: .module).string(for: audience)
         }
     }
 }

@@ -53,7 +53,7 @@ public struct PackageSourceStore: Sendable {
             try JSONEncoder().encode(note).write(to: directory.appendingPathComponent(Self.marker), options: .atomic)
         } catch {
             try? fm.removeItem(at: directory)
-            throw PackageArchiveError.io(error.localizedDescription)
+            throw PackageArchiveError.io(error.message(for: .model))
         }
         return Entry(directory: directory, commit: note.commit)
     }

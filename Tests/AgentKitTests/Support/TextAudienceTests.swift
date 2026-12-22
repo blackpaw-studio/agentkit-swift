@@ -38,10 +38,6 @@ final class AudienceDescribingTests: XCTestCase {
         }
     }
 
-    private struct Plain: LocalizedError {
-        var errorDescription: String? { "Plain failure" }
-    }
-
     func testModelMessageIsEnglishAllTheWayDown() {
         let error: any Error = Outer()
         XCTAssertEqual(error.message(for: .model), "Test wrapper: Test greeting")
@@ -52,8 +48,11 @@ final class AudienceDescribingTests: XCTestCase {
         XCTAssertEqual(error.localizedDescription, "Enveloppe d’essai : Bonjour d’essai")
     }
 
-    func testOtherErrorsFallBackToTheirLocalizedDescription() {
-        let error: any Error = Plain()
-        XCTAssertEqual(error.message(for: .model), "Plain failure")
+    /// The error a device in Chinese gets for a refused connection.
+    func testASystemErrorIsEnglishForTheModelWhateverTheDeviceSpeaks() {
+        let error: any Error = NSError(domain: NSURLErrorDomain, code: NSURLErrorCannotConnectToHost,
+                                       userInfo: [NSLocalizedDescriptionKey: "无法连接服务器。"])
+        XCTAssertEqual(error.message(for: .model), "Could not connect to the server.")
+        XCTAssertEqual(error.message(for: .user), "无法连接服务器。")
     }
 }

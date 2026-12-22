@@ -13,22 +13,33 @@ public enum AgentError: Error, Equatable, Sendable {
     case cancelled
 }
 
-extension AgentError: LocalizedError {
-    public var errorDescription: String? {
+extension AgentError: AudienceDescribing {
+    public func description(for audience: TextAudience) -> String {
         switch self {
-        case .unauthorized: String(localized: "The API key was rejected.", bundle: .module)
-        case .missingKey: String(localized: "No API key is saved.", bundle: .module)
-        case .rateLimited: String(localized: "Rate limited by the API.", bundle: .module)
-        case .overloaded: String(localized: "The API is overloaded.", bundle: .module)
-        case .network(let m, _): String(localized: "Network error: \(m)", bundle: .module)
+        case .unauthorized: LocalizedStringResource("The API key was rejected.", bundle: .module).string(for: audience)
+        case .missingKey: LocalizedStringResource("No API key is saved.", bundle: .module).string(for: audience)
+        case .rateLimited: LocalizedStringResource("Rate limited by the API.", bundle: .module).string(for: audience)
+        case .overloaded: LocalizedStringResource("The API is overloaded.", bundle: .module).string(for: audience)
+        case .network(let m, let code):
+            LocalizedStringResource("Network error: \(audience == .model ? Self.english(m, code: code) : m)", bundle: .module)
+                .string(for: audience)
         case .http(let status, let body): "HTTP \(status): \(body)"
-        case .invalidResponse(let m): String(localized: "Invalid response: \(m)", bundle: .module)
-        case .cancelled: String(localized: "Cancelled.", bundle: .module)
+        case .invalidResponse(let m): LocalizedStringResource("Invalid response: \(m)", bundle: .module).string(for: audience)
+        case .cancelled: LocalizedStringResource("Cancelled.", bundle: .module).string(for: audience)
         }
     }
 }
 
 extension AgentError {
+    /// The detail of a `.network` failure from the URL loading system, whose `text` is in the device's language.
+    static func urlErrorDetail(_ text: String, code: Int) -> String { "\(text) (URLError \(code))" }
+
+    /// A detail built that way, worded again in English. Any other detail is already English.
+    private static func english(_ detail: String, code: Int?) -> String {
+        guard let code, detail.hasSuffix(urlErrorDetail("", code: code)) else { return detail }
+        return urlErrorDetail(EnglishErrorText.describe(NSError(domain: NSURLErrorDomain, code: code)), code: code)
+    }
+
     /// Connection failures that usually clear up on their own: a stalled or dropped link, no route, or a lookup that failed.
     static let transientNetworkCodes: Set<Int> = [
         URLError.timedOut, .networkConnectionLost, .notConnectedToInternet, .cannotConnectToHost, .dnsLookupFailed,

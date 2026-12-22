@@ -244,7 +244,7 @@ public struct AgentSnapshotStore {
     private func readSources(in dir: URL) throws -> Sources? {
         guard let data = try? Data(contentsOf: dir.appendingPathComponent(Self.orderFileName)) else { return nil }
         let order: [String]
-        do { order = try JSONDecoder().decode([String].self, from: data) } catch { throw AgentSnapshotError.corrupt("order.json: \(error.localizedDescription)") }
+        do { order = try JSONDecoder().decode([String].self, from: data) } catch { throw AgentSnapshotError.corrupt("order.json: \(error.message(for: .model))") }
         var files: [String: String] = [:]
         for name in order {
             try store.checkFileName(name, existing: Array(files.keys))
@@ -449,7 +449,7 @@ public struct AgentSnapshotStore {
     /// that doesn't decode, a bad name) becomes `corrupt`. Any other read error may pass, so it is rethrown as it is and the
     /// caller can try again later.
     private static func reading<T>(_ what: String, _ step: () throws -> T) throws -> T {
-        do { return try step() } catch where isDamage(error) { throw AgentSnapshotError.corrupt("\(what): \(error.localizedDescription)") }
+        do { return try step() } catch where isDamage(error) { throw AgentSnapshotError.corrupt("\(what): \(error.message(for: .model))") }
     }
 
     private static func isDamage(_ error: any Error) -> Bool { error is DecodingError || error is ProjectStoreError || isMissingFile(error) }
