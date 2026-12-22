@@ -26,10 +26,19 @@ public struct ToolInputPreview: Equatable, Sendable {
     }
 
     /// "Writing" or "Editing", for the live card's title.
-    public var verb: String { tool == AgentTools.editFileName ? "Editing" : "Writing" }
+    public var verb: String {
+        tool == AgentTools.editFileName ? String(localized: "Editing", bundle: .module)
+                                        : String(localized: "Writing", bundle: .module)
+    }
 
     /// "Editing Foo.swift", or "Editing…" before the name has arrived.
-    public var title: String { name.map { "\(verb) \($0)" } ?? "\(verb)…" }
+    public var title: String {
+        let isEdit = tool == AgentTools.editFileName
+        guard let name else {
+            return isEdit ? String(localized: "Editing…", bundle: .module) : String(localized: "Writing…", bundle: .module)
+        }
+        return isEdit ? String(localized: "Editing \(name)", bundle: .module) : String(localized: "Writing \(name)", bundle: .module)
+    }
 
     /// Whether the typed text is the file's new contents, so the card can count its lines against the old file.
     /// An edit's text is only a piece of the file.

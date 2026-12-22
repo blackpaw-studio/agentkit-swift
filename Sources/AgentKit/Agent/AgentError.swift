@@ -16,14 +16,14 @@ public enum AgentError: Error, Equatable, Sendable {
 extension AgentError: LocalizedError {
     public var errorDescription: String? {
         switch self {
-        case .unauthorized: "The API key was rejected."
-        case .missingKey: "No API key is saved."
-        case .rateLimited: "Rate limited by the API."
-        case .overloaded: "The API is overloaded."
-        case .network(let m, _): "Network error: \(m)"
+        case .unauthorized: String(localized: "The API key was rejected.", bundle: .module)
+        case .missingKey: String(localized: "No API key is saved.", bundle: .module)
+        case .rateLimited: String(localized: "Rate limited by the API.", bundle: .module)
+        case .overloaded: String(localized: "The API is overloaded.", bundle: .module)
+        case .network(let m, _): String(localized: "Network error: \(m)", bundle: .module)
         case .http(let status, let body): "HTTP \(status): \(body)"
-        case .invalidResponse(let m): "Invalid response: \(m)"
-        case .cancelled: "Cancelled."
+        case .invalidResponse(let m): String(localized: "Invalid response: \(m)", bundle: .module)
+        case .cancelled: String(localized: "Cancelled.", bundle: .module)
         }
     }
 }

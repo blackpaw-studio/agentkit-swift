@@ -289,11 +289,12 @@ public struct AgentSnapshotStore {
     public func restore(id: Int) throws -> RestoreResult {
         guard exists(id) else { throw AgentSnapshotError.notFound(id) }
         let prepared = try prepare(id)
-        let before = try takeNext(kind: .beforeRestore, label: "Before restoring '\(prepared.title)'",
+        let before = try takeNext(kind: .beforeRestore, label: Checkpoint.restoreLabel(prepared.modelTitle),
                                   includesSettings: prepared.settings != nil)
         try apply(prepared)
         try prune(protecting: [id, before])
-        return RestoreResult(label: prepared.title, order: prepared.order, beforeRestoreID: before)
+        return RestoreResult(label: prepared.title, modelLabel: prepared.modelTitle, order: prepared.order,
+                             beforeRestoreID: before)
     }
 
     /// Puts the project back exactly as checkpoint `id` held it (sources and their order, assets, packages and, for a
@@ -399,6 +400,7 @@ public struct AgentSnapshotStore {
 
     private struct Prepared {
         let title: String
+        var modelTitle = ""
         let order: [String]
         let sources: [(name: String, contents: String)]
         /// Written by a build that records assets and packages; older checkpoints hold sources only.
@@ -412,7 +414,10 @@ public struct AgentSnapshotStore {
 
     /// Reads and validates everything a restore will write. Nothing in the project changes.
     private func prepare(_ n: Int, stagingAssets: Bool = true) throws -> Prepared {
-        try prepare(in: directory(n), title: Checkpoint(id: n, meta: meta(of: n)).title, stagingAssets: stagingAssets)
+        let checkpoint = Checkpoint(id: n, meta: meta(of: n))
+        var prepared = try prepare(in: directory(n), title: checkpoint.title, stagingAssets: stagingAssets)
+        prepared.modelTitle = checkpoint.title(for: .model)
+        return prepared
     }
 
     private func prepare(in dir: URL, title: String, stagingAssets: Bool = true) throws -> Prepared {

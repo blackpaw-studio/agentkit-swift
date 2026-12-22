@@ -25,7 +25,11 @@ public struct LiveWriteChange: Equatable, Sendable {
 
     /// "+3 lines", or "+2 −2 lines" once the removals are known.
     public var label: String {
-        let plural = added == 1 && removed == nil ? "line" : "lines"
-        return "+\(added)" + (removed.map { " −\($0)" } ?? "") + " \(plural)"
+        if let removed {
+            return String(localized: "+\(String(added)) −\(String(removed)) lines", bundle: .module)
+        }
+        // From 1,000 on the figure is printed without digit grouping, and the word is always plural.
+        guard added < 1_000 else { return String(localized: "+\(String(added)) lines", bundle: .module) }
+        return String(localized: "+\(added) lines", bundle: .module)
     }
 }

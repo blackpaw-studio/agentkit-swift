@@ -22,7 +22,7 @@ public enum AgentReviewError: Error, Equatable, Sendable {
 extension AgentReviewError: LocalizedError {
     public var errorDescription: String? {
         switch self {
-        case .incomplete: "The review ended without a result. Try again."
+        case .incomplete: String(localized: "The review ended without a result. Try again.", bundle: .module)
         }
     }
 }

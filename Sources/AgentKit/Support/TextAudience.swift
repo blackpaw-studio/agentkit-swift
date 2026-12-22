@@ -1,12 +1,25 @@
 import Foundation
 
 /// Who reads a piece of text: the person, in their language, or the model, always in English.
-public enum TextAudience: Sendable { case user, model }
+public enum TextAudience: Sendable {
+    case user, model
+
+    /// Tests only: stands in for a translated device by rewriting every `.user` rendering.
+    @TaskLocal static var userTransform: (@Sendable (String) -> String)?
+}
+
+extension LocalizedStringResource.BundleDescription {
+    /// This target's catalog, spelled like `String(localized:bundle: .module)`.
+    static var module: Self { .atURL(Bundle.module.bundleURL) }
+}
 
 extension LocalizedStringResource {
     /// The text for `audience`. `.model` looks the key up in English whatever the UI language is.
     public func string(for audience: TextAudience) -> String {
-        guard audience == .model else { return String(localized: self) }
+        guard audience == .model else {
+            let text = String(localized: self)
+            return TextAudience.userTransform?(text) ?? text
+        }
         var english = self
         // The resource's locale picks the table; `String(localized:locale:)` would only change formatting.
         english.locale = Locale(identifier: "en")

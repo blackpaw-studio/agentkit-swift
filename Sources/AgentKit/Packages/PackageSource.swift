@@ -29,7 +29,7 @@ public struct PackageTag: Equatable, Hashable, Sendable {
     public init(name: String, version: SemanticVersion, commit: String?) { self.name = name; self.version = version; self.commit = commit }
 }
 
-public enum PackageSourceError: Error, Equatable, Sendable {
+public enum PackageSourceError: Error, Equatable, Sendable, AudienceDescribing {
     case notGitHub(String)
     case noReleases(PackageIdentity)
     case notFound(PackageIdentity)
@@ -42,20 +42,32 @@ public enum PackageSourceError: Error, Equatable, Sendable {
     /// A name that isn't a plain owner, repo or release tag, so it can't be used as a cache folder.
     case unsafeName(String)
 
-    public var message: String {
-        switch self {
+    public var message: String { description(for: .user) }
+
+    public func description(for audience: TextAudience) -> String {
+        let text = switch self {
         case .notGitHub(let text):
-            "Only GitHub packages work: use a URL like https://github.com/<owner>/<repo> (got \"\(text.prefix(80))\")."
-        case .noReleases(let id): "\(id) has no release tags like 1.2.3, so there is no version to use."
-        case .notFound(let id): "Couldn't find \(id) on GitHub (is the repository public, and the tag real?)."
-        case .rateLimited: "GitHub's anonymous rate limit was hit (60 requests an hour). Try again later."
-        case .tooLarge: "The package is too large (limit 25 MB compressed)."
-        case .timedOut: "GitHub took too long to answer."
-        case .badResponse: "GitHub's answer wasn't what was expected."
-        case .network(let detail): "Couldn't reach GitHub: \(detail)"
-        case .cancelled: "Cancelled."
-        case .unsafeName(let text): "\"\(text.prefix(60))\" isn't a valid package owner, name or version."
+            LocalizedStringResource("Only GitHub packages work: use a URL like https://github.com/<owner>/<repo> (got \"\(String(text.prefix(80)))\").", bundle: .module)
+        case .noReleases(let id):
+            LocalizedStringResource("\(id.description) has no release tags like 1.2.3, so there is no version to use.", bundle: .module)
+        case .notFound(let id):
+            LocalizedStringResource("Couldn't find \(id.description) on GitHub (is the repository public, and the tag real?).", bundle: .module)
+        case .rateLimited:
+            LocalizedStringResource("GitHub's anonymous rate limit was hit (60 requests an hour). Try again later.", bundle: .module)
+        case .tooLarge:
+            LocalizedStringResource("The package is too large (limit 25 MB compressed).", bundle: .module)
+        case .timedOut:
+            LocalizedStringResource("GitHub took too long to answer.", bundle: .module)
+        case .badResponse:
+            LocalizedStringResource("GitHub's answer wasn't what was expected.", bundle: .module)
+        case .network(let detail):
+            LocalizedStringResource("Couldn't reach GitHub: \(detail)", bundle: .module)
+        case .cancelled:
+            LocalizedStringResource("Cancelled.", bundle: .module)
+        case .unsafeName(let text):
+            LocalizedStringResource("\"\(String(text.prefix(60)))\" isn't a valid package owner, name or version.", bundle: .module)
         }
+        return text.string(for: audience)
     }
 }
 

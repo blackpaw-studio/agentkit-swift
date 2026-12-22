@@ -42,12 +42,12 @@ public struct PackageModuleCompile: Equatable, Sendable {
 /// Builds the frontend argv for one package module. The host supplies it (Appwright: `BuildArgs.module`).
 public typealias PackageModuleArguments = @Sendable (PackageModuleCompile) throws -> [String]
 
-public enum PackageBuildStepError: Error, Equatable, LocalizedError {
+public enum PackageBuildStepError: Error, Equatable, AudienceDescribing {
     /// A header-only C shim has no Swift sources to compile.
     case noSources
-    public var errorDescription: String? {
+    public func description(for audience: TextAudience) -> String {
         switch self {
-        case .noSources: "The project has no .swift files to build."
+        case .noSources: LocalizedStringResource("The project has no .swift files to build.", bundle: .module).string(for: audience)
         }
     }
 }

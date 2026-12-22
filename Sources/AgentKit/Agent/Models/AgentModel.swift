@@ -12,7 +12,7 @@ public enum ModelProvider: String, Codable, CaseIterable, Sendable {
         case .openai: "OpenAI"
         case .deepseek: "DeepSeek"
         case .openrouter: "OpenRouter"
-        case .custom: "Custom"
+        case .custom: String(localized: "Custom", bundle: .module, comment: "The provider name of the user's own server")
         }
     }
 }

@@ -10,26 +10,28 @@ public struct AgentAccessoryStatus: Equatable, Sendable {
     public let kind: Kind
     /// "Building", "2 questions".
     public let detail: String
+    private let questionCount: Int
 
     /// Nil while the chat is idle. Waiting questions win over a running request: they need the user.
     public init?(projectID: UUID, projectName: String, isRunning: Bool, phase: AgentRunner.Phase?, questionCount: Int) {
         if questionCount > 0 {
             kind = .asking
-            detail = questionCount == 1 ? "1 question" : "\(questionCount) questions"
+            detail = String(localized: "\(questionCount) questions", bundle: .module)
         } else if isRunning {
             kind = .working
-            detail = AgentRunHeader.status(phase ?? .idle) ?? "Working"
+            detail = AgentRunHeader.status(phase ?? .idle) ?? String(localized: "Working", bundle: .module)
         } else {
             return nil
         }
         self.projectID = projectID
         self.projectName = projectName
+        self.questionCount = questionCount
     }
 
     public var accessibilityLabel: String {
         switch kind {
-        case .working: "\(projectName), agent \(detail.lowercased())"
-        case .asking: "\(projectName), agent waiting for \(detail)"
+        case .working: String(localized: "\(projectName), agent \(detail.localizedLowercase)", bundle: .module, comment: "Spoken: project name, then what its agent is doing")
+        case .asking: String(localized: "\(projectName), agent waiting for \(questionCount) questions", bundle: .module)
         }
     }
 

@@ -29,5 +29,5 @@ public enum KeyTestState: Equatable, Sendable {
 
 public enum AgentKeys {
     /// Shown when a pasted key has spaces, line breaks or other characters no API key has.
-    public static let malformedKeyMessage = "That doesn't look like an API key. Paste it without spaces or line breaks."
+    public static let malformedKeyMessage = String(localized: "That doesn't look like an API key. Paste it without spaces or line breaks.", bundle: .module)
 }

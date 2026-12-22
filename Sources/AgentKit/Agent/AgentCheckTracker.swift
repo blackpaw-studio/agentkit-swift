@@ -42,7 +42,7 @@ public struct AgentCheckPresentation: Equatable, Sendable {
     /// The banner's line while the agent drives the app, or nil in any other phase.
     public var drivingText: String? {
         guard case .driving(let step, let total) = phase else { return nil }
-        return "Step \(step) of \(total)"
+        return String(localized: "Step \(String(step)) of \(String(total))", bundle: .module)
     }
 
     /// 1 when the window starts (or hasn't yet), 0 when it has run out.
@@ -74,8 +74,8 @@ public struct AgentCheckToast: Equatable, Sendable {
     static func make(id: Int, for report: AgentAppRunReport) -> AgentCheckToast? {
         guard !report.leftOpen else { return nil }
         switch report.outcome {
-        case .running: return AgentCheckToast(id: id, text: "Check finished", isProblem: false)
-        case .crashed, .launchFailed: return AgentCheckToast(id: id, text: "Check found a problem", isProblem: true)
+        case .running: return AgentCheckToast(id: id, text: String(localized: "Check finished", bundle: .module), isProblem: false)
+        case .crashed, .launchFailed: return AgentCheckToast(id: id, text: String(localized: "Check found a problem", bundle: .module), isProblem: true)
         case .stoppedByUser, .unavailable: return nil
         }
     }

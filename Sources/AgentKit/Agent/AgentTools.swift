@@ -293,9 +293,13 @@ public enum AgentTools {
 }
 
 /// Why a tool call's input was refused. The message is written for the model, which sees it as the tool's answer.
-public struct ToolInputError: Error, Equatable, Sendable {
+public struct ToolInputError: Error, Equatable, Sendable, AudienceDescribing {
     public let message: String
-    public init(_ message: String) { self.message = message }
+    let userMessage: String
+    public init(_ message: String) { self.message = message; userMessage = message }
+    /// A refusal the user can also see: `message` is the model's English, `userMessage` the user's text.
+    init(localized text: LocalizedStringResource) { message = text.string(for: .model); userMessage = text.string(for: .user) }
+    public func description(for audience: TextAudience) -> String { audience == .model ? message : userMessage }
 }
 
 /// Turns the model's tool input into a typed ``ToolCall``, or says what is wrong with it.
@@ -384,7 +388,7 @@ public enum ToolValidator {
         case AgentTools.updateNotesName:
             let contents = strings["contents"]!
             guard contents.utf8.count <= ProjectNotes.maxBytes else {
-                return .failure(ToolInputError(ProjectNotes.Error.tooLarge(bytes: contents.utf8.count).localizedDescription))
+                return .failure(ToolInputError(ProjectNotes.Error.tooLarge(bytes: contents.utf8.count).message(for: .model)))
             }
             return .success(.updateNotes(contents))
         case AgentTools.grepFilesName:
@@ -435,7 +439,7 @@ public enum ToolValidator {
                     + BuildSettings.Key.allCases.map(\.rawValue).joined(separator: ", ") + "."))
             }
             do { _ = try BuildSettings.default.setting(key, to: strings["value"]!) } catch {
-                return .failure(ToolInputError(error.localizedDescription))
+                return .failure(ToolInputError(error.message(for: .model)))
             }
             return .success(.setBuildSetting(key, strings["value"]!))
         case AgentTools.readPageName: return readPage(strings: strings, integers: integers, links: booleans["links"] ?? false)

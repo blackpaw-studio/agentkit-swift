@@ -23,6 +23,7 @@ import sys
 
 # Files whose text only the model or the code reads, where English plurals are built by hand on purpose.
 ENGLISH_PLURAL_FILES = (
+    "Sources/AgentKit/Agent/AgentLogFormat.swift",  # AgentFormat.count, for the English run log
     "Sources/AgentKit/Agent/BuildFeedback.swift",
     "Sources/AgentKit/Agent/FileHistoryCompactor.swift",
     "Sources/AgentKit/Web/PageSlicer.swift",

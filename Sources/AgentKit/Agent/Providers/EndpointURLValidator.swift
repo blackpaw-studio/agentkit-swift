@@ -10,11 +10,11 @@ public enum EndpointURLValidator {
 
         public var message: String {
             switch self {
-            case .malformed: "Enter a full URL, like https://example.com/v1."
-            case .unsupportedScheme: "Use an https:// URL."
-            case .credentials: "Remove the user name and password from the URL; put the key in the key field."
-            case .queryOrFragment: "Remove the ? or # part of the URL."
-            case .insecureRemoteHost: "Plain http only works for this device or your local network. Use https."
+            case .malformed: String(localized: "Enter a full URL, like https://example.com/v1.", bundle: .module)
+            case .unsupportedScheme: String(localized: "Use an https:// URL.", bundle: .module)
+            case .credentials: String(localized: "Remove the user name and password from the URL; put the key in the key field.", bundle: .module)
+            case .queryOrFragment: String(localized: "Remove the ? or # part of the URL.", bundle: .module)
+            case .insecureRemoteHost: String(localized: "Plain http only works for this device or your local network. Use https.", bundle: .module)
             }
         }
     }

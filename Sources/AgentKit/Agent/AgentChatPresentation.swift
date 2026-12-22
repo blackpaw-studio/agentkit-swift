@@ -26,7 +26,7 @@ public enum AgentChatPresentation {
     public static func headerSubtitle(modelName name: String, provider: ModelProvider = .anthropic, contextTokens: Int) -> String {
         let model = provider == .anthropic ? name : "\(provider.displayName) · \(name)"
         guard contextTokens > 0 else { return model }
-        return "\(model) · \(AgentFormat.tokens(contextTokens)) tokens"
+        return String(localized: "\(model) · \(AgentFormat.tokens(contextTokens)) tokens", bundle: .module)
     }
 }
 
@@ -42,7 +42,7 @@ public struct AgentRequestOutcome: Equatable, Sendable {
     public init(label: String, detail: String?, caps: AgentRunner.Caps = .init()) {
         self.detail = detail
         guard let outcome = Self.outcome(label: label, detail: detail) else {
-            (tone, symbol, title) = (.neutral, "circle.dashed", "Didn't Finish")
+            (tone, symbol, title) = (.neutral, "circle.dashed", String(localized: "Didn't Finish", bundle: .module))
             return
         }
         let live = AgentOutcomeSummary(outcome, caps: caps)
@@ -81,7 +81,8 @@ public struct AgentRequestDigest: Equatable, Sendable {
     public init(log: [AgentLogEntry], wallTimeSeconds: Double, costUSD: Double?, filesChanged: [String]) {
         let turns = log.filter { if case .turnUsage = $0.kind { true } else { false } }.count
         let builds = log.filter { if case .build = $0.kind { true } else { false } }.count
-        var parts = [AgentFormat.count(turns, "turn"), AgentFormat.count(builds, "build"),
+        var parts = [String(localized: "\(turns) turns", bundle: .module),
+                     String(localized: "\(builds) builds", bundle: .module),
                      AgentFormat.duration(wallTimeSeconds)]
         if costUSD != nil { parts.append(Pricing.format(costUSD)) }
         stats = parts.joined(separator: " · ")
@@ -97,6 +98,6 @@ public struct AgentRequestDigest: Equatable, Sendable {
         guard !files.isEmpty else { return nil }
         let named = files.prefix(namedFiles).joined(separator: ", ")
         let rest = files.count - namedFiles
-        return rest > 0 ? "\(named) and \(rest) more" : named
+        return rest > 0 ? String(localized: "\(named) and \(rest) more", bundle: .module) : named
     }
 }

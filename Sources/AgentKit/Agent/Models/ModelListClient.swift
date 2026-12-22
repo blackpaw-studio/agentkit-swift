@@ -48,7 +48,7 @@ public struct ModelListClient: Sendable {
             }
             return .list(entries)
         } catch is DecodingError {
-            return .error("The server's model list wasn't in the expected format.")
+            return .error(String(localized: "The server's model list wasn't in the expected format.", bundle: .module))
         } catch {
             return .error(Self.scrub(error.localizedDescription, key: key))
         }

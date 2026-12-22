@@ -28,7 +28,7 @@ public enum AssetPath {
         let last = components[components.count - 1]
         guard let kind = AssetKind(fileName: last) else {
             let allowed = AssetKind.extensions.keys.sorted().joined(separator: ", ")
-            return .failure(ToolInputError("\"\(path)\" needs one of these extensions: \(allowed)."))
+            return .failure(ToolInputError(localized: LocalizedStringResource("\"\(path)\" needs one of these extensions: \(allowed).", bundle: .module)))
         }
         let index = Index(files: existingFiles, folders: existingFolders)
         let resolved: [String]
@@ -38,10 +38,10 @@ public enum AssetPath {
         }
         let full = (resolved + [last]).joined(separator: "/")
         if index.hasFolder(full) {
-            return .failure(ToolInputError("\"\(path)\" is a folder, so a file can't use that path."))
+            return .failure(ToolInputError(localized: LocalizedStringResource("\"\(path)\" is a folder, so a file can't use that path.", bundle: .module)))
         }
         if components.count == 1, swiftFiles.contains(where: { same($0, last) }) {
-            return .failure(ToolInputError("\"\(path)\" clashes with a Swift file of the same name."))
+            return .failure(ToolInputError(localized: LocalizedStringResource("\"\(path)\" clashes with a Swift file of the same name.", bundle: .module)))
         }
         let existing = index.file(full)
         return .success(AssetName.Validated(name: existing ?? full, kind: kind, isOverwrite: existing != nil))
@@ -57,7 +57,7 @@ public enum AssetPath {
         let index = Index(files: existingFiles, folders: existingFolders)
         let full = components.joined(separator: "/")
         if let file = index.file(full) {
-            return .failure(ToolInputError("\"\(path)\" is a file (\(file)), so a folder can't use that path."))
+            return .failure(ToolInputError(localized: LocalizedStringResource("\"\(path)\" is a file (\(file)), so a folder can't use that path.", bundle: .module)))
         }
         // The folder itself resolves like any prefix, so an existing one keeps its spelling.
         switch index.resolvePrefix(of: components + [""], path: path) {
@@ -65,7 +65,7 @@ public enum AssetPath {
         case .success(let parts):
             let resolved = parts.joined(separator: "/")
             if components.count == 1, swiftFiles.contains(where: { same($0, full) }) {
-                return .failure(ToolInputError("\"\(path)\" clashes with a Swift file of the same name."))
+                return .failure(ToolInputError(localized: LocalizedStringResource("\"\(path)\" clashes with a Swift file of the same name.", bundle: .module)))
             }
             return .success(ValidatedFolder(path: resolved, isExisting: index.hasFolder(resolved)))
         }
@@ -86,15 +86,19 @@ public enum AssetPath {
     private static func splitAndCheck(_ path: String, executableName: String?) -> Result<[String], ToolInputError> {
         let components = path.split(separator: "/", omittingEmptySubsequences: false).map(String.init)
         guard (1...maxDepth).contains(components.count) else {
-            return .failure(ToolInputError("\"\(path)\" must have 1 to \(maxDepth) parts separated by \"/\"."))
+            return .failure(ToolInputError(localized: LocalizedStringResource("\"\(path)\" must have 1 to \(String(maxDepth)) parts separated by \"/\".", bundle: .module)))
         }
         guard components.allSatisfy(AssetName.isPlainName) else {
-            return .failure(ToolInputError("\"\(path)\" is not a valid asset path. Each part needs 1 to \(AssetName.maxLength) letters, digits, "
-                + "underscores, dots or hyphens, starting with a letter, digit or underscore. No empty parts, \".\" or \"..\"."))
+            return .failure(ToolInputError(localized: LocalizedStringResource("""
+                \"\(path)\" is not a valid asset path. Each part needs 1 to \(String(AssetName.maxLength)) letters, digits, \
+                underscores, dots or hyphens, starting with a letter, digit or underscore. No empty parts, \".\" or \"..\".
+                """, bundle: .module)))
         }
         guard !isReservedTopLevel(components[0], executableName: executableName) else {
-            return .failure(ToolInputError("\"\(components[0])\" is a reserved name at the top level of the app (\"\(path)\"). "
-                + "Put it in a folder or pick another name."))
+            return .failure(ToolInputError(localized: LocalizedStringResource("""
+                \"\(components[0])\" is a reserved name at the top level of the app (\"\(path)\"). \
+                Put it in a folder or pick another name.
+                """, bundle: .module)))
         }
         return .success(components)
     }
@@ -124,7 +128,7 @@ public enum AssetPath {
             for component in components.dropLast() {
                 let candidate = (resolved + [component]).joined(separator: "/")
                 if let file = file(candidate) {
-                    return .failure(ToolInputError("\"\(path)\" needs \"\(file)\" to be a folder, but it is a file."))
+                    return .failure(ToolInputError(localized: LocalizedStringResource("\"\(path)\" needs \"\(file)\" to be a folder, but it is a file.", bundle: .module)))
                 }
                 let existing = folders.first { same($0, candidate) }
                 resolved.append(existing.map { String($0.split(separator: "/").last ?? "") } ?? component)

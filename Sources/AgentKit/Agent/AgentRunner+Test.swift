@@ -28,7 +28,7 @@ extension AgentRunner {
             return nil
         } catch {
             endRun(since: started, tool: AgentTools.testName)
-            return ("The tests could not run: \(error.localizedDescription)", true)
+            return ("The tests could not run: \(error.message(for: .model))", true)
         }
         endRun(since: started, tool: AgentTools.testName)
         if Task.isCancelled { return nil }

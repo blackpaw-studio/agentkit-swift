@@ -9,8 +9,8 @@ public enum PreviewSnapshotError: Error, Equatable, LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .fileMissing(let file): "\(file) isn't in this project."
-        case .previewMissing(let file): "The preview isn't in \(file) any more."
+        case .fileMissing(let file): String(localized: "\(file) isn't in this project.", bundle: .module)
+        case .previewMissing(let file): String(localized: "The preview isn't in \(file) any more.", bundle: .module)
         case .halfTyped(let errors): errors.first?.message
         }
     }

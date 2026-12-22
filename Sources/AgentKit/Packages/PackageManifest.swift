@@ -5,16 +5,21 @@ public enum ManifestLimits {
     public static let maxToolsVersion = SemanticVersion(6, 4, 0)
 }
 
-public enum PackageManifestError: Error, Equatable, Sendable {
+public enum PackageManifestError: Error, Equatable, Sendable, AudienceDescribing {
     case unreadable(String)
     case needsNewerSwift(tools: String)
 
-    public var message: String {
-        switch self {
-        case .unreadable(let detail): "Can't read this package's Package.swift (\(detail))."
+    public var message: String { description(for: .user) }
+
+    public func description(for audience: TextAudience) -> String {
+        let text = switch self {
+        case .unreadable(let detail):
+            LocalizedStringResource("Can't read this package's Package.swift (\(detail)).", bundle: .module)
         case .needsNewerSwift(let tools):
-            "This package needs a newer Swift (tools version \(tools); this app supports up to \(ManifestLimits.maxToolsVersion.major).\(ManifestLimits.maxToolsVersion.minor))."
+            LocalizedStringResource("This package needs a newer Swift (tools version \(tools); this app supports up to \(String(ManifestLimits.maxToolsVersion.major)).\(String(ManifestLimits.maxToolsVersion.minor))).",
+                                    bundle: .module)
         }
+        return text.string(for: audience)
     }
 }
 

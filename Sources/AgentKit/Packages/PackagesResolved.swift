@@ -1,14 +1,19 @@
 import Foundation
 
-public enum PackagesResolvedError: Error, Equatable, Sendable {
+public enum PackagesResolvedError: Error, Equatable, Sendable, AudienceDescribing {
     case damaged
     case newerVersion(Int)
 
-    public var message: String {
-        switch self {
-        case .damaged: "Packages.resolved is damaged. Remove the packages and add them again."
-        case .newerVersion(let v): "Packages.resolved is from a newer Appwright (format \(v))."
+    public var message: String { description(for: .user) }
+
+    public func description(for audience: TextAudience) -> String {
+        let text = switch self {
+        case .damaged:
+            LocalizedStringResource("Packages.resolved is damaged. Remove the packages and add them again.", bundle: .module)
+        case .newerVersion(let v):
+            LocalizedStringResource("Packages.resolved is from a newer Appwright (format \(String(v))).", bundle: .module)
         }
+        return text.string(for: audience)
     }
 }
 

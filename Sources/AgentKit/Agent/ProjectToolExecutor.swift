@@ -192,7 +192,7 @@ public struct ProjectToolExecutor {
                                    : "Saved the project notes (\(contents.utf8.count) bytes).", isError: false, effect: .updatedNotes)
             }
         } catch {
-            return ToolOutcome(text: error.localizedDescription, isError: true)
+            return ToolOutcome(text: error.message(for: .model), isError: true)
         }
     }
 
@@ -203,14 +203,14 @@ public struct ProjectToolExecutor {
         }
         let updated: BuildSettings
         do { updated = try current.setting(key, to: value) } catch {
-            return ToolOutcome(text: error.localizedDescription, isError: true)
+            return ToolOutcome(text: error.message(for: .model), isError: true)
         }
-        let shown = updated.valueDescription(for: key)
-        guard updated != current else { return ToolOutcome(text: "\(key.title) is already \(shown).", isError: false) }
+        let shown = updated.valueDescription(for: key, audience: .model)
+        guard updated != current else { return ToolOutcome(text: "\(key.title(for: .model)) is already \(shown).", isError: false) }
         try store.setBuildSettings(projectID, updated)
         let removed = key == .customFlags ? current.customFlags.filter { !updated.customFlags.contains($0) } : []
         let removal = removed.isEmpty ? "" : " Removed \(removed.joined(separator: ", "))."
-        return ToolOutcome(text: "\(key.title) is now \(shown).\(removal) The next build uses it.", isError: false,
+        return ToolOutcome(text: "\(key.title(for: .model)) is now \(shown).\(removal) The next build uses it.", isError: false,
                            effect: .changedBuildSetting)
     }
 
@@ -367,7 +367,7 @@ public struct ProjectToolExecutor {
             if !pulledIn.isEmpty { text += " It also needs: " + pulledIn.map { "\($0.name) \($0.tag)" }.joined(separator: ", ") + "." }
             return ToolOutcome(text: text, isError: false, effect: .addedPackage(added, project: project))
         } catch {
-            return ToolOutcome(text: "Couldn't add the package: " + PackageManagerError.describing(error).message, isError: true)
+            return ToolOutcome(text: "Couldn't add the package: " + PackageManagerError.describing(error).message(for: .model), isError: true)
         }
     }
 
@@ -379,7 +379,7 @@ public struct ProjectToolExecutor {
             return ToolOutcome(text: "Removed \(name). Code that imports it will no longer build.", isError: false,
                                effect: .removedPackage(name: name, project: project))
         } catch {
-            return ToolOutcome(text: PackageManagerError.describing(error).message, isError: true)
+            return ToolOutcome(text: PackageManagerError.describing(error).message(for: .model), isError: true)
         }
     }
 

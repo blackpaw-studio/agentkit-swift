@@ -30,25 +30,27 @@ public enum AgentStepFeed {
             return AgentStepSubLine(text: "\(text(line.step)) \u{2014} \(problem)", isProblem: true)
         }
         guard skipped > 0 else { return done }
-        return done + [AgentStepSubLine(text: "Skipped \(AgentFormat.count(skipped, "step"))", isProblem: true)]
+        return done + [AgentStepSubLine(text: String(localized: "Skipped \(skipped) steps", bundle: .module), isProblem: true)]
     }
 
     static func notes(hangMs: Int?, peakBytes: Int?) -> [String] {
         var notes: [String] = []
-        if let hangMs { notes.append(String(format: "Hang %.1f s", Double(hangMs) / 1000)) }
-        if let peakBytes, peakBytes >= peakNoteBytes { notes.append("Peak \(peakBytes / 1_048_576) MB") }
+        if let hangMs { notes.append(String(localized: "Hang \(String(format: "%.1f", Double(hangMs) / 1000)) s", bundle: .module)) }
+        if let peakBytes, peakBytes >= peakNoteBytes { notes.append(String(localized: "Peak \(String(peakBytes / 1_048_576)) MB", bundle: .module, comment: "Peak memory use")) }
         return notes
     }
 
     static func text(_ step: AgentRunStep) -> String {
         switch step {
-        case .tap(_, let label): "Tapped \(label)"
-        case .scroll(_, _, let direction): "Scrolled \(direction.rawValue)"
+        case .tap(_, let label): String(localized: "Tapped \(label)", bundle: .module)
+        case .scroll(_, _, .up): String(localized: "Scrolled up", bundle: .module)
+        case .scroll(_, _, .down): String(localized: "Scrolled down", bundle: .module)
         case .type(_, let label, let text, _):
-            "Typed \u{201C}\(cut(text))\u{201D}" + (label.map { " in \($0)" } ?? "")
-        case .back: "Went back"
-        case .wait(let ms): String(format: "Waited %.1f s", Double(ms) / 1000)
-        case .shot: "Took a screenshot"
+            label.map { String(localized: "Typed “\(cut(text))” in \($0)", bundle: .module) }
+                ?? String(localized: "Typed “\(cut(text))”", bundle: .module)
+        case .back: String(localized: "Went back", bundle: .module)
+        case .wait(let ms): String(localized: "Waited \(String(format: "%.1f", Double(ms) / 1000)) s", bundle: .module)
+        case .shot: String(localized: "Took a screenshot", bundle: .module)
         }
     }
 
@@ -59,10 +61,10 @@ public enum AgentStepFeed {
     private static func problem(_ status: AgentStepStatus) -> String? {
         switch status {
         case .ok: nil
-        case .stale: "label changed"
-        case .notFound: "not found"
-        case .noEffect: "no change"
-        case .timeout, .noAnswer, .notRun: "no answer"
+        case .stale: String(localized: "label changed", bundle: .module, comment: "Why a step failed")
+        case .notFound: String(localized: "not found", bundle: .module, comment: "Why a step failed")
+        case .noEffect: String(localized: "no change", bundle: .module, comment: "Why a step failed")
+        case .timeout, .noAnswer, .notRun: String(localized: "no answer", bundle: .module, comment: "Why a step failed")
         }
     }
 }

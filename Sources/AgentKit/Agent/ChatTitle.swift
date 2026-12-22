@@ -5,7 +5,7 @@ public enum ChatTitle {
     public static let maxLength = 40
     /// The longest title a user can type when renaming a chat.
     public static let maxUserLength = 60
-    public static let untitled = "Untitled Chat"
+    public static let untitled = String(localized: "Untitled Chat", bundle: .module)
     /// How much of the first prompt and of the summary a titler is given.
     public static let summaryLimit = 1_000
 

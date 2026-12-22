@@ -18,7 +18,17 @@ public struct KeyScreenRules: Equatable, Sendable {
     public var showsCheck: Bool { supportsCheck && hasKey }
     public var canCheck: Bool { showsCheck && !isBusy }
     public var showsRemove: Bool { hasKey }
-    public var prompt: String { hasKey ? "Paste a new \(noun)" : "Paste your \(noun)" }
+    public var prompt: String {
+        // Whole sentences for the two secrets the screens ask for; any other noun is the host's own word.
+        switch (noun, hasKey) {
+        case ("key", true): String(localized: "Paste a new key", bundle: .module)
+        case ("key", false): String(localized: "Paste your key", bundle: .module)
+        case ("token", true): String(localized: "Paste a new token", bundle: .module)
+        case ("token", false): String(localized: "Paste your token", bundle: .module)
+        case (_, true): String(localized: "Paste a new \(noun)", bundle: .module)
+        case (_, false): String(localized: "Paste your \(noun)", bundle: .module)
+        }
+    }
 
     private static let dots = "••••"
     private static let suffixLength = 4
@@ -65,10 +75,10 @@ public struct KeyScreenSpec: Equatable, Sendable {
     }
 
     /// What the web-search screen says when its key is removed, unless the app says otherwise.
-    public static let searchRemove = "The agent can still read pages, but it can't search the web."
+    public static let searchRemove = String(localized: "The agent can still read pages, but it can't search the web.", bundle: .module)
     /// The web-search screen's footer for `host`, unless the app says otherwise.
     public static func searchFooter(host: String) -> String {
-        "Sent only to \(host); without a key the agent can read pages but can't search."
+        String(localized: "Sent only to \(host); without a key the agent can read pages but can't search.", bundle: .module)
     }
 
     /// `searchRemove` and `searchFooter` (given the host) word the web-search screen; other screens ignore them.
@@ -78,9 +88,9 @@ public struct KeyScreenSpec: Equatable, Sendable {
         case .anthropic:
             // The keys page is from platform.claude.com/docs/en/get-api-key, checked 2026-12-09.
             return make("Anthropic", host: ProviderEndpoint.anthropic.host, keys: "https://platform.claude.com/keys/api-keys",
-                        remove: "You'll need to enter it again to use the agent.")
+                        remove: String(localized: "You'll need to enter it again to use the agent.", bundle: .module))
         case .braveSearch:
-            return make("Web Search", label: "Brave Search key", host: URL(string: BraveSearchClient.endpoint)?.host,
+            return make(String(localized: "Web Search", bundle: .module), label: String(localized: "Brave Search key", bundle: .module), host: URL(string: BraveSearchClient.endpoint)?.host,
                         keys: "https://api-dashboard.search.brave.com/", check: false,
                         remove: searchRemove, footer: searchFooter)
         case .provider(let provider):
@@ -91,15 +101,15 @@ public struct KeyScreenSpec: Equatable, Sendable {
             default: keys = "https://openrouter.ai/settings/keys"
             }
             return make(provider.displayName, host: ProviderEndpoint.builtIn(provider)?.host, keys: keys,
-                        remove: "Chats on \(provider.displayName) models will ask for a key again.")
+                        remove: String(localized: "Chats on \(provider.displayName) models will ask for a key again.", bundle: .module))
         }
     }
 
     private static func make(_ title: String, label: String? = nil, host: String?, keys: String, check: Bool = true,
                              remove: String, footer: ((String) -> String)? = nil) -> KeyScreenSpec {
         let host = host ?? ""
-        return KeyScreenSpec(title: title, fieldLabel: label ?? "\(title) API key", keysURL: URL(string: keys)!,
-                             supportsCheck: check, host: host, footer: footer?(host) ?? "Sent only to \(host).",
+        return KeyScreenSpec(title: title, fieldLabel: label ?? String(localized: "\(title) API key", bundle: .module), keysURL: URL(string: keys)!,
+                             supportsCheck: check, host: host, footer: footer?(host) ?? String(localized: "Sent only to \(host).", bundle: .module),
                              removeMessage: remove)
     }
 }

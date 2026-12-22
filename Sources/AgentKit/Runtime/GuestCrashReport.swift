@@ -253,13 +253,15 @@ public enum GuestLogTail {
 
 /// How a crash reads to the user: the notice line and the text the Copy button puts on the pasteboard.
 public enum GuestCrashPresentation {
-    public static let noOutput = "No output captured"
+    public static let noOutput = String(localized: "No output captured", bundle: .module)
+    /// `copyText` is a diagnostic dump, English throughout.
+    private static let noOutputInCopy = "No output captured"
 
     public static func copyText(_ report: GuestCrashReport) -> String {
         var sections = ["Crash: \(report.summary.reasonLine)"]
         if report.kind == .signal, let address = report.faultAddress { sections.append("Fault address: \(address)") }
         if !report.frames.isEmpty { sections.append("Frames:\n" + report.frames.joined(separator: "\n")) }
-        let log = report.logTail.isEmpty ? noOutput : report.logTail
+        let log = report.logTail.isEmpty ? noOutputInCopy : report.logTail
         sections.append("Log (last lines):\n" + log + (report.logTruncated ? "\n[output truncated at 1 MB]" : ""))
         return sections.joined(separator: "\n\n")
     }

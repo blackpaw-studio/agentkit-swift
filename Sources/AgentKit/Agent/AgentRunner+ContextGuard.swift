@@ -8,7 +8,7 @@ import os
 extension AgentRunner {
     static let trimPercent = 80
     static let fullPercent = 95
-    nonisolated static let contextFullMessage = "This chat is too long to continue. Start a new chat to keep working on this project."
+    nonisolated static let contextFullMessage = String(localized: "This chat is too long to continue. Start a new chat to keep working on this project.", bundle: .module)
     /// The guard's log category, under the identity's subsystem (`guardLog`).
     static let guardLogCategory = "context-guard"
 

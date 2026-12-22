@@ -36,8 +36,8 @@ public enum AgentCancelReason: Equatable, Sendable {
 extension AgentThreadError: LocalizedError {
     public var errorDescription: String? {
         switch self {
-        case .corrupt, .invalidStructure: "This chat's history couldn't be read. Start a new chat; your project files aren't affected."
-        case .unsupportedSchema: "This chat was saved by a newer version of the app. Start a new chat; your project files aren't affected."
+        case .corrupt, .invalidStructure: String(localized: "This chat's history couldn't be read. Start a new chat; your project files aren't affected.", bundle: .module)
+        case .unsupportedSchema: String(localized: "This chat was saved by a newer version of the app. Start a new chat; your project files aren't affected.", bundle: .module)
         }
     }
 
@@ -54,17 +54,17 @@ extension AgentThreadError: LocalizedError {
 extension AgentChatError: LocalizedError {
     public var errorDescription: String? {
         switch self {
-        case .busy: "The agent is already working on a request."
-        case .snapshotCounterExhausted: "This chat's undo history can't advance."
-        case .awaitingAnswer: "The agent is waiting for your answers. Answer its questions or cancel first."
-        case .noPendingQuestion: "There is no question waiting for an answer."
-        case .invalidAnswers(let detail): "Those answers don't fit the questions (\(detail))."
-        case .paused: "The agent is waiting for you to come back to test the app. Resume it or cancel first."
-        case .noPausedRequest: "There is no paused request to resume."
-        case .noInterruptedRequest: "There is no interrupted request to continue."
-        case .noFailedRequest: "There is no failed request to retry."
-        case .modelLocked: "This chat's model is fixed once its first message is sent. Start a new chat to use another."
-        case .reviewUnavailable: "That request can't be reviewed: its files from before and after are no longer saved."
+        case .busy: String(localized: "The agent is already working on a request.", bundle: .module)
+        case .snapshotCounterExhausted: String(localized: "This chat's undo history can't advance.", bundle: .module)
+        case .awaitingAnswer: String(localized: "The agent is waiting for your answers. Answer its questions or cancel first.", bundle: .module)
+        case .noPendingQuestion: String(localized: "There is no question waiting for an answer.", bundle: .module)
+        case .invalidAnswers(let detail): String(localized: "Those answers don't fit the questions (\(detail)).", bundle: .module)
+        case .paused: String(localized: "The agent is waiting for you to come back to test the app. Resume it or cancel first.", bundle: .module)
+        case .noPausedRequest: String(localized: "There is no paused request to resume.", bundle: .module)
+        case .noInterruptedRequest: String(localized: "There is no interrupted request to continue.", bundle: .module)
+        case .noFailedRequest: String(localized: "There is no failed request to retry.", bundle: .module)
+        case .modelLocked: String(localized: "This chat's model is fixed once its first message is sent. Start a new chat to use another.", bundle: .module)
+        case .reviewUnavailable: String(localized: "That request can't be reviewed: its files from before and after are no longer saved.", bundle: .module)
         }
     }
 }
@@ -72,10 +72,10 @@ extension AgentChatError: LocalizedError {
 extension AgentChatArchiveError: LocalizedError {
     public var errorDescription: String? {
         switch self {
-        case .noActiveThread: "There is no chat to keep."
-        case .alreadyArchived: "This chat is already in your chat list."
-        case .unknownChat: "That chat is no longer in the list."
-        case .activeSlotOccupied: "Finish or start a new chat before reopening another."
+        case .noActiveThread: String(localized: "There is no chat to keep.", bundle: .module)
+        case .alreadyArchived: String(localized: "This chat is already in your chat list.", bundle: .module)
+        case .unknownChat: String(localized: "That chat is no longer in the list.", bundle: .module)
+        case .activeSlotOccupied: String(localized: "Finish or start a new chat before reopening another.", bundle: .module)
         }
     }
 }
@@ -83,11 +83,11 @@ extension AgentChatArchiveError: LocalizedError {
 extension AgentSnapshotError: LocalizedError {
     public var errorDescription: String? {
         switch self {
-        case .nothingToUndo: "There are no agent changes left to undo."
-        case .corrupt(let detail): "The saved copy of the files is damaged (\(detail))."
-        case .notFound: "That checkpoint is no longer there."
-        case .notDeletable: "Only checkpoints you saved yourself can be deleted."
-        case .undoCrossesImport: "An import replaced the project after this change. Restore “Before import” instead."
+        case .nothingToUndo: String(localized: "There are no agent changes left to undo.", bundle: .module)
+        case .corrupt(let detail): String(localized: "The saved copy of the files is damaged (\(detail)).", bundle: .module)
+        case .notFound: String(localized: "That checkpoint is no longer there.", bundle: .module)
+        case .notDeletable: String(localized: "Only checkpoints you saved yourself can be deleted.", bundle: .module)
+        case .undoCrossesImport: String(localized: "An import replaced the project after this change. Restore “Before import” instead.", bundle: .module)
         }
     }
 }

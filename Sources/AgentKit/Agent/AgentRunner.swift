@@ -638,7 +638,7 @@ public final class AgentRunner {
             endRun(since: started)
             return .needsBuild
         } catch {
-            report = AgentAppRunReport(outcome: .unavailable, detail: error.localizedDescription)
+            report = AgentAppRunReport(outcome: .unavailable, detail: error.message(for: .model))
         }
         endRun(since: started)
         if Task.isCancelled { return .cancelled }

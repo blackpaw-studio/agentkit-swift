@@ -25,14 +25,14 @@ public struct AgentActivityState: Codable, Hashable, Sendable {
 
         public var label: String {
             switch self {
-            case .thinking: "Thinking"
-            case .editing: "Editing"
-            case .building: "Building"
-            case .asking: "Needs your answer"
-            case .readyToTest: "Ready to test"
-            case .done: "Done"
-            case .failed: "Failed"
-            case .stopped: "Stopped"
+            case .thinking: String(localized: "Thinking", bundle: .module, comment: "Live Activity phase")
+            case .editing: String(localized: "Editing", bundle: .module, comment: "Live Activity phase")
+            case .building: String(localized: "Building", bundle: .module, comment: "Live Activity phase")
+            case .asking: String(localized: "Needs your answer", bundle: .module, comment: "Live Activity phase")
+            case .readyToTest: String(localized: "Ready to test", bundle: .module, comment: "Live Activity phase")
+            case .done: String(localized: "Done", bundle: .module, comment: "Live Activity phase")
+            case .failed: String(localized: "Failed", bundle: .module, comment: "Live Activity phase")
+            case .stopped: String(localized: "Stopped", bundle: .module, comment: "Live Activity phase")
             }
         }
 

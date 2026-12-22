@@ -31,7 +31,7 @@ public enum BackgroundAvailability: Equatable, Sendable {
 public enum AgentBackgroundNote {
     public static func text(for availability: BackgroundAvailability, identity: AgentIdentity = AgentIdentity()) -> String? {
         guard availability == .registrationRefused else { return nil }
-        return "Background runs aren't available with this install. Keep \(identity.appName) open while the agent works."
+        return String(localized: "Background runs aren't available with this install. Keep \(identity.appName) open while the agent works.", bundle: .module)
     }
 }
 
