@@ -49,6 +49,10 @@ user's text; model call sites use `message(for: .model)` and friends.
 | `PackageBuildPlanError`, `PackageBuildStepError`, `PackagePinsError` | The host's build result |
 | `Checkpoint.title` | The "Restored checkpoint" note |
 
+Why a package can't be used is built in both languages where the rejection is made. Reasons that travel as English
+`String`s (manifest limitations, the resolver's own) are translated by `PackageReason`, so a new one needs a case
+there; without it the user reads the English.
+
 **Hosts:** anything a host sends to the model must use `message(for: .model)` (or `title(for: .model)`), not
 `message`, `localizedDescription` or `errorDescription`.
 
