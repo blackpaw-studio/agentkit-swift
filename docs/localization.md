@@ -1,8 +1,30 @@
 # Localization
 
-English is the source language. Each library target has its own `Resources/Localizable.xcstrings`; text is looked up
-with `bundle: .module`. `scripts/l10n-sync.sh [--check]` keeps the catalogs in step with the source,
-`scripts/l10n-lint.py` flags text that would not be localized.
+English is the source language and the only one shipped. Each library target has its own
+`Resources/Localizable.xcstrings`; text is looked up with `bundle: .module`.
+
+## Host rule
+
+**Send a model only English: `message(for: .model)` for an error, `title(for: .model)` for a title.** `message`,
+`title`, `localizedDescription` and `errorDescription` are the user's text, in their language.
+
+## Adding text
+
+- Build it where it is shown, as a whole sentence: `String(localized: "…", bundle: .module)`, or `Text("…", bundle:
+  .module)` in a view.
+- Counted sentences take plural variations in the catalog (`one`, `other`), one key per noun. `scripts/l10n-sync.sh`
+  adds the key; the variations are written by hand. A zero case with its own wording stays a branch in code.
+- Numbers that aren't counts (status codes, ports, line numbers, sizes) go in as `String(n)`, so they aren't grouped.
+  A count that can reach 1,000 and was printed ungrouped takes a `String` from 1,000 up.
+- User and model data is shown with `Text(verbatim:)`. A `String` already localized where it was built keeps `Text(x)`
+  with a `// l10n: <source>` comment.
+- Public API stays `String`.
+
+`scripts/l10n-sync.sh [--check]` keeps the catalogs in step with the source, `scripts/l10n-lint.py` flags text that
+would not be localized. Neither sees a `String` built in code and passed on, so check those by reading.
+
+An incremental `swift test` can keep an old copy of a resource bundle inside a test bundle, which shows up as plural
+tests failing at 1. `swift package clean` clears it.
 
 ## Who reads the text
 
@@ -53,9 +75,6 @@ Why a package can't be used is built in both languages where the rejection is ma
 `String`s (manifest limitations, the resolver's own) are translated by `PackageReason`, so a new one needs a case
 there; without it the user reads the English.
 
-**Hosts:** anything a host sends to the model must use `message(for: .model)` (or `title(for: .model)`), not
-`message`, `localizedDescription` or `errorDescription`.
-
 ### English on purpose
 
 - Prompts, tool schemas and tool results (`AgentPrompt`, `AgentTools`, `AgentRunner` notices, `BuildFeedback`,
@@ -70,6 +89,13 @@ there; without it the user reads the English.
   verdicts.
 - Names and data: brands, model names, units (`AssetSize`, "k"/"M" tokens), default project and file names,
   generated templates.
+
+## AgentKitUI
+
+Everything the views word themselves is in the `AgentKitUI` catalog. Text they get from AgentKit (log rows, outcomes,
+header, attachment rejections) arrives already localized. Shown as given: what the host supplies (`AgentChatHost`
+notes and result lines, `AgentMetric` values), model and user text, file sizes (`AssetSize`), and the eval-only "no
+prices" reason in the model picker.
 
 ## Persisted text
 

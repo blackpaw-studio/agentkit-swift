@@ -18,7 +18,7 @@ Add the package at an exact version in `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/blackpaw-studio/agentkit-swift.git", exact: "0.2.1"),
+    .package(url: "https://github.com/blackpaw-studio/agentkit-swift.git", exact: "0.3.0"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [
@@ -34,6 +34,10 @@ There are three library products:
 - `AgentKitUI`: the SwiftUI agent chat (`AgentChatView`, driven by your `AgentChat` through an `AgentChatHost`). iOS only, built in Swift 6 language mode.
 
 Import `AgentKit` explicitly where you use it; nothing is re-exported.
+
+Text the user reads is localizable; English is the only language shipped. A host that passes AgentKit errors or titles
+to a model sends `message(for: .model)` or `title(for: .model)`, which stay English. See
+[docs/localization.md](docs/localization.md).
 
 ## Quick start
 
