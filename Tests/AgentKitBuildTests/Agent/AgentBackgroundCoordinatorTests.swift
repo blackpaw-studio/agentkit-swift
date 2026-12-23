@@ -214,7 +214,7 @@ private final class Rig {
         let project = try store.create(name: "Habits")
         scheduler.order = order; presenter.order = order; notifier.order = order; work.order = order
         coordinator = AgentBackgroundCoordinator(
-            projectID: project.id, projectName: "Habits", symbol: "star", tintHex: "#FF9500",
+            projectID: project.id, projectName: "Habits", symbol: "star", tintHex: "#FF9500", host: .appwright,
             scheduler: scheduler, presenter: presenter, notifier: notifier, lifecycle: lifecycle, defaults: defaults,
             submissionCounter: counter, work: work,
             now: { [uiClock] in uiClock.now }, schedule: { [timers] delay, action in timers.schedule(delay, action) },
@@ -395,7 +395,7 @@ private func letItRun() async { for _ in 0..<200 { await Task.yield() } }
         let scheduler = FakeScheduler()
         let presenter = FakePresenter()
         let coordinator = AgentBackgroundCoordinator(
-            projectID: UUID(), projectName: String(repeating: "Wide ", count: 40), symbol: "star", tintHex: "#FF9500",
+            projectID: UUID(), projectName: String(repeating: "Wide ", count: 40), symbol: "star", tintHex: "#FF9500", host: .appwright,
             scheduler: scheduler, presenter: presenter, notifier: FakeNotifier(), lifecycle: FakeLifecycle(),
             defaults: UserDefaults(suiteName: "coordinator-tests-\(UUID().uuidString)")!,
             submissionCounter: AgentSubmissionCounter(), schedule: { _, _ in {} }, cancelRequest: { _ in })
@@ -576,7 +576,7 @@ private func letItRun() async { for _ in 0..<200 { await Task.yield() } }
         let scheduler = FakeScheduler()
         func coordinator() -> AgentBackgroundCoordinator {
             AgentBackgroundCoordinator(
-                projectID: projectID, projectName: "Habits", symbol: "star", tintHex: "#FF9500",
+                projectID: projectID, projectName: "Habits", symbol: "star", tintHex: "#FF9500", host: .appwright,
                 scheduler: scheduler, presenter: FakePresenter(), notifier: FakeNotifier(), lifecycle: FakeLifecycle(),
                 defaults: UserDefaults(suiteName: "coordinator-tests-\(UUID().uuidString)")!,
                 submissionCounter: counter, schedule: { _, _ in {} }, cancelRequest: { _ in })
