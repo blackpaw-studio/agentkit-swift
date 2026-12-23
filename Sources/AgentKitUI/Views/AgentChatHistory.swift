@@ -269,7 +269,7 @@ struct AgentChatHistory: View {
     // MARK: Notices
 
     @ViewBuilder private var notices: some View {
-        let undone = String(localized: "Agent changes undone. The files are back to how they were before the last request.",
+        let undone = String(localized: "Agent changes undone. The files the agent can change are back to how they were before the last request.",
                             bundle: .module)
         let messages = [session.didUndo ? undone : nil, session.lastError].compactMap { $0 }
             + (session.host?.notices ?? [])
