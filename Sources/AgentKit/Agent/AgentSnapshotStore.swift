@@ -16,7 +16,7 @@ public enum AgentSnapshotError: Error, Equatable, Sendable {
 /// no chat operation touches. A checkpoint's id is its folder number for an agent one and `-(number + 1)` for a project
 /// one, so ids are unique across both and the sign says which store holds it. Each holds every `fileOrder` source plus `order.json`, a
 /// `meta.json` (date, kind, label), a clone of `Assets/`, `Packages.resolved` and, for a store with root files, those
-/// (`RootFiles/` and `root-files.json`). The project's own `.swift` listing never sees them. A directory without `meta.json` predates checkpoints: it counts as an agent checkpoint, holds sources only,
+/// (`RootFiles/` and `root-files.json`), plus the project's `Tests/` with `tests.json`. The project's own `.swift` listing never sees them. A directory without `meta.json` predates checkpoints: it counts as an agent checkpoint, holds sources only,
 /// and restoring it leaves assets and packages as they are.
 public struct AgentSnapshotStore {
     public static let orderFileName = "order.json"
@@ -106,8 +106,8 @@ public struct AgentSnapshotStore {
     // MARK: Folders made elsewhere
 
     /// The files of a folder holding exactly `sources`, in that order, with `build` and default other settings, for a caller
-    /// that writes them itself and then restores the folder with `restoreExactly(from:)`. It covers no root files, so
-    /// restoring it leaves them as they are.
+    /// that writes them itself and then restores the folder with `restoreExactly(from:)`. It covers no root files and no
+    /// `Tests/`, so restoring it leaves them as they are.
     public static func folderFiles(sources: [(name: String, data: Data)], build: BuildSettings,
                                    date: Date) throws -> [(name: String, data: Data)] {
         let settings = Settings(build: build, allowedDomains: [], origin: nil, assetOrder: [])
@@ -129,7 +129,7 @@ public struct AgentSnapshotStore {
     // MARK: Taking
 
     /// Writes to a temp directory and renames it into place, so a crash never leaves half a checkpoint. Refuses a project
-    /// whose `Assets/` holds a symbolic link or anything but plain files and folders.
+    /// whose `Assets/` or `Tests/` holds a symbolic link or anything but plain files and folders.
     ///
     /// `n` is the chat's checkpoint number for an agent checkpoint and a project-level folder number for the others;
     /// either way the result is addressed by `id` (see the type's note). `includesSettings` also keeps the agent notes,
@@ -164,6 +164,7 @@ public struct AgentSnapshotStore {
         try JSONEncoder().encode(project.fileOrder).write(to: folder.appendingPathComponent(Self.orderFileName))
         try cloneAssets(to: folder.appendingPathComponent(ProjectAssetStore.folderName))
         try keepRootFiles(in: folder)
+        try keepTests(in: folder)
         if fm.fileExists(atPath: packagesFile.path) {
             try Self.clone(packagesFile, to: folder.appendingPathComponent(PackagesResolved.fileName))
         }
@@ -258,11 +259,12 @@ public struct AgentSnapshotStore {
     // MARK: Restoring
 
     /// Undo: restores the newest agent checkpoint, then removes it. No before-restore checkpoint is taken, so files the
-    /// agent can't change stay as they are now: root files that aren't `isAgentEditable`.
+    /// agent can't change stay as they are now: root files that aren't `isAgentEditable`, and anything in `Tests/` but
+    /// `Tests/<name>.swift`.
     @discardableResult
     public func restoreLatest() throws -> [String] { try restoreLatest(policy: .default) }
 
-    /// `restoreLatest()` for an agent that ran under `policy`: root files it made read-only stay too.
+    /// `restoreLatest()` for an agent that ran under `policy`: root files and tests it made read-only stay too.
     @discardableResult
     func restoreLatest(policy: ToolPolicy) throws -> [String] {
         guard let n = latestAgent() else { throw AgentSnapshotError.nothingToUndo }
@@ -296,15 +298,21 @@ public struct AgentSnapshotStore {
     public func restore(id: Int) throws -> RestoreResult {
         guard exists(id) else { throw AgentSnapshotError.notFound(id) }
         let prepared = try prepare(id)
-        let before = try takeNext(kind: .beforeRestore, label: Checkpoint.restoreLabel(prepared.modelTitle),
+        let before: Int
+        do {
+            before = try takeNext(kind: .beforeRestore, label: Checkpoint.restoreLabel(prepared.modelTitle),
                                   includesSettings: prepared.settings != nil)
+        } catch {
+            prepared.discardStaging()
+            throw error
+        }
         try apply(prepared)
         try prune(protecting: [id, before])
         return RestoreResult(label: prepared.title, modelLabel: prepared.modelTitle, order: prepared.order,
                              beforeRestoreID: before)
     }
 
-    /// Puts the project back exactly as checkpoint `id` held it (sources and their order, assets, packages and, for a
+    /// Puts the project back exactly as checkpoint `id` held it (sources and their order, assets, tests, packages and, for a
     /// checkpoint that covers settings, notes and settings) and keeps the checkpoint. Unlike `restore(id:)` it takes no
     /// before-restore checkpoint, so running it again after an interruption gives the same result and costs no space.
     /// The checkpoint is read and validated before anything is touched. Returns the restored file order.
@@ -323,7 +331,7 @@ public struct AgentSnapshotStore {
               let order = try? JSONDecoder().decode([String].self, from: data) else { return false }
         return ([metaFileName, settingsFileName] + order).allSatisfy {
             (try? FileManager.default.attributesOfItem(atPath: folder.appendingPathComponent($0).path))?[.type] as? FileAttributeType == .typeRegular
-        } && hasRecordedRootFiles(folder)
+        } && hasRecordedRootFiles(folder) && hasRecordedTests(folder)
     }
 
     /// `restoreExactly(id:)` for a folder made by `write(to:)`. Such a folder always has its `meta.json` and settings, so
@@ -340,8 +348,8 @@ public struct AgentSnapshotStore {
     }
 
     /// Whether what a build is made from differs from checkpoint `id`'s: the sources (files, their order and their text),
-    /// and, when the checkpoint recorded them, the assets, `Packages.resolved` and the build settings. Notes aren't
-    /// compared: they never reach a build.
+    /// and, when the checkpoint recorded them, the assets, `Packages.resolved` and the build settings. Notes and
+    /// `Tests/` aren't compared: they never reach the app's build.
     public func sourcesChanged(since id: Int) throws -> Bool {
         guard exists(id) else { throw AgentSnapshotError.notFound(id) }
         return try sourcesChanged(since: directory(id))
@@ -361,7 +369,7 @@ public struct AgentSnapshotStore {
     /// `settings.json` says nothing about the build settings.
     private func nonSourceInputsChanged(since folder: URL) throws -> Bool {
         guard FileManager.default.fileExists(atPath: folder.appendingPathComponent(Self.metaFileName).path) else { return false }
-        if Self.differences(between: assetsDirectory, and: folder.appendingPathComponent(ProjectAssetStore.folderName)) > 0 { return true }
+        if Self.differences(between: assetsDirectory, and: folder.appendingPathComponent(ProjectAssetStore.folderName), as: .assets) > 0 { return true }
         if Self.filesDiffer(packagesFile, folder.appendingPathComponent(PackagesResolved.fileName)) { return true }
         if try rootDifferences(rootStates(in: folder)) > 0 { return true }
         guard let data = try Self.optionalFile(folder.appendingPathComponent(Self.settingsFileName)) else { return false }
@@ -380,7 +388,7 @@ public struct AgentSnapshotStore {
     /// The packages pinned in `directory`; none when it has no readable `Packages.resolved`.
     public static func pins(in directory: URL) -> PackagesResolved { (try? PackagesResolved.load(from: directory)) ?? PackagesResolved() }
 
-    /// How many files differ between the project now and checkpoint `id`: sources, assets, root files and
+    /// How many files differ between the project now and checkpoint `id`: sources, assets, tests, root files and
     /// `Packages.resolved` that are changed, added or removed since.
     public func diffCount(id: Int) throws -> Int {
         guard exists(id) else { throw AgentSnapshotError.notFound(id) }
@@ -395,7 +403,8 @@ public struct AgentSnapshotStore {
             if now != then { differing += 1 }
         }
         guard prepared.isFull else { return differing }
-        differing += Self.differences(between: assetsDirectory, and: dir.appendingPathComponent(ProjectAssetStore.folderName))
+        differing += Self.differences(between: assetsDirectory, and: dir.appendingPathComponent(ProjectAssetStore.folderName), as: .assets)
+        differing += try testsDifferences(from: dir)
         let thenPackages = dir.appendingPathComponent(PackagesResolved.fileName)
         differing += Self.filesDiffer(packagesFile, thenPackages) ? 1 : 0
         differing += try rootDifferences(prepared.rootFiles)
@@ -420,10 +429,16 @@ public struct AgentSnapshotStore {
         var settings: Settings? = nil
         var notes: Data? = nil
         var rootFiles: [RootState] = []
+        var tests: TestsRestore = .leave
+
+        /// Removes staged folders that weren't swapped in.
+        func discardStaging() {
+            for staged in [stagedAssets, tests.staged].compactMap({ $0 }) { try? FileManager.default.removeItem(at: staged) }
+        }
     }
 
     /// Reads and validates everything a restore will write. Nothing in the project changes. With `undoPolicy` (Undo) it
-    /// leaves out the root files an agent under that policy can't change.
+    /// leaves out the root files and tests an agent under that policy can't change.
     private func prepare(_ n: Int, stagingAssets: Bool = true, undoPolicy: ToolPolicy? = nil) throws -> Prepared {
         let checkpoint = Checkpoint(id: n, meta: meta(of: n))
         var prepared = try prepare(in: directory(n), title: checkpoint.title, stagingAssets: stagingAssets, undoPolicy: undoPolicy)
@@ -457,8 +472,13 @@ public struct AgentSnapshotStore {
         }
         if stagingAssets { try checkRootDestinations(rootFiles) }
         let staged = stagingAssets ? try stageAssets(from: dir.appendingPathComponent(ProjectAssetStore.folderName)) : nil
+        let tests: TestsRestore
+        do { tests = stagingAssets ? try stageTests(from: dir, undoPolicy: undoPolicy) : .leave } catch {
+            if let staged { try? FileManager.default.removeItem(at: staged) }
+            throw error
+        }
         return Prepared(title: title, order: order, sources: sources, isFull: true, stagedAssets: staged, packages: packages,
-                        settings: settings, notes: notes, rootFiles: rootFiles)
+                        settings: settings, notes: notes, rootFiles: rootFiles, tests: tests)
     }
 
     /// Runs one step of reading a checkpoint. Only what says the checkpoint itself is damaged (a missing file, text or JSON
@@ -489,19 +509,13 @@ public struct AgentSnapshotStore {
 
     private func apply(_ prepared: Prepared) throws {
         let fm = FileManager.default
+        defer { prepared.discardStaging() }
         _ = try store.replaceSources(of: projectID, with: prepared.sources)
         try afterSourcesApplied?()
         guard prepared.isFull else { return }
         try restoreRootFiles(prepared.rootFiles)
-        if let staged = prepared.stagedAssets {
-            if fm.fileExists(atPath: assetsDirectory.path) {
-                _ = try fm.replaceItemAt(assetsDirectory, withItemAt: staged)
-            } else {
-                try fm.moveItem(at: staged, to: assetsDirectory)
-            }
-        } else if fm.fileExists(atPath: assetsDirectory.path) {
-            try fm.removeItem(at: assetsDirectory)
-        }
+        try restoreTests(prepared.tests)
+        try Self.swap(prepared.stagedAssets, into: assetsDirectory)
         if let packages = prepared.packages {
             try packages.write(to: packagesFile, options: .atomic)
         } else if fm.fileExists(atPath: packagesFile.path) {
@@ -522,13 +536,25 @@ public struct AgentSnapshotStore {
         _ = try store.load(projectID)  // reconciles assetOrder with the restored folder
     }
 
+    /// Puts `staged` where `directory` is, or removes `directory` when there is nothing staged.
+    static func swap(_ staged: URL?, into directory: URL) throws {
+        let fm = FileManager.default
+        let isThere = fm.fileExists(atPath: directory.path)
+        switch (staged, isThere) {
+        case (let staged?, true): _ = try fm.replaceItemAt(directory, withItemAt: staged)
+        case (let staged?, false): try fm.moveItem(at: staged, to: directory)
+        case (nil, true): try fm.removeItem(at: directory)
+        case (nil, false): break
+        }
+    }
+
     // MARK: Assets
 
     /// Clones the project's assets into `destination` (not created when there are none). Throws on a link, an odd kind of
     /// entry or a tree deeper than `AssetPath.maxDepth`; the downloads' scratch folder is skipped.
     private func cloneAssets(to destination: URL) throws {
         guard FileManager.default.fileExists(atPath: assetsDirectory.path) else { return }
-        let tree = try AssetTree.read(assetsDirectory)
+        let tree = try FolderTree.read(assetsDirectory, as: .assets)
         guard !tree.isEmpty else { return }
         try tree.clone(from: assetsDirectory, to: destination)
     }
@@ -538,7 +564,7 @@ public struct AgentSnapshotStore {
     private func stageAssets(from source: URL) throws -> URL? {
         let fm = FileManager.default
         guard fm.fileExists(atPath: source.path) else { return nil }
-        let tree = try AssetTree.read(source)
+        let tree = try FolderTree.read(source, as: .assets)
         let staging = assetsDirectory.deletingLastPathComponent().appendingPathComponent("Assets.restore-\(UUID().uuidString)")
         do {
             try tree.clone(from: source, to: staging)
@@ -549,37 +575,47 @@ public struct AgentSnapshotStore {
         return staging
     }
 
-    /// The files and folders of an `Assets/` tree by relative path, read without following links.
-    private struct AssetTree {
+    /// The files and folders of an `Assets/` or `Tests/` tree by relative path, read without following links.
+    struct FolderTree {
+        /// Which folder is read, and what is particular to it.
+        struct Kind {
+            let name: String
+            /// A top-level entry that is only scratch space.
+            var skipped: String? = nil
+            var maxDepth: Int? = nil
+            static let assets = Kind(name: ProjectAssetStore.folderName, skipped: ProjectAssetStore.tempFolderName, maxDepth: AssetPath.maxDepth)
+            static let tests = Kind(name: ProjectLayout.testsFolder)
+        }
+
         let folders: [String]
         let files: [String]
         var isEmpty: Bool { folders.isEmpty && files.isEmpty }
 
         /// Throws `corrupt` for a symbolic link, any entry that is neither a regular file nor a folder, or a path deeper than
-        /// `AssetPath.maxDepth`, and rethrows any error listing or inspecting an entry, so an unreadable folder fails the
+        /// the kind allows, and rethrows any error listing or inspecting an entry, so an unreadable folder fails the
         /// backup or restore instead of reading as an empty one. Entries are cloned as they are: names are not re-validated,
         /// so a stray file `list()` ignores is still part of the backup.
-        static func read(_ root: URL) throws -> AssetTree {
+        static func read(_ root: URL, as kind: Kind) throws -> FolderTree {
             var folders: [String] = [], files: [String] = []
-            try walk(root, relativeTo: "", folders: &folders, files: &files)
-            return AssetTree(folders: folders.sorted(), files: files.sorted())
+            try walk(root, as: kind, relativeTo: "", folders: &folders, files: &files)
+            return FolderTree(folders: folders.sorted(), files: files.sorted())
         }
 
-        private static func walk(_ directory: URL, relativeTo prefix: String, folders: inout [String], files: inout [String]) throws {
+        private static func walk(_ directory: URL, as kind: Kind, relativeTo prefix: String, folders: inout [String], files: inout [String]) throws {
             let fm = FileManager.default
             for name in try fm.contentsOfDirectory(atPath: directory.path) {
                 let relative = prefix.isEmpty ? name : "\(prefix)/\(name)"
-                if relative == ProjectAssetStore.tempFolderName { continue }
-                guard relative.split(separator: "/").count <= AssetPath.maxDepth else {
-                    throw AgentSnapshotError.corrupt("\(relative) in Assets is nested too deep")
+                if relative == kind.skipped { continue }
+                if let maxDepth = kind.maxDepth, relative.split(separator: "/").count > maxDepth {
+                    throw AgentSnapshotError.corrupt("\(relative) in \(kind.name) is nested too deep")
                 }
                 let url = directory.appendingPathComponent(name)
                 switch try fm.attributesOfItem(atPath: url.path)[.type] as? FileAttributeType {
                 case .typeDirectory?:
                     folders.append(relative)
-                    try walk(url, relativeTo: relative, folders: &folders, files: &files)
+                    try walk(url, as: kind, relativeTo: relative, folders: &folders, files: &files)
                 case .typeRegular?: files.append(relative)
-                default: throw AgentSnapshotError.corrupt("\(relative) in Assets isn't a plain file or folder")
+                default: throw AgentSnapshotError.corrupt("\(relative) in \(kind.name) isn't a plain file or folder")
                 }
             }
         }
@@ -611,14 +647,14 @@ public struct AgentSnapshotStore {
         }
     }
 
-    /// Files that differ between two asset trees: changed, added or removed, at any depth. A folder with no files in it that
+    /// Files that differ between two trees: changed, added or removed, at any depth. A folder with no files in it that
     /// exists on one side only counts once, so creating or deleting an empty folder shows as a change.
-    private static func differences(between a: URL, and b: URL) -> Int {
-        let left = (try? AssetTree.read(a)) ?? AssetTree(folders: [], files: [])
-        let right = (try? AssetTree.read(b)) ?? AssetTree(folders: [], files: [])
+    static func differences(between a: URL, and b: URL, as kind: FolderTree.Kind) -> Int {
+        let left = (try? FolderTree.read(a, as: kind)) ?? FolderTree(folders: [], files: [])
+        let right = (try? FolderTree.read(b, as: kind)) ?? FolderTree(folders: [], files: [])
         let files = Set(left.files).union(right.files)
         var differing = files.filter { filesDiffer(a.appendingPathComponent($0), b.appendingPathComponent($0)) }.count
-        func isEmpty(_ folder: String, in tree: AssetTree) -> Bool { !tree.files.contains { $0.hasPrefix(folder + "/") } }
+        func isEmpty(_ folder: String, in tree: FolderTree) -> Bool { !tree.files.contains { $0.hasPrefix(folder + "/") } }
         let onlyLeft = Set(left.folders).subtracting(right.folders).filter { isEmpty($0, in: left) }
         let onlyRight = Set(right.folders).subtracting(left.folders).filter { isEmpty($0, in: right) }
         differing += onlyLeft.count + onlyRight.count
