@@ -75,20 +75,26 @@ private func call(_ pattern: String, file: String? = nil) -> ToolCall {
         #expect(out.text == GrepFiles.cancelledMessage)
     }
 
+    /// The search is held until its own task is cancelled. Cancelling the run can come before `grep` has installed its
+    /// handler, which then forwards it on installation, so the search can't be released by the test itself.
     @Test func cancellingTheRunStopsASearchUnderWayWithAnErrorResult() async throws {
         let (exec, _, _) = try makeExecutor()
         let (started, didStart) = AsyncStream.makeStream(of: Void.self)
-        let resume = DispatchSemaphore(value: 0)
+        let (released, didRelease) = AsyncStream.makeStream(of: Bool.self)
         let task = Task {
             try await exec.grep(GrepQuery(pattern: "View", file: nil, isRegex: false, maxResults: 50)) {
                 didStart.yield()
-                resume.wait()
+                // Only reached if cancellation isn't forwarded: the test then fails instead of hanging.
+                let deadline = ContinuousClock.now + .seconds(10)
+                while !Task.isCancelled, ContinuousClock.now < deadline { sched_yield() }
+                didRelease.yield(Task.isCancelled)
             }
         }
         for await _ in started { break }
-        task.cancel() // reaches the search's task before it returns
-        resume.signal()
+        task.cancel()
         let out = try await task.value
+        var release = released.makeAsyncIterator()
+        #expect(await release.next() == true, "cancelling the run never reached the search's task")
         #expect(out.isError)
         #expect(out.text == GrepFiles.cancelledMessage)
     }
