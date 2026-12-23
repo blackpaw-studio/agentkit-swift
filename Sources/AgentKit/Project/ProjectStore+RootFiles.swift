@@ -52,13 +52,18 @@ extension ProjectStore {
     /// The store's root file of exactly this name (`==` would also match another Unicode form, but names are ASCII).
     func rootFile(named name: String) -> RootFile? { rootFiles.first { $0.name == name } }
 
+    /// The root file as text; nil when it is absent, not enabled, too large or not UTF-8.
+    package func rootFileText(_ name: String, in id: UUID) -> String? {
+        ((try? readRootFile(name, in: id)) ?? nil).flatMap { String(data: $0, encoding: .utf8) }
+    }
+
     /// The enabled root files the project has, in the order the store was given them.
     func existingRootFiles(in id: UUID) throws -> [RootFile] {
         try rootFiles.filter { try RootFileEntry.at($0.name, in: directory(id)) == .file }
     }
 
     /// The root file's bytes, or nil when there is none.
-    package func readRootFile(_ name: String, in id: UUID) throws -> Data? {
+    func readRootFile(_ name: String, in id: UUID) throws -> Data? {
         let (file, entry) = try rootEntry(name, in: id)
         guard entry == .file else { return nil }
         // Opened without following a link, and measured on what was opened, so a swap after the check gains nothing.

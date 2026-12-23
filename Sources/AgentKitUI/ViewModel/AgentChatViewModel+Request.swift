@@ -280,7 +280,7 @@ extension AgentChatViewModel {
     /// The file a live write will replace, read once per file name and kept for the rest of the write.
     private func liveBaseline(for name: String) -> String? {
         if let cached = liveBaselineCache, cached.name == name { return cached.contents }
-        let contents = try? store.read(file: name, in: projectID)
+        let contents = (try? store.read(file: name, in: projectID)) ?? store.rootFileText(name, in: projectID)
         liveBaselineCache = (name, contents)
         return contents
     }

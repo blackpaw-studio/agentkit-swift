@@ -122,6 +122,7 @@ public final class EvalRunner {
         let runner = AgentRunner(backend: makeBackend(index),
                                  executor: ProjectToolExecutor(store: store, projectID: project.id, builder: builder, isKnownSymbol: isKnownSymbol),
                                  model: model, clock: clock, runApp: inner.map(Self.withFinalScreenshot), reference: reference,
+                                 prefix: AgentPrefix.current.mentioning(rootFiles: store.rootFiles),
                                  test: runTests.map { run in { filter in try await run(project.id, filter) } })
         current = runner
         await runner.run(prompt: prompt)

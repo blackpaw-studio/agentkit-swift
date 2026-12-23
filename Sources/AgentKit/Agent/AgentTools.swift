@@ -277,7 +277,7 @@ public enum AgentTools {
             .map(spec(for:)) + [AskUser.spec, RequestNetworkAccess.spec]
     }
 
-    private static func spec(for def: Definition) -> ToolSpec {
+    static func spec(for def: Definition) -> ToolSpec {
         ToolSpec(name: def.name, description: def.description, inputSchema: .object([
             "type": .string("object"),
             "properties": .object(def.parameters.map { p in
@@ -313,6 +313,12 @@ public enum ToolValidator {
     /// Checks a tool call's input against its schema. The message is written for the model to act on.
     /// With `offering`, a tool outside that list is refused as unknown, whatever else the app knows.
     public static func validate(name: String, input: JSONValue?, offering: [String]? = nil) -> Result<ToolCall, ToolInputError> {
+        validate(name: name, input: input, offering: offering, rootFiles: [])
+    }
+
+    /// `validate(name:input:offering:)` for a store with root files: the file tools also take their exact names.
+    static func validate(name: String, input: JSONValue?, offering: [String]? = nil,
+                         rootFiles: [RootFile]) -> Result<ToolCall, ToolInputError> {
         if let offering, !offering.contains(name) {
             return .failure(ToolInputError("Unknown tool \"\(name)\". Available tools: " + offering.joined(separator: ", ") + "."))
         }
@@ -364,7 +370,7 @@ public enum ToolValidator {
             }
         }
 
-        if let fileName = strings["name"] {
+        if let fileName = strings["name"], !isRootFileName(fileName, of: name, in: rootFiles) {
             switch name {
             case "write_asset", "download_asset":
                 if case .failure(let error) = assetPath(fileName) { return .failure(error) }
@@ -372,11 +378,13 @@ public enum ToolValidator {
                 if !AssetName.isPlainName(fileName) { return .failure(Self.badAttachmentName(fileName)) }
             case "read_file", "delete_file":
                 if !isValidFileName(fileName), case .failure = assetPath(fileName) {
-                    return .failure(ToolInputError("\"\(fileName)\" is not a valid file name. Use a Swift file (letters, digits and underscores followed by .swift; test files go in Tests/, no other folders) or an asset path such as Sounds/click.caf."))
+                    return .failure(ToolInputError("\"\(fileName)\" is not a valid file name. Use a Swift file (letters, digits and underscores followed by .swift; test files go in Tests/, no other folders) or an asset path such as Sounds/click.caf."
+                        + rootFileHint(rootFiles)))
                 }
             case "write_file", AgentTools.editFileName:
                 if !isValidFileName(fileName) {
-                    return .failure(ToolInputError("\"\(fileName)\" is not a valid file name. Use letters, digits and underscores followed by .swift, with no folders except Tests/ for test files."))
+                    return .failure(ToolInputError("\"\(fileName)\" is not a valid file name. Use letters, digits and underscores followed by .swift, with no folders except Tests/ for test files."
+                        + rootFileHint(rootFiles)))
                 }
             case AgentTools.renameAppName:
                 break
@@ -394,7 +402,8 @@ public enum ToolValidator {
         case AgentTools.grepFilesName:
             let query = GrepQuery(pattern: strings["pattern"]!, file: strings["file"], isRegex: booleans["regex"] ?? false,
                                   maxResults: min(max(integers["max_results"] ?? GrepFiles.defaultMaxResults, 1), GrepFiles.defaultMaxResults))
-            if let file = query.file, !isValidFileName(file), case .failure = assetPath(file) {
+            if let file = query.file, !isRootFileName(file, of: name, in: rootFiles), !isValidFileName(file),
+               case .failure = assetPath(file) {
                 return .failure(ToolInputError("\"\(file)\" is not a valid file name. Use a Swift file (no folders) or an asset path such as Decks/deck.json."))
             }
             return GrepFiles.validate(query).map { .failure($0) } ?? .success(.grepFiles(query))

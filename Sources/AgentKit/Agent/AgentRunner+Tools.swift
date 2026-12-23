@@ -18,7 +18,7 @@ extension AgentRunner {
                 continue
             }
             switch screened(ToolValidator.validate(name: call.name, input: call.input,
-                                                   offering: offeredToolNames)) {
+                                                   offering: offeredToolNames, rootFiles: executor.store.rootFiles)) {
             case .failure(let error):
                 pendingResults.append(.toolResult(toolUseID: call.id, text: error.message, isError: true))
                 append(.toolError(name: call.name, message: error.message))
@@ -104,7 +104,10 @@ extension AgentRunner {
     /// A valid call the prefix's policy refuses becomes an error for the model (`ToolPolicy.refusal`).
     func screened(_ result: Result<ToolCall, ToolInputError>) -> Result<ToolCall, ToolInputError> {
         guard case .success(let tool) = result,
-              let refusal = prefix.policy.refusal(for: tool, path: { [executor] in try? executor.store.projectPath($0) })
+              let refusal = prefix.policy.refusal(for: tool, path: { [executor] name in
+                  // A root file is a plain name at the project's root, so a path prefix applies to it as to an app file.
+                  executor.store.rootFile(named: name) != nil ? .app(name) : try? executor.store.projectPath(name)
+              })
         else { return result }
         return .failure(refusal)
     }

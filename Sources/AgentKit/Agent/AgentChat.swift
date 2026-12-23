@@ -160,7 +160,9 @@ public final class AgentChat {
         self.attachmentExpander = AttachmentExpander(store: store.attachmentStore(for: projectID), reencoder: imageReencoder)
         self.web = web
         self.packages = packages
-        self.currentPrefix = prefix ?? { AgentPrefix.current(webSearch: false, prompt: prompt, policy: policy) }
+        let base = prefix ?? { AgentPrefix.current(webSearch: false, prompt: prompt, policy: policy) }
+        let rootFiles = store.rootFiles
+        self.currentPrefix = { base().mentioning(rootFiles: rootFiles) }
         self.runApp = runApp; self.reference = reference; self.foregroundGate = foregroundGate; self.assets = assets
         let url = Self.threadURL(store: store, projectID: projectID)
         self.store = store; self.projectID = projectID; self.builder = builder; self.makeBackend = backend; self.resolveModel = resolveModel
