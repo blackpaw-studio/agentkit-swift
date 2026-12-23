@@ -30,6 +30,18 @@ private func makeStore() -> ProjectStore {
 }
 
 @MainActor @Suite struct EvalRunnerTests {
+    @Test func aHostsPromptIsWhatTheModelGets() async {
+        let backend = ScriptedBackend(steps(builds: 1))
+        let prompt = AgentPromptConfig(system: { _, _ in "A host's own prompt." }, seedLead: "Build this Mac app:")
+        let eval = EvalRunner(prompts: ["a counter app"], store: makeStore(), model: .haiku, makeBackend: { _ in backend },
+                              builder: OKBuilder(), isKnownSymbol: { _ in true }, prompt: prompt, onRunFinished: { _, _, _ in nil })
+        await eval.run()
+        let request = backend.requests.first
+        #expect(request?.system == "A host's own prompt.")
+        guard case .text(let seed)? = request?.messages.first?.content.first else { Issue.record("no seed text"); return }
+        #expect(seed.hasPrefix("Build this Mac app:"))
+    }
+
     @Test func runsEveryPromptInOrderInItsOwnEvalProject() async {
         let store = makeStore()
         var finished: [(Int, String)] = []

@@ -51,6 +51,7 @@ public final class EvalRunner {
     @ObservationIgnored private let reference: AgentReference?
     @ObservationIgnored private let makeRunApp: (@MainActor (any AgentBuilding, @escaping @MainActor () -> URL?) -> AgentRunHandler?)?
     @ObservationIgnored private let runTests: (@MainActor (UUID, String?) async throws -> TestRunResult)?
+    @ObservationIgnored private let promptConfig: AgentPromptConfig
     @ObservationIgnored private let prepareRun: @MainActor (Int, Project) -> URL?
     @ObservationIgnored private let onRunFinished: @MainActor (Int, Project, AgentRunRecord) -> String?
 
@@ -65,6 +66,7 @@ public final class EvalRunner {
     /// `onRunFinished` is where the host writes that run's `agent.json`; it returns the run's folder name (nil if
     /// saving failed), which is kept on the result. `repetitions` is clamped to 1–3. `runTests` runs a project's tests
     /// with an optional filter: it backs the agent's `test` tool and the hidden oracle (nil: neither is available).
+    /// `prompt` is the app's instructions, as `AgentChat`'s; the default is Appwright's.
     public init(prompts: [String], store: ProjectStore, model: AgentModel, repetitions: Int = 1, budgetUSD: Double = .infinity,
                 makeBackend: @escaping @MainActor (Int) -> any AgentBackend, builder: any AgentBuilding,
                 isKnownSymbol: @escaping @Sendable (String) -> Bool,
@@ -72,6 +74,7 @@ public final class EvalRunner {
                 reference: AgentReference? = nil,
                 makeRunApp: (@MainActor (any AgentBuilding, @escaping @MainActor () -> URL?) -> AgentRunHandler?)? = nil,
                 runTests: (@MainActor (UUID, String?) async throws -> TestRunResult)? = nil,
+                prompt: AgentPromptConfig = AgentPromptConfig(),
                 prepareRun: @escaping @MainActor (Int, Project) -> URL? = { _, _ in nil },
                 onRunFinished: @escaping @MainActor (Int, Project, AgentRunRecord) -> String?) {
         self.prompts = prompts; self.store = store; self.model = model; self.makeBackend = makeBackend
@@ -79,7 +82,7 @@ public final class EvalRunner {
         self.budgetUSD = budgetUSD
         self.builder = builder; self.clock = clock; self.reference = reference; self.makeRunApp = makeRunApp
         self.prepareRun = prepareRun; self.onRunFinished = onRunFinished; self.runTests = runTests
-        self.isKnownSymbol = isKnownSymbol
+        self.isKnownSymbol = isKnownSymbol; self.promptConfig = prompt
     }
 
     /// Runs every prompt in order, then again for each repetition (so a budget stop still covers every prompt once).
@@ -122,7 +125,7 @@ public final class EvalRunner {
         let runner = AgentRunner(backend: makeBackend(index),
                                  executor: ProjectToolExecutor(store: store, projectID: project.id, builder: builder, isKnownSymbol: isKnownSymbol),
                                  model: model, clock: clock, runApp: inner.map(Self.withFinalScreenshot), reference: reference,
-                                 prefix: AgentPrefix.current.mentioning(rootFiles: store.rootFiles),
+                                 prefix: AgentPrefix.current(webSearch: false, prompt: promptConfig).mentioning(rootFiles: store.rootFiles),
                                  test: runTests.map { run in { filter in try await run(project.id, filter) } })
         current = runner
         await runner.run(prompt: prompt)
