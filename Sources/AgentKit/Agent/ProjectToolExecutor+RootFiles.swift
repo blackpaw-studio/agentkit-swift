@@ -23,7 +23,7 @@ extension ProjectToolExecutor {
         try store.writeRootFile(file.name, data: data, in: projectID)
         return ToolOutcome(text: "Wrote \(file.name) (\(data.count) bytes).", isError: false,
                            effect: .wroteFile(name: file.name, bytes: data.count,
-                                              change: LineDiff.compute(old: old, new: contents))).changing(file.name, to: contents)
+                                              change: LineDiff.compute(old: old, new: contents))).changing(file.name, from: old, to: contents)
     }
 
     func editRoot(_ file: RootFile, edits: [FileEdit]) throws -> ToolOutcome {
@@ -39,7 +39,7 @@ extension ProjectToolExecutor {
     func deleteRoot(_ file: RootFile) throws -> ToolOutcome {
         guard file.isAgentEditable else { throw RootFileError.notEditable(file.name) }
         try store.deleteRootFile(file.name, in: projectID)
-        return ToolOutcome(text: "Deleted \(file.name).", isError: false, effect: .deletedFile(name: file.name)).changing(file.name, to: nil)
+        return ToolOutcome(text: "Deleted \(file.name).", isError: false, effect: .deletedFile(name: file.name)).changing(file.name, from: nil, to: nil)
     }
 
     /// Runs a tool the host does the work of, which may rewrite a root file (one that lists the packages, say): what

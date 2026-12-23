@@ -137,12 +137,12 @@ public struct ProjectToolExecutor {
                 return try edit(name: name, edits: edits)
             case .deleteFile(let name) where isTestPath(name):
                 try store.delete(path: name, in: projectID)
-                return ToolOutcome(text: "Deleted \(name).", isError: false, effect: .deletedFile(name: name)).changing(name, to: nil)
+                return ToolOutcome(text: "Deleted \(name).", isError: false, effect: .deletedFile(name: name)).changing(name, from: nil, to: nil)
             case .deleteFile(let name):
                 if let file = try rootTarget(name) { return try deleteRoot(file) }
                 guard try store.load(projectID).fileOrder.contains(name) else { return try deleteAsset(name) }
                 _ = try store.deleteFile(projectID, name: name)
-                return ToolOutcome(text: "Deleted \(name).", isError: false, effect: .deletedFile(name: name)).changing(name, to: nil)
+                return ToolOutcome(text: "Deleted \(name).", isError: false, effect: .deletedFile(name: name)).changing(name, from: nil, to: nil)
             case .build:
                 let report = await builder.buildReport(projectID: projectID)
                 let outcome = Self.outcome(for: report.result, source: { [store, projectID] name in
@@ -226,21 +226,20 @@ public struct ProjectToolExecutor {
 
     private func write(name: String, contents: String) throws -> ToolOutcome {
         let bytes = contents.utf8.count
-        let change: LineChange
+        let old: String?
         if isTestPath(name) {
-            let old = try? store.read(path: name, in: projectID)
+            old = try? store.read(path: name, in: projectID)
             try store.write(path: name, contents: contents, in: projectID)
-            change = LineDiff.compute(old: old, new: contents)
         } else if try store.load(projectID).fileOrder.contains(name) {
-            let old = try? store.read(file: name, in: projectID)
+            old = try? store.read(file: name, in: projectID)
             try store.write(file: name, contents: contents, in: projectID)
-            change = LineDiff.compute(old: old, new: contents)
         } else {
+            old = nil
             _ = try store.addFile(projectID, name: name, contents: contents)
-            change = LineDiff.compute(old: nil, new: contents)
         }
+        let change = LineDiff.compute(old: old, new: contents)
         return ToolOutcome(text: "Wrote \(name) (\(bytes) bytes).", isError: false,
-                           effect: .wroteFile(name: name, bytes: bytes, change: change)).changing(name, to: contents)
+                           effect: .wroteFile(name: name, bytes: bytes, change: change)).changing(name, from: old, to: contents)
     }
 
     /// `edit_file`: the edits apply to the file's current text, all or nothing, and the result is reported exactly
