@@ -1,0 +1,53 @@
+name: Tests
+
+# The checks a change has to pass. CONTRIBUTING.md lists the same commands for running them locally.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to a pull request cancels the older run. Every other run gets its own group, so none is cancelled.
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Tests and checks
+    # AgentKit needs the Swift 6.4 toolchain (Xcode 27); macos-latest defaults to Xcode 26.
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The quick checks run first, and `!cancelled()` lets one run report every failure.
+      - name: Check layering
+        run: scripts/check-layering.sh
+      - name: Lint localized text
+        if: ${{ !cancelled() }}
+        run: python3 -I scripts/l10n-lint.py
+      - name: Test the localization lint
+        if: ${{ !cancelled() }}
+        run: python3 -I -m unittest discover -s scripts/tests
+      - name: Run Swift tests
+        if: ${{ !cancelled() }}
+        run: swift test
+      # Builds for macOS and the iOS Simulator, then fails if a String Catalog differs from the source.
+      - name: Check the String Catalogs
+        if: ${{ !cancelled() }}
+        run: scripts/l10n-sync.sh --check
+      # `swift test` builds for macOS only. This also compiles the iOS-only code in the tests, reusing the build above.
+      - name: Build for the iOS Simulator
+        if: ${{ !cancelled() }}
+        run: >-
+          xcodebuild build-for-testing -quiet -scheme AgentKit-Package
+          -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath .build/l10n ARCHS=arm64 SWIFT_EMIT_LOC_STRINGS=YES
