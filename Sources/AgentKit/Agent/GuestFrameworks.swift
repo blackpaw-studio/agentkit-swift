@@ -8,11 +8,14 @@ public enum GuestFrameworks {
     public static let available = [
         "AVFoundation", "AVKit", "Vision", "CoreML", "MapKit", "PhotosUI", "Speech", "CoreLocation",
         "SwiftData", "CoreMotion", "Charts", "Contacts", "EventKit", "WebKit", "SpriteKit", "SceneKit",
-        "NaturalLanguage", "CoreHaptics", "UserNotifications",
+        "NaturalLanguage", "CoreHaptics", "UserNotifications", "CoreBluetooth",
     ]
 
     /// What the agent is told next to a framework's name.
-    static let annotations = ["CoreML": "no bundled models", "UserNotifications": "local only"]
+    static let annotations = [
+        "CoreML": "no bundled models", "UserNotifications": "local only",
+        "CoreBluetooth": "Bluetooth Low Energy only, in the foreground only; classic Bluetooth accessories aren't covered",
+    ]
 
     /// How local notifications behave (P-12): inside Appwright the host schedules them; an exported app uses the real API.
     public static let notificationsNote =
@@ -33,12 +36,13 @@ public enum GuestFrameworks {
         "CoreMotion": "motion",
         "Contacts": "contacts",
         "EventKit": "calendar, reminders",
+        "CoreBluetooth": "Bluetooth",
     ]
 
     /// Capabilities that need an entitlement or a process Appwright can't provide; importing them fails or does nothing.
     public static let unavailable =
         "push notifications, iCloud and CloudKit, HealthKit, HomeKit, Siri and App Intents, Apple Pay, NFC, App Groups, "
-        + "CoreBluetooth, LocalAuthentication (Face ID), Photos (direct photo library access; use PhotosPicker), "
+        + "LocalAuthentication (Face ID), Photos (direct photo library access; use PhotosPicker), "
         + "and extensions such as widgets"
 
     /// Updated to what actually works once the device probe has run.

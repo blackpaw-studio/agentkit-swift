@@ -153,6 +153,9 @@ public struct AgentThread: Equatable, Sendable {
     public var requests: [AgentRequestSummary]
     /// Hashes of the project files at the end of the last request (or undo); nil before the first.
     public var baselineHashes: [String: String]?
+    /// The same for the files in `Tests/`; nil also in threads saved before they were compared. Kept apart because an
+    /// earlier version would take a test in `baselineHashes` for a source the user deleted.
+    var testBaselineHashes: [String: String]?
     /// The current context size: `input + cacheRead + cacheWrite` of the most recent turn.
     public var contextTokens: Int
     /// The number the next snapshot gets.

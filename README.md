@@ -18,7 +18,7 @@ Add the package at an exact version in `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/blackpaw-studio/agentkit-swift.git", exact: "0.4.0"),
+    .package(url: "https://github.com/blackpaw-studio/agentkit-swift.git", exact: "0.4.1"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [
@@ -112,4 +112,4 @@ Apache-2.0. See `LICENSE` and `NOTICE`. Version 0.1.0 was published under AGPL-3
 
 ## Contributing
 
-Bug reports and questions go in [GitHub issues](https://github.com/blackpaw-studio/agentkit-swift/issues).
+Bug reports and questions go in [GitHub issues](https://github.com/blackpaw-studio/agentkit-swift/issues). To send a change, see [CONTRIBUTING.md](CONTRIBUTING.md).

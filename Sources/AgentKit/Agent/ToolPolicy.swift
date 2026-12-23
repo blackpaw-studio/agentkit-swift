@@ -31,6 +31,9 @@ public struct ToolPolicy: Equatable, Hashable, Sendable {
         return all.filter { offered.contains($0.name) }
     }
 
+    /// Whether no read-only prefix covers `path`, a file's path in the project.
+    func allowsChanges(to path: String) -> Bool { !readOnlyPathPrefixes.contains { path.hasPrefix($0) } }
+
     /// Why this policy refuses `tool`, or nil when it may run. `path` parses a file tool's path the way the project's store
     /// does (nil when the store would refuse it anyway).
     public func refusal(for tool: ToolCall, path: (String) -> ProjectPath?) -> ToolInputError? {

@@ -102,7 +102,7 @@ extension AgentSnapshotStore {
     }
 
     /// The type of the entry itself (a link is not followed), or nil when there is none.
-    private static func fileType(_ url: URL) -> FileAttributeType? {
+    static func fileType(_ url: URL) -> FileAttributeType? {
         (try? FileManager.default.attributesOfItem(atPath: url.path))?[.type] as? FileAttributeType
     }
 
