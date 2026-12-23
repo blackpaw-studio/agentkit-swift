@@ -68,6 +68,18 @@ MOVES = {
 }
 
 
+def moved(old, new, sha, source="appwright"):
+    return source, old, new, "moved", sha, ""
+
+
+def adapted(old, new, sha, source="appwright"):
+    return source, old, new, "adapted", sha, "edited"
+
+
+def stay(old, sha, source="appwright", note="kept in the app"):
+    return source, old, "", "stays", sha, note
+
+
 class Fixture(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
@@ -102,16 +114,18 @@ class Fixture(unittest.TestCase):
         sha = self.commit(upstream)
         self.write(self.root, {new: upstream[old] for old, new in moves.items()})
         self.write(self.root, ours or {})
-        rows = [(old, new, "moved", sha, "") for old, new in moves.items()]
-        rows += [(old, "", "stays", "" if "::" in old else sha, "kept in the app") for old in stays]
+        rows = [moved(old, new, sha) if new not in (ours or {}) else adapted(old, new, sha)
+                for old, new in moves.items()]
+        rows += [stay(old, "" if "::" in old else sha) for old in stays]
         self.write_map(rows)
         if key_map is not None:
             header = "old_key\tnew_key\tapp_arg\targ_map\tstatus"
             self.write(self.root, {"docs/agentkitbuild-key-map.tsv": "\n".join((header, *key_map)) + "\n"})
+        self.rows = rows
         return sha
 
     def write_map(self, rows):
-        lines = ["old_path\tnew_path\tstatus\tsynced_sha\tnote", *("\t".join(row) for row in rows)]
+        lines = ["source\told_path\tnew_path\tstatus\tsynced_sha\tnote", *("\t".join(row) for row in rows)]
         self.write(self.root, {"docs/agentkitbuild-moved-files.tsv": "\n".join(lines) + "\n"})
 
     def run_parity(self, *arguments):
@@ -238,19 +252,115 @@ class StaysTests(Fixture):
         self.assertEqual(self.listed(), {})
 
 
+class WrongRowTests(Fixture):
+    OLD = f"{SOURCE}/Old.swift"
+
+    def test_lists_a_new_path_that_two_rows_use(self):
+        sha = self.port(upstream={**UPSTREAM, self.OLD: "// only extensions"})
+        shared = f"{OURS}/Builder.swift"
+        self.write_map([*self.rows, adapted(self.OLD, shared, sha)])
+        self.assertEqual(self.listed(), {1: [f"{shared} is the new path of {SOURCE}/Builder.swift, {self.OLD}"]})
+
+    def test_prints_what_stays_with_its_note_without_failing(self):
+        upstream = {**UPSTREAM, self.OLD: "extension Int {}"}
+        self.port(upstream=upstream, stays=(self.OLD,))
+        status, out, err = self.run_parity()
+        self.assertEqual(status, 0, out + err)
+        self.assertIn(f"  {self.OLD}: kept in the app", out)
+
+    def test_lists_a_moved_file_that_differs_from_its_source(self):
+        for text in ("", BUILDER + "// edited\n"):
+            with self.subTest(text):
+                self.setUp()
+                self.port()
+                self.write(self.root, {f"{OURS}/Builder.swift": text,
+                                       f"{OURS}/Other.swift": textwrap.dedent(BUILDER)})
+                self.assertEqual(self.listed(), {6: [
+                    f"{SOURCE}/Builder.swift -> {OURS}/Builder.swift (moved, but differs: is it adapted?)"]})
+
+    def test_compares_a_moved_file_byte_for_byte(self):
+        upstream = {**UPSTREAM, f"{SOURCE}/data.bin": "a\n"}
+        self.port(upstream=upstream, moves={**MOVES, f"{SOURCE}/data.bin": f"{OURS}/data.bin"})
+        (self.root / OURS / "data.bin").write_bytes(b"a\r\n")
+        self.assertEqual(list(self.listed()), [6])
+
+    def test_lists_an_adapted_file_with_no_code_left(self):
+        swift = "// gone\nimport Foundation\n@testable import AgentKit\n/* public struct Gone {} */\n"
+        for name, text in (("Old.swift", swift), ("old.c", '#include "old.h"\n// gone\n'), ("old.json", "\n")):
+            with self.subTest(name):
+                self.setUp()
+                old, new = f"{SOURCE}/{name}", f"{OURS}/{name}"
+                sha = self.port(upstream={**UPSTREAM, old: "int code;"})
+                self.write(self.root, {new: text})
+                self.write_map([*self.rows, adapted(old, new, sha)])
+                self.assertEqual(self.listed(), {6: [f"{old} -> {new} (adapted, but no code left)"]})
+
+    def test_prints_the_commit_the_ref_resolved_to(self):
+        sha = self.port()
+        _, out, _ = self.run_parity()
+        self.assertIn(f"at HEAD ({sha})", out)
+
+
 class OuroborosTests(Fixture):
-    def test_checks_only_types_and_tests_of_the_other_layout(self):
+    FILES = {
+        "Sources/EditRunKit/Reload.swift": "public struct Reload {}",
+        "Sources/GuestCapture/Capture.swift": "public struct Capture {}",
+        "Sources/OuroborosCore/Core.swift": "public struct NotShared {}",
+        "Sources/OuroborosCore/core.c": "int not_shared;",
+        "Tests/EditRunKitTests/ReloadTests.swift": "@Suite struct ReloadTests { @Test func reloads() {} }",
+        "Sources/GuestCapture/osw_memlog.c": "int memlog;",
+        "Sources/GuestCaptureProbe/main.c": "int main;",
+    }
+    C_FILES = ("Sources/GuestCapture/osw_memlog.c", "Sources/GuestCaptureProbe/main.c")
+
+    def source(self, ours=None):
         self.git("init", "-q")
-        self.commit({
-            "Sources/EditRunKit/Reload.swift": "public struct Reload {}",
-            "Sources/GuestCapture/Capture.swift": "public struct Capture {}",
-            "Sources/OuroborosCore/Core.swift": "public struct NotShared {}",
-            "Tests/EditRunKitTests/ReloadTests.swift": "@Suite struct ReloadTests { @Test func reloads() {} }",
-            "Sources/EditRunKit/Resources/Localizable.xcstrings": catalog("Reload"),
-        })
+        sha = self.commit(self.FILES)
+        self.write(self.root, {"Sources/AgentKitBuild/Reload.swift": "public struct Reload {}",
+                               "Sources/AgentKitBuild/Capture.swift": "public struct Capture {}",
+                               "Tests/AgentKitBuildTests/ReloadTests.swift":
+                                   self.FILES["Tests/EditRunKitTests/ReloadTests.swift"],
+                               **(ours or {})})
         self.write_map([])
-        self.assertEqual(self.listed("--source", "ouroboros"),
-                         {3: ["Capture", "Reload"], 4: ["ReloadTests.reloads"]})
+        return sha
+
+    def run_source(self):
+        return self.listed("--source", "ouroboros")
+
+    def test_checks_types_and_tests_of_the_other_layout(self):
+        self.git("init", "-q")
+        self.commit(self.FILES)
+        self.write_map([])
+        reports = self.run_source()
+        self.assertEqual((reports[3], reports[4]), (["Capture", "Reload"], ["ReloadTests.reloads"]))
+
+    def test_lists_non_swift_files_that_are_neither_mapped_nor_here(self):
+        self.source()
+        self.assertEqual(self.run_source(), {1: list(self.C_FILES)})
+
+    def test_a_file_with_the_same_bytes_is_here(self):
+        self.source(ours={"Sources/AgentKitGuestCapture/memlog.c": "int memlog;",
+                          "Sources/AgentKitGuestCapture/main.c": "int different;"})
+        self.assertEqual(self.run_source(), {1: ["Sources/GuestCaptureProbe/main.c"]})
+
+    def test_a_row_accounts_for_a_file(self):
+        here = "Sources/AgentKitGuestCapture/memlog.c"
+        sha = self.source(ours={here: "int memlog; // ported"})
+        memlog, main = self.C_FILES
+        self.write_map([adapted(memlog, here, sha, "ouroboros"), stay(main, sha, "ouroboros", "not needed")])
+        status, out, err = self.run_parity("--source", "ouroboros")
+        self.assertEqual(status, 0, out + err)
+        self.assertIn(f"  {main}: not needed", out)
+        self.commit({memlog: "int memlog_2;"})
+        self.assertEqual(self.run_source(), {2: [f"{memlog} -> {here}"]})
+
+    def test_each_run_reads_only_its_own_rows(self):
+        sha = self.port()
+        other = stay("Sources/GuestCapture/osw_memlog.c", sha, "ouroboros", "another app")
+        self.write_map([*self.rows, other])
+        status, out, err = self.run_parity()
+        self.assertEqual(status, 0, out + err)
+        self.assertNotIn("another app", out)
 
 
 class ErrorTests(Fixture):
@@ -263,11 +373,17 @@ class ErrorTests(Fixture):
         self.port()
         self.assertStops("nowhere", "--ref", "nowhere")
 
-    def test_a_map_with_an_unknown_status_or_commit(self):
+    def test_a_map_row_that_cannot_be_right(self):
         sha = self.port()
-        for row, mention in ((("a", "b", "copied", sha, ""), "copied"),
-                             ((f"{SOURCE}/Builder.swift", f"{OURS}/Builder.swift", "moved", "0" * 40, ""), "0" * 40),
-                             (("a::B", "", "moved", "", ""), "a::B")):
+        old, new = f"{SOURCE}/Builder.swift", f"{OURS}/Builder.swift"
+        for row, mention in (
+                (("appwright", old, new, "copied", sha, ""), "copied"),
+                (("elsewhere", old, new, "moved", sha, ""), "elsewhere"),
+                (moved(old, new, "0" * 40), "0" * 40),
+                (("appwright", f"{old}::B", "", "moved", "", ""), "::B"),
+                (moved("Sources/EditRunKit/Builder.swift", new, sha), "not a appwright path"),
+                (("appwright", old, "", "stays", sha, " "), "needs a note"),
+                (("appwright", old, new, "adapted", sha, ""), "needs a note")):
             with self.subTest(mention):
                 self.write_map([row])
                 self.assertStops(mention)
