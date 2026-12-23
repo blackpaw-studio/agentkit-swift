@@ -449,7 +449,12 @@ appwright	host/EditRunKit/Tests/EditRunKitTests/Support/UntrustedPlistTests.swif
 appwright	host/EditRunKit/Tests/EditRunKitTests/Support/UntrustedTextTests.swift	Tests/AgentKitBuildTests/Support/UntrustedTextTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
 appwright	host/EditRunKit/Tests/EditRunKitTests/Support/ZipWriterTests.swift	Tests/AgentKitBuildTests/Support/ZipWriterTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	macOS only: uses Process
 appwright	host/EditRunKit/Tests/EditRunKitTests/Testing/ProjectTestingLocatorTests.swift	Tests/AgentKitBuildTests/Testing/ProjectTestingLocatorTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
+ouroboros	Sources/EditRunKit/BuildArgs.swift	Sources/AgentKitBuild/BuildArgs.swift	adapted	e18198dac04ed74234296a56bf772104f1efd662	Appwright's localized errors; the output count error is reworded; license header left out
+ouroboros	Sources/EditRunKit/BuildOptions.swift	Sources/AgentKitBuild/BuildOptions.swift	adapted	e18198dac04ed74234296a56bf772104f1efd662	license header left out
+ouroboros	Sources/EditRunKit/Reload/ReloadEdit.swift		stays	e18198dac04ed74234296a56bf772104f1efd662	hot reload, its linkDylib included, stays in Ouroboros
 ouroboros	Sources/EditRunKit/Runtime/CertificateCallback.swift	Sources/AgentKitBuild/Runtime/CertificateCallback.swift	adapted	e18198dac04ed74234296a56bf772104f1efd662	Appwright's scheme and wording; the names of its values ignore case
 ouroboros	Sources/EditRunKit/Runtime/StoreDetector.swift	Sources/AgentKitBuild/Runtime/StoreDetector.swift	adapted	e18198dac04ed74234296a56bf772104f1efd662	license header left out
+ouroboros	Tests/EditRunKitTests/Build/BuildOptionsTests.swift	Tests/AgentKitBuildTests/Build/BuildOptionsTests.swift	adapted	e18198dac04ed74234296a56bf772104f1efd662	checks the app's link, not the reload's dynamic library; cases added
+ouroboros	Tests/EditRunKitTests/Reload/ReloadBuildArgsTests.swift		stays	e18198dac04ed74234296a56bf772104f1efd662	tests the reload's dynamic library link, which stays in Ouroboros
 ouroboros	Tests/EditRunKitTests/Runtime/CertificateCallbackDecodingTests.swift	Tests/AgentKitBuildTests/Runtime/CertificateCallbackDecodingTests.swift	adapted	e18198dac04ed74234296a56bf772104f1efd662	Appwright's scheme; a test of the value names added
 ouroboros	Tests/EditRunKitTests/Runtime/SideStoreCertificateFixture.swift	Tests/AgentKitBuildTests/Runtime/SideStoreCertificateFixture.swift	adapted	e18198dac04ed74234296a56bf772104f1efd662	Appwright's scheme

@@ -59,4 +59,26 @@ import Testing
         #expect(BuildArgs.link(object: "/a.o", output: "/a", env: environment)
             == BuildArgs.link(objects: ["/a.o"], output: "/a", env: environment, mode: .app))
     }
+
+    @Test func buildOptions() throws {
+        let environment = BuildEnvironment(
+            triple: "arm64-apple-ios18.0", sdk: "/sdk", resourceDir: "/r", moduleCachePath: "/m", pluginServerPath: "/p",
+            pluginPath: "/p", linkPlatform: "2", minOS: "18.0", sdkVersion: "27.2", clangRuntime: "/c")
+        let options = BuildOptions(
+            frameworkSearchPaths: ["/i"], importSearchPaths: ["/i"], linkFrameworkSearchPaths: ["/f"], frameworks: ["API"],
+            rpaths: ["@executable_path/Frameworks"], minOS: "18.0", swiftVersion: 6, defines: ["X"],
+            upcomingFeatures: ["ExistentialAny"], defaultIsolation: "MainActor", threads: 2)
+        #expect(options != .none)
+        #expect(options.threads == 2 && options.frameworks == ["API"])
+        let sources = [URL(fileURLWithPath: "/a.swift"), URL(fileURLWithPath: "/b.swift")]
+        let compiled = try BuildArgs.frontend(sources: sources, moduleName: "M", env: environment,
+                                              outputs: ["/a.o", "/b.o"], settings: .default, options: options)
+        #expect(compiled.suffix(4) == ["-o", "/a.o", "-o", "/b.o"])
+        #expect(throws: BuildArgsError.outputCount(expected: 2, got: 1)) {
+            try BuildArgs.frontend(sources: sources, moduleName: "M", env: environment, output: "/a.o", options: options)
+        }
+        // A host builds its own link kinds, such as a dynamic library, on top of the app's link.
+        let library = ["-dylib"] + BuildArgs.link(objects: ["/a.o"], output: "/a", env: environment, options: options)
+        #expect(library.contains("API"))
+    }
 }

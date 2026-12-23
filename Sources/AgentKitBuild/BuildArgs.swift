@@ -5,10 +5,13 @@ public enum BuildArgsError: Error, Equatable, AudienceDescribing {
     case noSources
     /// A tests build needs Swift Testing's frameworks, which this install doesn't have.
     case testingUnavailable
+    /// One object per source with `-num-threads`, else one object.
+    case outputCount(expected: Int, got: Int)
     public func description(for audience: TextAudience) -> String {
         switch self {
         case .noSources: LocalizedStringResource("The project has no .swift files to build.", bundle: .module).string(for: audience)
         case .testingUnavailable: LocalizedStringResource("Tests are unavailable: Swift Testing isn't installed.", bundle: .module).string(for: audience)
+        case .outputCount(let expected, let got): LocalizedStringResource("The build planned the wrong number of object files: \(got), not \(expected).", bundle: .module).string(for: audience)
         }
     }
 }
@@ -69,9 +72,24 @@ public enum BuildArgs {
     /// what `swiftc -wmo -###` emits for the frontend (verified: no extra WMO flag is added).
     public static func frontend(sources: [URL], moduleName: String, env: BuildEnvironment,
                                 output: String, importPaths: [String] = [], extraFlags: [String] = [],
-                                settings: BuildSettings = .default, mode: BuildMode = .app) throws -> [String] {
+                                settings: BuildSettings = .default, mode: BuildMode = .app,
+                                options: BuildOptions = .none) throws -> [String] {
+        try frontend(sources: sources, moduleName: moduleName, env: env, outputs: [output], importPaths: importPaths,
+                     extraFlags: extraFlags, settings: settings, mode: mode, options: options)
+    }
+
+    /// `outputs` is one object, or one per compiled source when `options.threads` is set.
+    public static func frontend(sources: [URL], moduleName: String, env: BuildEnvironment,
+                                outputs: [String], importPaths: [String] = [], extraFlags: [String] = [],
+                                settings: BuildSettings = .default, mode: BuildMode = .app,
+                                options: BuildOptions = .none) throws -> [String] {
         let sources = sources.filter(mode.compiles)
         guard !sources.isEmpty else { throw BuildArgsError.noSources }
+        let expectedOutputs = options.threads == nil ? 1 : sources.count
+        guard outputs.count == expectedOutputs else {
+            throw BuildArgsError.outputCount(expected: expectedOutputs, got: outputs.count)
+        }
+        let env = options.environment(env)
         var modeFlags: [String] = []
         if mode.isTests {
             guard let testing = env.testingFrameworksPath else { throw BuildArgsError.testingUnavailable }
@@ -81,7 +99,7 @@ public enum BuildArgs {
         var args = ["-c"] + sources.map(\.path)
         args += ["-target", env.triple, "-sdk", env.sdk, "-resource-dir", env.resourceDir,
                  "-module-name", moduleName, settings.optimization == .release ? "-O" : "-Onone",
-                 "-swift-version", String(settings.swiftMode.rawValue)]
+                 "-swift-version", String(options.swiftVersion ?? settings.swiftMode.rawValue)]
         if settings.effectiveConcurrency != .minimal { args.append("-strict-concurrency=\(settings.effectiveConcurrency.rawValue)") }
         args += ["-module-cache-path", env.moduleCachePath,
                  "-diagnostic-style", "llvm", "-no-color-diagnostics",
@@ -90,15 +108,16 @@ public enum BuildArgs {
         // A preview shows the code as the debug app would: `#if DEBUG` previews and helpers compile. Once, even if the project sets it.
         var flags = settings.customFlags
         if mode.isPreview, !flags.contains("DEBUG") { flags.append("DEBUG") }
+        for define in options.defines where !flags.contains(define) { flags.append(define) }
         args += flags.flatMap { ["-D", $0] }
         // Only the app's own main.swift makes this a top-level-code module; a test file named main.swift doesn't.
         if !sources.contains(where: { $0.lastPathComponent == "main.swift" && !BuildMode.isTestOnly($0) }) {
             args.append("-parse-as-library")
         }
-        args += importPaths.flatMap { ["-I", $0] }
+        args += importPaths.flatMap { ["-I", $0] } + options.frontendFlags
         args += extraFlags + modeFlags
         args += ["-in-process-plugin-server-path", env.pluginServerPath, "-plugin-path", env.pluginPath]
-        args += ["-o", output]
+        args += outputs.flatMap { ["-o", $0] }
         return args
     }
 
@@ -124,13 +143,15 @@ public enum BuildArgs {
     }
 
     /// A tests build also links Swift Testing, found in the guest's own `Frameworks/` at run time.
-    public static func link(objects: [String], output: String, env: BuildEnvironment, mode: BuildMode = .app) -> [String] {
+    public static func link(objects: [String], output: String, env: BuildEnvironment, mode: BuildMode = .app,
+                            options: BuildOptions = .none) -> [String] {
+        let env = options.environment(env)
         let testing = mode.isTests ? env.testingFrameworksPath.map {
             ["-F", $0, "-framework", "Testing", "-rpath", "@executable_path/Frameworks"]
         } ?? [] : []
         return ["-arch", "arm64", "-platform_version", env.linkPlatform, env.minOS, env.sdkVersion,
          "-syslibroot", env.sdk, "-L\(env.sdk)/usr/lib/swift", "-rpath", "/usr/lib/swift"]
-            + objects + testing + ["-lSystem", env.clangRuntime, "-fixup_chains",
+            + objects + testing + options.linkFlags + ["-lSystem", env.clangRuntime, "-fixup_chains",
          "-headerpad_max_install_names", "-adhoc_codesign", "-o", output]
     }
 }
