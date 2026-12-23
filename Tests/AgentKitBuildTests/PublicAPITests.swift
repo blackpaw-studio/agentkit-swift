@@ -60,6 +60,24 @@ import Testing
             == BuildArgs.link(objects: ["/a.o"], output: "/a", env: environment, mode: .app))
     }
 
+    /// A host that compiles with threads plans one object per source the mode keeps.
+    @Test func outputsForTheSourcesAModeCompiles() throws {
+        let environment = BuildEnvironment(
+            triple: "arm64-apple-ios18.0", sdk: "/sdk", resourceDir: "/r", moduleCachePath: "/m", pluginServerPath: "/p",
+            pluginPath: "/p", linkPlatform: "2", minOS: "18.0", sdkVersion: "27.2", clangRuntime: "/c",
+            testingFrameworksPath: "/testing")
+        let app = ["/p/App.swift", "/p/Model.swift"], test = "/p/Tests/ModelTests.swift"
+        let sources = [app[0], test, app[1]].map { URL(fileURLWithPath: $0) }
+        for (mode, kept) in [(BuildMode.app, app), (.tests, [app[0], test, app[1]])] {
+            let compiled = sources.filter(mode.compiles)
+            #expect(compiled.map(\.path) == kept)
+            let outputs = compiled.indices.map { "/o/\($0).o" }
+            let args = try BuildArgs.frontend(sources: sources, moduleName: "M", env: environment, outputs: outputs,
+                                              mode: mode, options: BuildOptions(threads: 2))
+            #expect(args.suffix(outputs.count * 2) == outputs.flatMap { ["-o", $0] }[...])
+        }
+    }
+
     @Test func buildOptions() throws {
         let environment = BuildEnvironment(
             triple: "arm64-apple-ios18.0", sdk: "/sdk", resourceDir: "/r", moduleCachePath: "/m", pluginServerPath: "/p",

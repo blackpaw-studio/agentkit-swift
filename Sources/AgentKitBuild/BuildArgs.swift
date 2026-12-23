@@ -78,7 +78,8 @@ public enum BuildArgs {
                      extraFlags: extraFlags, settings: settings, mode: mode, options: options)
     }
 
-    /// `outputs` is one object, or one per compiled source when `options.threads` is set.
+    /// `outputs` is one object, or, when `options.threads` is above zero, one for each source `mode.compiles` keeps, in
+    /// the order of `sources`.
     public static func frontend(sources: [URL], moduleName: String, env: BuildEnvironment,
                                 outputs: [String], importPaths: [String] = [], extraFlags: [String] = [],
                                 settings: BuildSettings = .default, mode: BuildMode = .app,
