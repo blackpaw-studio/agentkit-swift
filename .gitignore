@@ -4,3 +4,4 @@
 xcuserdata/
 .DS_Store
 __pycache__/
+Samples/*/Package.resolved
