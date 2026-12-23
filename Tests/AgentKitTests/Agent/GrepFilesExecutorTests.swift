@@ -63,12 +63,38 @@ private func call(_ pattern: String, file: String? = nil) -> ToolCall {
         #expect(await exec.run(call("View")).effect == .none)
     }
 
-    @Test func cancellingTheRunStopsTheSearchWithAnErrorResult() async throws {
-        let (exec, store, project) = try makeExecutor()
-        try store.assetStore(for: project.id).write(name: "big.json", data: Data(String(repeating: "needle\n", count: 1_000).utf8))
-        let task = Task { await exec.run(call("needle")) }
+    /// The task cancels itself first, so no scheduling can let a search win. The unknown file would be an error of its
+    /// own if anything searched.
+    @Test func aRunAlreadyCancelledReturnsTheCancelledResultWithoutSearching() async throws {
+        let (exec, _, _) = try makeExecutor()
+        let out = await Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return await exec.run(call("x", file: "Nope.swift"))
+        }.value
+        #expect(out.isError)
+        #expect(out.text == GrepFiles.cancelledMessage)
+    }
+
+    /// The search is held until its own task is cancelled. Cancelling the run can come before `grep` has installed its
+    /// handler, which then forwards it on installation, so the search can't be released by the test itself.
+    @Test func cancellingTheRunStopsASearchUnderWayWithAnErrorResult() async throws {
+        let (exec, _, _) = try makeExecutor()
+        let (started, didStart) = AsyncStream.makeStream(of: Void.self)
+        let (released, didRelease) = AsyncStream.makeStream(of: Bool.self)
+        let task = Task {
+            try await exec.grep(GrepQuery(pattern: "View", file: nil, isRegex: false, maxResults: 50)) {
+                didStart.yield()
+                // Only reached if cancellation isn't forwarded: the test then fails instead of hanging.
+                let deadline = ContinuousClock.now + .seconds(10)
+                while !Task.isCancelled, ContinuousClock.now < deadline { sched_yield() }
+                didRelease.yield(Task.isCancelled)
+            }
+        }
+        for await _ in started { break }
         task.cancel()
-        let out = await task.value
+        let out = try await task.value
+        var release = released.makeAsyncIterator()
+        #expect(await release.next() == true, "cancelling the run never reached the search's task")
         #expect(out.isError)
         #expect(out.text == GrepFiles.cancelledMessage)
     }
