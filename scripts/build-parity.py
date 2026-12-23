@@ -17,8 +17,9 @@ Reports, in order:
 The `stays` rows are then printed with their notes, to be read: they are what the other reports take on trust.
 Exit status: 0 if no report lists anything, 1 if one does, 2 if the comparison couldn't run.
 
-In report 1, Appwright needs a row for every file. Ouroboros needs one for each non-Swift file that isn't here byte for
-byte; its Swift is covered by reports 3 and 4, and report 5 is Appwright's only.
+In report 1, Appwright needs a row for every file. Ouroboros needs one only for a file that isn't here byte for byte and
+that no other report would miss: one that isn't Swift, or Swift that declares no public type and no test. Report 5 is
+Appwright's only.
 
 docs/agentkitbuild-moved-files.tsv has these columns, separated by tabs:
   source      appwright or ouroboros: which checkout old_path and synced_sha belong to
@@ -83,7 +84,7 @@ class Layout:
     package: str         # the Swift package's directory in that repository
     scopes: tuple        # the directories under it that are being ported
     pinned_indexes: str  # where the SDK index files are, or "" if they aren't compared
-    every_file: bool     # report 1 wants a row for every file, not only non-Swift files that aren't here
+    every_file: bool     # report 1 wants a row for every file, not only those no other report would miss
     reports: tuple
 
 
@@ -292,6 +293,14 @@ def bytes_here(root, rows):
     return {path.read_bytes() for path in paths if path.is_file()}
 
 
+def is_named_elsewhere(path, data):
+    """Whether report 3 or 4 would list something if this file were lost: it declares a public type or a test."""
+    if not path.endswith(".swift"):
+        return False
+    declared = declarations(decoded(data))
+    return bool(declared.types or declared.tests or declared.candidates)
+
+
 def unaccounted(checkout, root, layout, files, rows, all_rows):
     """Report 1: files no row covers, new paths that aren't here, and new paths two rows share."""
     mapped = {row.path for row in rows if not row.part}
@@ -300,8 +309,8 @@ def unaccounted(checkout, root, layout, files, rows, all_rows):
         found = sorted(loose)
     else:
         here = bytes_here(root, all_rows)
-        others = {path: blob for path, blob in loose.items() if not path.endswith(".swift")}
-        found = sorted(path for path, data in contents(checkout, others).items() if data not in here)
+        found = sorted(path for path, data in contents(checkout, loose).items()
+                       if data not in here and not is_named_elsewhere(path, data))
     found += [f"{row.old} -> {row.new or '(no new path)'} (not here)" for row in rows
               if row.status != "stays" and not (row.new and (root / row.new).is_file())]
     users = collections.defaultdict(list)

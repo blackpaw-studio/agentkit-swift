@@ -354,6 +354,25 @@ class OuroborosTests(Fixture):
         self.commit({memlog: "int memlog_2;"})
         self.assertEqual(self.run_source(), {2: [f"{memlog} -> {here}"]})
 
+    def test_lists_swift_files_that_no_other_report_would_miss(self):
+        self.source()
+        record, helper = "Sources/EditRunKit/Isolation/Record.swift", "Tests/EditRunKitTests/Support/Helper.swift"
+        self.commit({record: "struct Record {}\nextension Reload { public func record() {} }",
+                     helper: "func makeReload() {}",
+                     "Sources/EditRunKit/Log.swift": "enum Log {}",
+                     "Tests/EditRunKitTests/LogTests.swift": "@Suite struct LogTests { @Test func logs() {} }"})
+        self.write(self.root, {"Sources/AgentKitBuild/Support/Log.swift": "enum Log {}"})
+        reports = self.run_source()
+        self.assertEqual(reports, {1: sorted([*self.C_FILES, record, helper]), 4: ["LogTests.logs"]})
+
+    def test_a_row_accounts_for_a_swift_file(self):
+        here, helper = "Sources/AgentKitBuild/Record.swift", "Tests/EditRunKitTests/Helper.swift"
+        record = "Sources/EditRunKit/Record.swift"
+        self.source(ours={here: "struct Record { let id = 0 }"})
+        sha = self.commit({record: "struct Record {}", helper: "func makeReload() {}"})
+        self.write_map([adapted(record, here, sha, "ouroboros"), stay(helper, sha, "ouroboros")])
+        self.assertEqual(self.run_source(), {1: list(self.C_FILES)})
+
     def test_each_run_reads_only_its_own_rows(self):
         sha = self.port()
         other = stay("Sources/GuestCapture/osw_memlog.c", sha, "ouroboros", "another app")

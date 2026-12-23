@@ -1,0 +1,15 @@
+old_key	new_key	app_arg	arg_map	status
+An SDK per project				stays
+Appwright's runtime extension is missing. Use an installer or signer that keeps app extensions, then reinstall Appwright. Appwright can't run inside LiveContainer.				stays
+Each project keeps its SDK. Change it in the project's Build Settings.				stays
+Install more than one iOS SDK and choose which one new projects use.				stays
+Live Previews				stays
+Open it in %@, or save it to Files and open it from there. %@ signs and installs it. The installed app keeps its own data, separate from Appwright, and doesn't get agent screenshots or crash capture.				stays
+See your #Preview blocks update as you type. Errors list in the preview; tap one to jump to the line. Previews pause while the agent works and refresh when it's done.				stays
+Several iOS SDKs				stays
+Tests				stays
+The iOS 27.3 SDK is ready to download.				stays
+Version 1.0 (53)				stays
+Version 1.0 (56)				stays
+Write Swift Testing tests in a Tests folder and run them on your iPhone. The agent can run them too.				stays
+iOS 27.3				stays
