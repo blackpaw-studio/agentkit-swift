@@ -28,6 +28,7 @@ ENGLISH_PLURAL_FILES = (
     "Sources/AgentKit/Agent/FileHistoryCompactor.swift",
     "Sources/AgentKit/Web/PageSlicer.swift",
     "Sources/AgentKit/Attachments/AttachmentName.swift",  # a file name's suffix, not a plural
+    "Sources/AgentKitBuild/Localization/StringsCatalogCompiler.swift",  # a format specifier's position, not a plural
 )
 
 # Calls whose first unlabeled argument is text the user reads. Those after "Text" have no `bundle:` parameter.

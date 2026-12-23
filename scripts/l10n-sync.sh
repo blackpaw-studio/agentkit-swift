@@ -7,11 +7,12 @@
 # The keys come from the compiler's .stringsdata files. Both macOS and the iOS simulator are built, so strings inside
 # `#if os(iOS)` and `#elseif canImport(AppKit)` are both seen. These are Xcode builds: on a shared host run this under
 # its heavy-job queue. Build output stays in .build/l10n for the next run.
+# They build the tests too: that is the only way to reach AgentKitBuild, which no product has yet.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd "$ROOT"
-TARGETS=(AgentKit AgentKitUI AgentActivityModel)
+TARGETS=(AgentKit AgentKitBuild AgentKitUI AgentActivityModel)
 DERIVED="$ROOT/.build/l10n"
 
 check=0
@@ -26,7 +27,7 @@ trap 'rm -rf "$WORK"' EXIT
 
 for platform in "macOS" "iOS Simulator"; do
   echo "l10n-sync: building for $platform" >&2
-  xcodebuild build -quiet -scheme AgentKit-Package -destination "generic/platform=$platform" \
+  xcodebuild build-for-testing -quiet -scheme AgentKit-Package -destination "generic/platform=$platform" \
     -derivedDataPath "$DERIVED" ARCHS=arm64 SWIFT_EMIT_LOC_STRINGS=YES >"$WORK/build.log" 2>&1 \
     || { cat "$WORK/build.log" >&2; exit 1; }
 done
