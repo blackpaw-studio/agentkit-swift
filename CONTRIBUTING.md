@@ -32,7 +32,7 @@ xcodebuild build-for-testing -quiet -scheme AgentKit-Package \
 
 Text a user reads is localizable. Text sent to a model stays English. The rules are in
 [docs/localization.md](docs/localization.md). When you add or remove localized text, run `scripts/l10n-sync.sh` to
-update the String Catalogs.
+update the String Catalogs, and delete any keys it reports as stale.
 
 ## Tests
 
