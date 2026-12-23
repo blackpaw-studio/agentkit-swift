@@ -58,11 +58,7 @@ public struct ProjectStore {
         let trimmed = try Self.validName(name)
         let files = files ?? template.files
         guard !files.isEmpty else { throw ProjectStoreError.noFiles }
-        var accepted: [String] = []
-        for file in files {
-            try checkFileName(file.name, existing: accepted)
-            accepted.append(file.name)
-        }
+        let accepted = try checkFileNames(files.map(\.name))
         let id = makeUUID()
         let project = Project(id: id, name: trimmed, displayName: trimmed,
                               bundleID: Self.bundleID(for: id),
@@ -139,19 +135,25 @@ public struct ProjectStore {
     public func load(_ id: UUID) throws -> Project {
         var project = try readManifest(in: directory(id))
         let onDisk = try swiftFiles(in: directory(id))
-        var order = project.fileOrder.filter(onDisk.contains)
-        order += onDisk.filter { !order.contains($0) }.sorted()
+        let order = Self.reconciled(project.fileOrder, with: onDisk)
         let assets = assetStore(for: id)
         assets.purgeTemp(now: now())
         let assetsOnDisk = assets.list().map(\.name)
-        var assetOrder = project.assetOrder.filter(assetsOnDisk.contains)
-        assetOrder += assetsOnDisk.filter { !assetOrder.contains($0) }.sorted()
+        let assetOrder = Self.reconciled(project.assetOrder, with: assetsOnDisk)
         if order != project.fileOrder || assetOrder != project.assetOrder {
             project.fileOrder = order
             project.assetOrder = assetOrder
             try saveManifest(project)
         }
         return project
+    }
+
+    /// `order` without the names that are gone, then the new ones sorted.
+    private static func reconciled(_ order: [String], with onDisk: [String]) -> [String] {
+        let present = Set(onDisk)
+        let kept = order.filter(present.contains)
+        let listed = Set(kept)
+        return kept + onDisk.filter { !listed.contains($0) }.sorted()
     }
 
     /// The project's `Assets/` folder. Writes and deletes through it keep `project.json`'s `assetOrder` current.
@@ -359,19 +361,16 @@ public struct ProjectStore {
     /// manifest last with the new order. Every name is validated first, so nothing is touched if one is bad.
     @discardableResult
     public func replaceSources(of id: UUID, with sources: [(name: String, contents: String)]) throws -> Project {
-        var accepted: [String] = []
-        for source in sources {
-            try checkFileName(source.name, existing: accepted)
-            accepted.append(source.name)
-        }
+        let accepted = try checkFileNames(sources.map(\.name))
         var project = try readManifest(in: directory(id))
         let dir = directory(id)
         // On a case-insensitive volume a write keeps an existing file's spelling, and the stale pass below would
         // then delete it as "not listed". Give such a file the requested spelling first (via a temp name, since a
         // case-only move can collide with itself).
         let existing = try swiftFiles(in: dir)
-        for source in sources where !existing.contains(source.name) {
-            guard let other = existing.first(where: { $0.caseInsensitiveCompare(source.name) == .orderedSame }) else { continue }
+        let spelled = Set(existing), caseless = CaseInsensitiveNames(existing)
+        for source in sources where !spelled.contains(source.name) {
+            guard let other = caseless.firstMatch(source.name) else { continue }
             let temp = dir.appendingPathComponent(".replace-\(UUID().uuidString).tmp")
             try FileManager.default.moveItem(at: dir.appendingPathComponent(other), to: temp)
             try FileManager.default.moveItem(at: temp, to: dir.appendingPathComponent(source.name))
@@ -379,7 +378,8 @@ public struct ProjectStore {
         for source in sources {
             try Data(source.contents.utf8).write(to: dir.appendingPathComponent(source.name), options: .atomic)
         }
-        for stale in try swiftFiles(in: dir) where !accepted.contains(stale) {
+        let listed = Set(accepted)
+        for stale in try swiftFiles(in: dir) where !listed.contains(stale) {
             try FileManager.default.removeItem(at: dir.appendingPathComponent(stale))
         }
         project.fileOrder = accepted
@@ -474,6 +474,20 @@ public struct ProjectStore {
     /// `validateFileName` with this store's reserved names.
     func checkFileName(_ name: String, existing: [String]) throws {
         try Self.validateFileName(name, existing: existing, reserved: reservedFileNames)
+    }
+
+    /// Checks names in order, each against the ones before it, and returns them.
+    func checkFileNames(_ names: [String]) throws -> [String] {
+        var earlier = CaseInsensitiveNames()
+        for name in names { try checkFileName(name, addingTo: &earlier) }
+        return names
+    }
+
+    /// `checkFileName(_:existing:)` for a caller that collects many names: refuses `name` if `earlier` has it, else adds it.
+    func checkFileName(_ name: String, addingTo earlier: inout CaseInsensitiveNames) throws {
+        try checkFileName(name, existing: [])
+        guard earlier.firstMatch(name) == nil else { throw ProjectStoreError.duplicateFileName(name) }
+        earlier.insert(name)
     }
 
     /// Parses an app or `Tests/` path the way this store does, reserved names included.
