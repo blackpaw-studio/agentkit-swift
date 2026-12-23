@@ -254,7 +254,7 @@ public final class AgentChat {
         next.buildSettings = settings
 
         let before = try currentFiles()
-        let changes = FileHashes.changes(baseline: next.baselineHashes, current: before.hashes)
+        let changes = before.changes(since: next.baselineHashes)
         // Numbers come from both the thread's counter and the folder, so manual checkpoints never collide with agent ones.
         let (afterLast, lastOverflow) = (snapshots.latest() ?? -1).addingReportingOverflow(1)
         let snapshotNumber = max(next.nextSnapshot, afterLast)
@@ -311,7 +311,7 @@ public final class AgentChat {
         // Edits made since the crash follow the last message the way `send` reports them; a message of the model's own
         // needs a user message after it.
         let files = try currentFiles()
-        let edits = FileHashes.changes(baseline: next.baselineHashes, current: files.hashes)
+        let edits = files.changes(since: next.baselineHashes)
         let note = AgentChatMessage.userChangeNote(for: edits, order: files.order)
         if next.messages.last?.role == .assistant {
             next = next.appendingUserText([Self.continueNote, note].compactMap { $0 }.joined(separator: "\n\n"))
@@ -486,7 +486,7 @@ public final class AgentChat {
         let files = try currentFiles()
         var content: [ContentBlock] = [.toolResult(
             toolUseID: batch.toolUseID, text: batch.resultText(for: answers), isError: false)]
-        let edits = FileHashes.changes(baseline: next.baselineHashes, current: files.hashes)
+        let edits = files.changes(since: next.baselineHashes)
         if let note = AgentChatMessage.userChangeNote(for: edits, order: files.order) { content.append(.text(note)) }
         next.messages.append(AgentMessage(role: .user, content: content))
         next.baselineHashes = files.hashes
@@ -843,12 +843,7 @@ public final class AgentChat {
         do { try archive.writeActiveMeta(meta); activeMeta = meta } catch { persistError = error.localizedDescription }
     }
 
-    private func currentFiles() throws -> (order: [String], hashes: [String: String]) {
-        let order = try store.load(projectID).fileOrder
-        var contents: [String: String] = [:]
-        for name in order { contents[name] = try store.read(file: name, in: projectID) }
-        return (order, FileHashes.compute(contents))
-    }
+    private func currentFiles() throws -> AgentChatFiles { try AgentChatFiles(store: store, projectID: projectID) }
 
     /// The input side of the most recent turn: the context the next request starts from.
     private static func contextTokens(in log: [AgentLogEntry]) -> Int? {
