@@ -1,0 +1,173 @@
+"""Fixture tests for scripts/check-layering.sh."""
+
+import json
+import pathlib
+import subprocess
+import tempfile
+import unittest
+
+SCRIPT = pathlib.Path(__file__).resolve().parents[1] / "check-layering.sh"
+LOWER = ("AgentActivityModel", "AgentKit", "AgentKitUI")
+HIGHER = ("AgentKitBuild", "AgentKitGuestCapture")
+TODAY = {"AgentActivityModel": [], "AgentKit": ["AgentActivityModel"], "AgentKitUI": ["AgentKit"]}
+WITH_NEW_TARGETS = {**TODAY, "AgentKitBuild": ["AgentKit", "AgentActivityModel"], "AgentKitGuestCapture": []}
+
+
+def manifest(targets, products=("AgentKit", "AgentKitUI")):
+    """The parts of `swift package dump-package` output the check reads."""
+    return {
+        "products": [{"name": name, "type": {"library": ["automatic"]}} for name in products],
+        "targets": [{"name": name, "dependencies": [{"byName": [dependency, None]} for dependency in dependencies]}
+                    for name, dependencies in targets.items()],
+    }
+
+
+class LayeringCase(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = pathlib.Path(temporary.name)
+
+    def write(self, path, text):
+        file = self.root / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(text, encoding="utf-8")
+
+    def check(self, targets=TODAY, **options):
+        self.write("manifest.json", json.dumps(manifest(targets, **options)))
+        return self.run_script("--manifest", str(self.root / "manifest.json"))
+
+    def run_script(self, *arguments):
+        return subprocess.run(["bash", str(SCRIPT), "--root", str(self.root), *arguments],
+                              capture_output=True, text=True)
+
+    def assertFails(self, result, *mentions):
+        self.assertEqual(result.returncode, 1, result.stderr)
+        for mention in mentions:
+            self.assertIn(mention, result.stdout + result.stderr)
+
+    def assertPasses(self, result):
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+class DependencyTests(LayeringCase):
+    def test_passes_before_the_new_targets_exist(self):
+        self.assertPasses(self.check())
+
+    def test_passes_with_the_new_targets_layered_correctly(self):
+        self.assertPasses(self.check(WITH_NEW_TARGETS))
+
+    def test_lower_targets_never_depend_on_the_higher_ones(self):
+        targets = {**WITH_NEW_TARGETS, **{lower: [*TODAY[lower], *HIGHER] for lower in LOWER}}
+        self.assertFails(self.check(targets),
+                         *(f"target {lower} depends on {higher}" for lower in LOWER for higher in HIGHER))
+
+    def test_agentkit_and_the_activity_model_never_depend_on_the_ui(self):
+        targets = {**TODAY, "AgentActivityModel": ["AgentKitUI"], "AgentKit": ["AgentKitUI"]}
+        self.assertFails(self.check(targets), "target AgentActivityModel depends on AgentKitUI",
+                         "target AgentKit depends on AgentKitUI")
+
+    def test_build_never_depends_on_the_ui_or_the_guest_capture(self):
+        targets = {**WITH_NEW_TARGETS, "AgentKitBuild": ["AgentKit", "AgentKitUI", "AgentKitGuestCapture"]}
+        self.assertFails(self.check(targets), "target AgentKitBuild depends on AgentKitUI",
+                         "target AgentKitBuild depends on AgentKitGuestCapture")
+
+    def test_a_dependency_through_another_target_counts(self):
+        targets = {**WITH_NEW_TARGETS, "AgentKit": ["Helper"], "Helper": ["AgentKitBuild"]}
+        self.assertFails(self.check(targets), "AgentKit", "AgentKitBuild")
+
+    def test_the_ui_library_product_is_required(self):
+        self.assertFails(self.check(products=("AgentKit",)), "AgentKitUI library product")
+
+    def test_a_lower_target_that_vanishes_is_reported(self):
+        targets = {name: [] for name in TODAY if name != "AgentKit"}
+        self.assertFails(self.check(targets), "no target AgentKit")
+
+    def test_reads_the_manifest_swiftpm_dumps(self):
+        self.write("Package.swift", """// swift-tools-version: 6.0
+import PackageDescription
+let package = Package(
+    name: "Fixture",
+    products: [.library(name: "AgentKitUI", targets: ["AgentKitUI"])],
+    targets: [
+        .target(name: "AgentActivityModel"),
+        .target(name: "AgentKitGuestCapture"),
+        .target(name: "AgentKit", dependencies: [.target(name: "AgentKitGuestCapture")]),
+        .target(name: "AgentKitUI", dependencies: ["AgentKit"]),
+    ]
+)
+""")
+        self.assertFails(self.run_script(), "target AgentKit depends on AgentKitGuestCapture")
+
+
+class ImportTests(LayeringCase):
+    FORMS = (
+        "import {0}",
+        "  import {0}  // why",
+        "public import {0}",
+        "package import {0}",
+        "internal import {0}",
+        "fileprivate import {0}",
+        "private import {0}",
+        "@testable import {0}",
+        "@_exported import {0}",
+        "@_exported public import {0}",
+        "@preconcurrency internal import {0}",
+        "@_implementationOnly import {0}",
+        "@_spi(Testing) import {0}",
+        "@testable\nimport {0}",
+        "import struct {0}.Thing",
+        "@preconcurrency public import class {0}.Thing",
+        "import Foundation; import {0}",
+        "/* note */ import {0}",
+    )
+
+    def source(self, target, text, name="File"):
+        self.write(f"Sources/{target}/Nested/{name}.swift", f"import Foundation\n{text}\n")
+
+    def test_catches_every_form_of_import(self):
+        for number, form in enumerate(self.FORMS):
+            self.source("AgentKit", form.format("AgentKitBuild"), name=f"Form{number}")
+        result = self.check(WITH_NEW_TARGETS)
+        self.assertFails(result, "AgentKit sources import AgentKitBuild")
+        for number, form in enumerate(self.FORMS):
+            with self.subTest(form):
+                self.assertIn(f"Sources/AgentKit/Nested/Form{number}.swift:", result.stdout)
+
+    def test_each_forbidden_import_is_caught(self):
+        forbidden = {lower: HIGHER for lower in LOWER}
+        forbidden["AgentKit"] = forbidden["AgentActivityModel"] = (*HIGHER, "AgentKitUI")
+        forbidden["AgentKitBuild"] = ("AgentKitUI", "AgentKitGuestCapture")
+        for target, modules in forbidden.items():
+            for module in modules:
+                self.source(target, f"import {module}", name=module)
+        self.assertFails(self.check(WITH_NEW_TARGETS), *(
+            f"{target} sources import {module}" for target, modules in forbidden.items() for module in modules))
+
+    def test_sources_are_checked_before_the_manifest_declares_them(self):
+        self.source("AgentKitBuild", "import AgentKitUI")
+        self.assertFails(self.check(), "AgentKitBuild sources import AgentKitUI")
+
+    def test_follows_a_targets_custom_path(self):
+        self.write("Elsewhere/File.swift", "import AgentKitBuild\n")
+        dumped = manifest(WITH_NEW_TARGETS)
+        next(t for t in dumped["targets"] if t["name"] == "AgentKit")["path"] = "Elsewhere"
+        self.write("manifest.json", json.dumps(dumped))
+        self.assertFails(self.run_script("--manifest", str(self.root / "manifest.json")), "Elsewhere/File.swift")
+
+    def test_ignores_what_is_not_an_import(self):
+        self.source("AgentKit", "\n".join((
+            "// import AgentKitBuild",
+            "/// `import AgentKitBuild` adds the compiler.",
+            "#if canImport(AgentKitBuild)",
+            "#endif",
+            "import AgentKitBuilder",
+            'let template = "import SwiftUI"',
+        )))
+        self.source("AgentKitUI", "import AgentKit")
+        self.source("AgentKitBuild", "public import AgentKit")
+        self.assertPasses(self.check(WITH_NEW_TARGETS))
+
+
+if __name__ == "__main__":
+    unittest.main()
