@@ -42,7 +42,7 @@ public enum ChatTitle {
                 }.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
                 return text.isEmpty ? nil : text
             }.first
-        let detail = first.outcomeDetail.map { AgentUnrunnableBuild.detail(in: $0) ?? $0 }
+        let detail = first.outcomeDetail.map { AgentUnrunnableBuild.shown($0, outcome: first.outcome) }
         return String((lastText ?? detail ?? "").prefix(summaryLimit))
     }
 

@@ -14,4 +14,10 @@ public enum AgentUnrunnableBuild {
     public static func detail(in reason: String) -> String? {
         reason.hasPrefix(mark) ? String(reason.dropFirst(mark.count)) : nil
     }
+
+    /// A saved outcome detail as the user reads it: unmarked for an unavailable build, else untouched, since another
+    /// outcome's detail (a provider's error body) isn't ours to edit.
+    static func shown(_ detail: String, outcome label: String) -> String {
+        label == "build_unavailable" ? self.detail(in: detail) ?? detail : detail
+    }
 }

@@ -117,6 +117,17 @@ import Foundation
         #expect(saved.detail == summary.detail)
     }
 
+    @Test func anOrdinaryUnavailableBuildStillSaysTheCompilerCouldNotRun() {
+        let summary = AgentOutcomeSummary(.buildUnavailable("Restart the app."), caps: caps)
+        #expect(summary.title == "Couldn't Build")
+        #expect(summary.message == "The compiler couldn't run, so the agent stopped.")
+    }
+
+    @Test func anotherOutcomesSavedDetailKeepsTheMark() {
+        let detail = AgentUnrunnableBuild.reason("quoted by the provider")
+        #expect(AgentRequestOutcome(label: "api_error", detail: detail, caps: caps).detail == detail)
+    }
+
     @Test func turnLimitNamesTheCap() {
         #expect(AgentOutcomeSummary(.turnLimit, caps: caps).message.contains("40"))
     }
