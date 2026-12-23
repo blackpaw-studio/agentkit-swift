@@ -85,7 +85,7 @@ public enum BuildArgs {
                                 options: BuildOptions = .none) throws -> [String] {
         let sources = sources.filter(mode.compiles)
         guard !sources.isEmpty else { throw BuildArgsError.noSources }
-        let expectedOutputs = options.threads == nil ? 1 : sources.count
+        let expectedOutputs = options.codegenThreads == nil ? 1 : sources.count
         guard outputs.count == expectedOutputs else {
             throw BuildArgsError.outputCount(expected: expectedOutputs, got: outputs.count)
         }

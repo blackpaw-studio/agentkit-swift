@@ -1,7 +1,7 @@
 import AgentKit
+import AgentKitBuild
 import Foundation
 import Testing
-@testable import AgentKitBuild
 
 /// Extra compile and link inputs for a library built against an app's own frameworks.
 @Suite struct BuildOptionsTests {
@@ -88,6 +88,40 @@ import Testing
         #expect(Array(linked[at...(at + 3)]) == ["-platform_version", "ios-simulator", "99.0", "27.2"])
     }
 
+    private func environment(triple: String, minOS: String) -> BuildEnvironment {
+        BuildEnvironment(triple: triple, sdk: env.sdk, resourceDir: env.resourceDir, moduleCachePath: env.moduleCachePath,
+                         pluginServerPath: env.pluginServerPath, pluginPath: env.pluginPath,
+                         linkPlatform: env.linkPlatform, minOS: minOS, sdkVersion: env.sdkVersion,
+                         clangRuntime: env.clangRuntime)
+    }
+
+    private func target(_ environment: BuildEnvironment, minOS: String) throws -> [String] {
+        values(after: "-target", in: try BuildArgs.frontend(
+            sources: sources, moduleName: "Edit1", env: environment, output: "o", options: BuildOptions(minOS: minOS)))
+    }
+
+    /// The triple can write the version another way than `minOS` does; compile and link still have to agree.
+    @Test(arguments: [
+        ("arm64-apple-ios18", "18.0", "26.0", "arm64-apple-ios26.0"),
+        ("arm64-apple-ios18.0.0-simulator", "18.0", "26.0", "arm64-apple-ios26.0-simulator"),
+        ("arm64-apple-ios17.4-macabi", "18.0", "26.0", "arm64-apple-ios26.0-macabi"),
+        ("arm64-apple-ios17.0", "18.0", "18.0", "arm64-apple-ios18.0"),
+    ])
+    func aMinOSOverrideReplacesWhateverVersionTheTripleHolds(
+        triple: String, environmentMinOS: String, minOS: String, expected: String
+    ) throws {
+        #expect(try target(environment(triple: triple, minOS: environmentMinOS), minOS: minOS) == [expected])
+    }
+
+    @Test(arguments: ["arm64-apple-ios", "arm64-apple-ios-simulator", "arm64-apple-macosx14.0", "arm64-apple", "t"])
+    func aTripleWithoutAnIOSVersionIsLeftAlone(triple: String) throws {
+        let environment = environment(triple: triple, minOS: "18.0")
+        #expect(try target(environment, minOS: "26.0") == [triple])
+        let linked = BuildArgs.link(objects: ["o"], output: "x", env: environment, options: BuildOptions(minOS: "26.0"))
+        #expect(values(after: "-platform_version", in: linked) == ["ios-simulator"])
+        #expect(linked.contains("26.0"))
+    }
+
     @Test func aMinOSOverrideKeepsSwiftTesting() throws {
         let testing = BuildEnvironment(
             triple: env.triple, sdk: env.sdk, resourceDir: env.resourceDir, moduleCachePath: env.moduleCachePath,
@@ -117,6 +151,20 @@ import Testing
 
         #expect(values(after: "-num-threads", in: args) == ["4"])
         #expect(values(after: "-o", in: args) == ["/o/0.o", "/o/1.o"])
+    }
+
+    /// The compiler takes 0 threads as no multithreading and writes only the first object.
+    @Test(arguments: [0, -1]) func zeroOrFewerThreadsAreNoThreads(threads: Int) throws {
+        let options = BuildOptions(threads: threads)
+        let args = try BuildArgs.frontend(sources: sources, moduleName: "Edit1", env: env, outputs: ["/o/Edit1.o"],
+                                          options: options)
+
+        #expect(values(after: "-o", in: args) == ["/o/Edit1.o"])
+        #expect(!args.contains("-num-threads"))
+        #expect(throws: BuildArgsError.outputCount(expected: 1, got: 2)) {
+            try BuildArgs.frontend(sources: sources, moduleName: "Edit1", env: env, outputs: ["/o/0.o", "/o/1.o"],
+                                   options: options)
+        }
     }
 
     /// An app build leaves `Tests/` out, and the outputs are counted over what it does compile.
