@@ -104,6 +104,30 @@ import Foundation
         #expect(AgentOutcomeSummary(.buildUnavailable("Restart the app."), caps: caps).detail == "Restart the app.")
     }
 
+    @Test func aBuildThatCompiledButCouldNotBeLoadedDoesNotBlameTheCompiler() {
+        let reason = AgentUnrunnableBuild.reason("dlopen failed: code signature invalid")
+        let summary = AgentOutcomeSummary(.buildUnavailable(reason), caps: caps)
+
+        #expect(summary.title == "Couldn't Load")
+        #expect(summary.message.contains("compiled"))
+        #expect(summary.detail == "dlopen failed: code signature invalid")
+
+        let saved = AgentRequestOutcome(label: "build_unavailable", detail: reason, caps: caps)
+        #expect(saved.title == summary.title)
+        #expect(saved.detail == summary.detail)
+    }
+
+    @Test func anOrdinaryUnavailableBuildStillSaysTheCompilerCouldNotRun() {
+        let summary = AgentOutcomeSummary(.buildUnavailable("Restart the app."), caps: caps)
+        #expect(summary.title == "Couldn't Build")
+        #expect(summary.message == "The compiler couldn't run, so the agent stopped.")
+    }
+
+    @Test func anotherOutcomesSavedDetailKeepsTheMark() {
+        let detail = AgentUnrunnableBuild.reason("quoted by the provider")
+        #expect(AgentRequestOutcome(label: "api_error", detail: detail, caps: caps).detail == detail)
+    }
+
     @Test func turnLimitNamesTheCap() {
         #expect(AgentOutcomeSummary(.turnLimit, caps: caps).message.contains("40"))
     }
