@@ -84,6 +84,7 @@ extension AgentRunner {
                 }
                 phase = tool == .build ? .building : .tool(name: call.name)
                 let outcome = await perform(tool)
+                if !outcome.ownEdits.isEmpty { onOwnEdits?(outcome.ownEdits, call.id == calls.last?.id) }
                 pendingResults.append(.toolResult(toolUseID: call.id, text: outcome.text, isError: outcome.isError,
                                                   attachment: outcome.attachment))
                 if case .viewAttachment(let name) = tool, !outcome.isError {

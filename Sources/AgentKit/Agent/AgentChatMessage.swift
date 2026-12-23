@@ -48,12 +48,19 @@ public enum AgentChatMessage {
         prefix(for: changes, order: order)
     }
 
+    /// The change note `text` starts with, alone; nil when it starts with something else.
+    static func leadingUserChangeNote(in text: String) -> String? {
+        text.hasPrefix(userChangeLead) ? text.components(separatedBy: "\n\n").first : nil
+    }
+
+    private static let userChangeLead = "Files changed by the user since your last turn: "
+
     private static func prefix(for changes: FileHashes.Changes, order: [String]) -> String? {
         guard !changes.isEmpty else { return nil }
         let live = Set(changes.added + changes.modified)
         // A tracked file that isn't listed (a root file) follows the listed ones.
         let names = order.filter(live.contains) + live.subtracting(order).sorted()
             + changes.deleted.sorted().map { "\($0) (deleted)" }
-        return "Files changed by the user since your last turn: " + names.joined(separator: ", ")
+        return userChangeLead + names.joined(separator: ", ")
     }
 }

@@ -151,7 +151,8 @@ public struct AgentThread: Equatable, Sendable {
     public var provider: ModelProvider
     public var messages: [AgentMessage]
     public var requests: [AgentRequestSummary]
-    /// Hashes of the project files at the end of the last request (or undo); nil before the first.
+    /// Hashes of the project files as the model last knew them: as they were when it was last told of the user's changes
+    /// (or of an undo), with its own changes since. What differs is the user's. Nil before the first request.
     public var baselineHashes: [String: String]?
     /// The same for the files in `Tests/`; nil also in threads saved before they were compared. Kept apart because an
     /// earlier version would take a test in `baselineHashes` for a source the user deleted.

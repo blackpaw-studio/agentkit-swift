@@ -324,7 +324,7 @@ private let haiku = "claude-haiku-5-5"
         #expect(!chat.canUndo)
     }
 
-    @Test func theBaselineIsKeptWhenTheFilesCantBeHashedAfterARequest() async throws {
+    @Test func theBaselineHoldsTheAgentsWritesWhenTheFilesCantBeReadAfterARequest() async throws {
         final class Sabotage: AgentBackend, @unchecked Sendable {
             let inner: ScriptedBackend, onCall: (Int) -> Void
             init(_ inner: ScriptedBackend, onCall: @escaping (Int) -> Void) { self.inner = inner; self.onCall = onCall }
@@ -337,15 +337,16 @@ private let haiku = "claude-haiku-5-5"
         var view: URL!
         let (chat, fx) = try makeChat(editRequest(1) + editRequest(2), wrap: { backend in
             Sabotage(backend) { call in
-                // Request 2's last turn: make a project file unreadable so the end-of-request hash fails.
+                // Request 2's last turn: make a project file unreadable, so nothing can be hashed when the request ends.
                 if call == 6 { try? FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: view.path) }
             }
         })
         view = fx.store.directory(fx.project.id).appendingPathComponent("ContentView.swift")
         try await chat.send("a", model: opus)
-        let baseline = try #require(chat.thread?.baselineHashes)
+        var baseline = try #require(chat.thread?.baselineHashes)
         try await chat.send("b", model: opus)
         try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: view.path)
+        baseline["ContentView.swift"] = FileHashes.compute(["ContentView.swift": "// v2"])["ContentView.swift"]
         #expect(chat.thread?.baselineHashes == baseline)
         #expect(chat.thread?.requests.count == 2)
     }
