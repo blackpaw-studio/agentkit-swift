@@ -62,6 +62,12 @@ import Testing
         #expect(prompt.contains("In an exported app, set a UNUserNotificationCenterDelegate if the app must handle taps itself."))
     }
 
+    @Test func theSystemPromptOffersBluetoothLowEnergyInTheForegroundOnly() {
+        #expect(AgentPrompt.system.contains("CoreBluetooth (Bluetooth Low Energy only, in the foreground only; classic Bluetooth accessories aren't covered)"))
+        #expect(GuestFrameworks.permissionPrompts["CoreBluetooth"] == "Bluetooth")
+        #expect(!GuestFrameworks.unavailable.contains("Bluetooth"))
+    }
+
     @Test func pushNotificationsStayUnavailable() {
         #expect(GuestFrameworks.unavailable.contains("push notifications"))
         #expect(AgentPrompt.system.contains("Not available, so don't try them: push notifications"))
@@ -93,7 +99,7 @@ import Testing
     @Test func entitlementGatedFrameworksAreNotOfferedAndTheHardLimitsAreStated() {
         let limits = GuestFrameworks.unavailable
         for framework in ["HealthKit", "HomeKit", "CloudKit"] { #expect(!GuestFrameworks.available.contains(framework)) }
-        for name in ["push notifications", "iCloud", "HealthKit", "HomeKit", "Siri", "Apple Pay", "NFC", "App Groups", "widgets", "CoreBluetooth", "LocalAuthentication", "Photos"] {
+        for name in ["push notifications", "iCloud", "HealthKit", "HomeKit", "Siri", "Apple Pay", "NFC", "App Groups", "widgets", "LocalAuthentication", "Photos"] {
             #expect(limits.contains(name), "\(name) missing from the limits")
         }
         #expect(AgentPrompt.system.contains("Not available"))
