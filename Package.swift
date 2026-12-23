@@ -24,6 +24,12 @@ let package = Package(
         // The agent chat UI. Swift 6 language mode; AgentKit itself stays in v5 and never depends on this target.
         .target(name: "AgentKitUI", dependencies: ["AgentKit"], resources: [.process("Resources")],
                 swiftSettings: [.swiftLanguageMode(.v6)]),
+        // Builds, installs and runs apps on the device. Moved in from Appwright; not a product yet.
+        .target(name: "EditRunKit", dependencies: ["AgentKit", "AgentActivityModel"], resources: [.process("Resources")],
+                swiftSettings: [.swiftLanguageMode(.v5)]),
+        .testTarget(name: "EditRunKitTests", dependencies: ["EditRunKit", "AgentKit", "AgentActivityModel"],
+                    resources: [.copy("Fixtures")],
+                    swiftSettings: [.swiftLanguageMode(.v5)]),
         .testTarget(name: "AgentKitTests", dependencies: ["AgentKit"],
                     resources: [.copy("Fixtures"), .process("Resources")],
                     swiftSettings: [.swiftLanguageMode(.v5)]),
