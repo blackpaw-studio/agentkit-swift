@@ -15,6 +15,7 @@ A project is a folder. ``ProjectStore`` is a value type over a root folder, and 
     Assets/               non-Swift files, kept in the app bundle
     Tests/                test sources, compiled only by a tests build
     Packages.resolved     the pinned Swift packages
+    <root files>          the files the app opted in to, if any
     agent/
         thread.json       the active chat
         notes.md          the agent's notes for the project
@@ -37,9 +38,26 @@ let files = try store.load(project.id).fileOrder
 
 ``ProjectAssetStore`` and ``ProjectAttachmentStore`` are the stores for a project's assets and for the files a user attaches to a chat. Both refuse a path that would leave their folder and never follow a symbolic link.
 
+### Root files
+
+An app can keep a few files of its own at a project's root by listing them in `ProjectStore(root:rootFiles:)`. Each is a ``RootFile``: an exact name, a size cap and whether the agent may edit it. There are none by default.
+
+```swift
+let store = ProjectStore(root: root, rootFiles: [
+    RootFile(name: "Settings.json", maxBytes: 65_536, isAgentEditable: true),
+    RootFile(name: "Cover.png", maxBytes: 4_194_304, isAgentEditable: false),
+])
+```
+
+A name is plain ASCII (letters, digits, `.`, `_`, `-`), doesn't start with a dot, isn't a `.swift` file and isn't something the project folder already holds; ``RootFile/isValidName(_:)`` says whether one qualifies. The initializer stops on a name that doesn't, a repeated or reserved name, or a cap below one byte.
+
+The agent's `read_file`, `write_file`, `edit_file`, `delete_file` and `grep_files` take an editable root file by its exact name, as UTF-8 text within the cap, and their descriptions name those files. `list_files` shows every root file that exists and marks the ones the agent can't edit. Another spelling or case, a path, a symbolic link or a folder is refused. A root file is never a source: it isn't in ``Project/fileOrder`` or in what a build copies.
+
+An app's own prefix, passed to ``AgentChat`` as `prefix:`, gets the same mentions on the file tools it takes unchanged from ``AgentPrefix``.
+
 ### Checkpoints
 
-``AgentChat`` takes a checkpoint of the project before each request, so ``AgentChat/undo()`` can put the files back. ``AgentSnapshotStore`` is what holds them. A checkpoint covers every source file and its order, a copy of `Assets/` and `Packages.resolved`; one that covers settings also holds the project's build settings, approved domains and notes.
+``AgentChat`` takes a checkpoint of the project before each request, so ``AgentChat/undo()`` can put the files back. ``AgentSnapshotStore`` is what holds them. A checkpoint covers every source file and its order, a copy of `Assets/`, `Packages.resolved` and the root files, byte for byte and including which were absent (one taken before a root file was enabled leaves it alone on restore); one that covers settings also holds the project's build settings, approved domains and notes.
 
 There are two kinds, kept apart so that a chat operation never touches the other:
 

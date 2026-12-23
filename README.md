@@ -18,7 +18,7 @@ Add the package at an exact version in `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/blackpaw-studio/agentkit-swift.git", exact: "0.3.0"),
+    .package(url: "https://github.com/blackpaw-studio/agentkit-swift.git", exact: "0.4.0"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [
@@ -94,7 +94,7 @@ func firstRequest(apiKey: String) async throws {
 
 **Providers and bring-your-own-key.** AgentKit ships no key and runs no server. `AgentBackendFactory` builds the backend for a model's provider (Anthropic, OpenAI, DeepSeek, OpenRouter or a custom endpoint), reads only that provider's key, and wraps it in retry with backoff. The host stores the keys, behind `AgentKeyStoring`. A key is only ever sent to its own provider's host.
 
-**Projects.** `ProjectStore` keeps each project as a folder on disk. `AgentSnapshotStore` keeps the checkpoints behind undo and restore.
+**Projects.** `ProjectStore` keeps each project as a folder on disk. `AgentSnapshotStore` keeps the checkpoints behind undo and restore. An app can opt in to a few other files at a project's root with `ProjectStore(root:rootFiles:)`: the agent's file tools take the editable text ones by their exact names, and checkpoints cover them all.
 
 ## Consumers
 

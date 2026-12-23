@@ -69,7 +69,7 @@ user's text; model call sites use `message(for: .model)` and friends.
 
 | Source | Reaches the model through |
 |---|---|
-| `ProjectStoreError`, `ProjectAssetError`, `ProjectAttachmentError` | `ProjectToolExecutor`'s catch |
+| `ProjectStoreError`, `ProjectAssetError`, `ProjectAttachmentError`, `RootFileError` | `ProjectToolExecutor`'s catch |
 | `BuildSettingError`, `BuildSettings.Key.title`, `valueDescription` | `set_build_setting` |
 | `ProjectNotes.Error` | `update_notes` |
 | `ToolInputError` (`AssetPath`, `AssetName`) | Tool validation; the Assets sheet reads the user text |
