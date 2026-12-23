@@ -1,4 +1,5 @@
 import AgentKit
+import os
 
 /// The app that uses this package: the names its links, background tasks, logs and saved keys go by.
 ///
@@ -34,6 +35,9 @@ public struct BuildHost: Sendable, Equatable {
                                       backgroundTaskFallbackPrefix: backgroundTaskFallbackPrefix, logSubsystem: logSubsystem,
                                       webUserAgent: webUserAgent, keychainServicePrefix: keychainServicePrefix)
     }
+
+    /// The only way this target logs, so every line is under the app's own subsystem.
+    func logger(_ category: String) -> Logger { Logger(subsystem: agentIdentity.logSubsystem, category: category) }
 
     /// Which name was refused. The app's developer reads this, not its user.
     public struct InvalidName: Error, Equatable, Sendable, CustomStringConvertible {

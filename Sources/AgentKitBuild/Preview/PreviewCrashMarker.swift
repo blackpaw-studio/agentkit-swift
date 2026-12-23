@@ -18,11 +18,12 @@ public final class PreviewCrashMarker {
     /// More than one when a project closes mid-build and another one's build is turned away as busy.
     private var unfinishedBuilds = 0
     private var isInBackground: Bool
-    private static let log = Logger(subsystem: "studio.blackpaw.appwright", category: "preview-crash-marker")
+    private let log: Logger
 
     /// Pass `isInBackground` when the process was launched into the background.
-    public init(file: URL, isInBackground: Bool = false) {
+    public init(file: URL, host: BuildHost, isInBackground: Bool = false) {
         self.file = file
+        log = host.logger("preview-crash-marker")
         self.isInBackground = isInBackground
         needsResume = FileManager.default.fileExists(atPath: file.path)
     }
@@ -59,7 +60,7 @@ public final class PreviewCrashMarker {
             try write()
         } catch {
             // The build is already running; only a crash during the rest of it would go unnoticed.
-            Self.log.error("couldn't restore the marker: \(error.localizedDescription, privacy: .public)")
+            log.error("couldn't restore the marker: \(error.localizedDescription, privacy: .public)")
         }
     }
 
@@ -104,7 +105,7 @@ public final class PreviewCrashMarker {
             try FileManager.default.removeItem(at: file)
         } catch {
             // Harmless: the next launch starts with previews paused.
-            Self.log.error("couldn't remove the marker: \(error.localizedDescription, privacy: .public)")
+            log.error("couldn't remove the marker: \(error.localizedDescription, privacy: .public)")
         }
     }
 }
