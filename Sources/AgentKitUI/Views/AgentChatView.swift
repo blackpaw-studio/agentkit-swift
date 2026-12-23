@@ -259,7 +259,7 @@ public struct AgentChatView<Toolbar: ToolbarContent, Status: View>: View {
                 String(localized: "This chat is kept in Chats, so you can reopen it and keep going. Your files stay as they are.",
                        bundle: .module)
             case .undo:
-                String(localized: "The files go back to how they were before the last request. Edits you made by hand since then, including changes made in other chats, are lost too.",
+                String(localized: "The files the agent can change go back to how they were before the last request. Edits you made to them by hand since then, including changes made in other chats, are lost too.",
                        bundle: .module)
             }
         }
