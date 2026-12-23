@@ -4,6 +4,8 @@ import Foundation
 
 private let plist = RootFile(name: "Info.plist", maxBytes: 64, isAgentEditable: true)
 private let icon = RootFile(name: "AppIcon.png", maxBytes: 64, isAgentEditable: false)
+private let notes = RootFile(name: "Notes.txt", maxBytes: 64, isAgentEditable: true)
+private let badge = RootFile(name: "Badge.png", maxBytes: 64, isAgentEditable: false)
 private let pixels = Data([0x89, 0x50, 0x00, 0xFF, 0x0A])
 
 private struct Fixture {
@@ -30,14 +32,53 @@ private struct Fixture {
 
 @Suite struct RootFileSnapshotTests {
     @Test func undoRestoresTheBytesAndRemovesAFileThatWasNotThere() throws {
+        let fx = try Fixture([plist, notes])
+        try fx.put("Notes.txt", pixels)
+        try fx.snapshots.take(n: 0)
+        try fx.put("Notes.txt", Data("replaced".utf8))
+        try fx.put("Info.plist", Data("added".utf8))
+        try fx.snapshots.restoreLatest()
+        #expect(fx.data("Notes.txt") == pixels)
+        #expect(fx.data("Info.plist") == nil)
+    }
+
+    /// Undo leaves no checkpoint behind, so a file only the user can change isn't its to take back.
+    @Test func undoLeavesAFileTheAgentCannotEditAsTheUserHasIt() throws {
+        let fx = try Fixture([plist, icon, badge])
+        try fx.put("Badge.png", Data("then".utf8))
+        try fx.snapshots.take(n: 0)
+        try fx.put("AppIcon.png", pixels)
+        try fx.put("Badge.png", Data("now".utf8))
+        try fx.snapshots.restoreLatest()
+        #expect(fx.data("AppIcon.png") == pixels)
+        #expect(fx.data("Badge.png") == Data("now".utf8))
+    }
+
+    @Test func undoIsNotStoppedByAFolderWhereAFileItLeavesAloneGoes() throws {
         let fx = try Fixture()
         try fx.put("AppIcon.png", pixels)
         try fx.snapshots.take(n: 0)
-        try fx.put("AppIcon.png", Data("replaced".utf8))
+        try FileManager.default.removeItem(at: fx.url("AppIcon.png"))
+        try FileManager.default.createDirectory(at: fx.url("AppIcon.png"), withIntermediateDirectories: false)
         try fx.put("Info.plist", Data("added".utf8))
         try fx.snapshots.restoreLatest()
-        #expect(fx.data("AppIcon.png") == pixels)
         #expect(fx.data("Info.plist") == nil)
+    }
+
+    @Test(arguments: ["restore", "restoreExactly", "rollBack"])
+    func everyOtherRestoreBringsBackAFileTheAgentCannotEdit(way: String) throws {
+        let fx = try Fixture([plist, icon, badge])
+        try fx.put("AppIcon.png", pixels)
+        let id = try fx.snapshots.takeNext(kind: .manual, label: "c")
+        try fx.put("AppIcon.png", Data("replaced".utf8))
+        try fx.put("Badge.png", Data("added".utf8))
+        switch way {
+        case "restore": _ = try fx.snapshots.restore(id: id)
+        case "restoreExactly": try fx.snapshots.restoreExactly(id: id)
+        default: try fx.snapshots.rollBack(to: id)
+        }
+        #expect(fx.data("AppIcon.png") == pixels)
+        #expect(fx.data("Badge.png") == nil)
     }
 
     @Test func undoBringsBackADeletedRootFile() throws {
@@ -69,11 +110,11 @@ private struct Fixture {
     }
 
     @Test func aFileEnabledAfterTheCheckpointIsLeftAlone() throws {
-        let fx = try Fixture()
+        let fx = try Fixture([plist, notes])
         try fx.reopened([plist]).take(n: 0)
-        try fx.put("AppIcon.png", pixels)
+        try fx.put("Notes.txt", pixels)
         try fx.snapshots.restoreLatest()
-        #expect(fx.data("AppIcon.png") == pixels)
+        #expect(fx.data("Notes.txt") == pixels)
     }
 
     @Test func aStoreThatNoLongerEnablesAFileLeavesItAlone() throws {

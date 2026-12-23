@@ -629,7 +629,7 @@ public final class AgentChat {
         guard !isBusy, pendingAsk == nil, pendingPause == nil else { return false }
         try load()
         guard pendingAsk == nil, pendingPause == nil else { return false }
-        try snapshots.restoreLatest()
+        try snapshots.restoreLatest(policy: policy)
         hasSnapshot = snapshots.latestAgent() != nil
         guard var current = thread else { return true }
         current = current.appendingUserText(Self.undoNote)

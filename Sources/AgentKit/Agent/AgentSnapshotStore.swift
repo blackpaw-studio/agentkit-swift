@@ -257,14 +257,19 @@ public struct AgentSnapshotStore {
 
     // MARK: Restoring
 
-    /// Undo: restores the newest agent checkpoint, then removes it. No before-restore checkpoint is taken.
+    /// Undo: restores the newest agent checkpoint, then removes it. No before-restore checkpoint is taken, so files the
+    /// agent can't change stay as they are now: root files that aren't `isAgentEditable`.
     @discardableResult
-    public func restoreLatest() throws -> [String] {
+    public func restoreLatest() throws -> [String] { try restoreLatest(policy: .default) }
+
+    /// `restoreLatest()` for an agent that ran under `policy`: root files it made read-only stay too.
+    @discardableResult
+    func restoreLatest(policy: ToolPolicy) throws -> [String] {
         guard let n = latestAgent() else { throw AgentSnapshotError.nothingToUndo }
         if let barrier = newestSettingsCheckpoint(), meta(of: n).date < barrier.date {
             throw AgentSnapshotError.undoCrossesImport(beforeImportID: barrier.id)
         }
-        let prepared = try prepare(n)
+        let prepared = try prepare(n, undoPolicy: policy)
         try apply(prepared)
         try FileManager.default.removeItem(at: directory(n))
         return prepared.order
@@ -417,15 +422,16 @@ public struct AgentSnapshotStore {
         var rootFiles: [RootState] = []
     }
 
-    /// Reads and validates everything a restore will write. Nothing in the project changes.
-    private func prepare(_ n: Int, stagingAssets: Bool = true) throws -> Prepared {
+    /// Reads and validates everything a restore will write. Nothing in the project changes. With `undoPolicy` (Undo) it
+    /// leaves out the root files an agent under that policy can't change.
+    private func prepare(_ n: Int, stagingAssets: Bool = true, undoPolicy: ToolPolicy? = nil) throws -> Prepared {
         let checkpoint = Checkpoint(id: n, meta: meta(of: n))
-        var prepared = try prepare(in: directory(n), title: checkpoint.title, stagingAssets: stagingAssets)
+        var prepared = try prepare(in: directory(n), title: checkpoint.title, stagingAssets: stagingAssets, undoPolicy: undoPolicy)
         prepared.modelTitle = checkpoint.title(for: .model)
         return prepared
     }
 
-    private func prepare(in dir: URL, title: String, stagingAssets: Bool = true) throws -> Prepared {
+    private func prepare(in dir: URL, title: String, stagingAssets: Bool = true, undoPolicy: ToolPolicy? = nil) throws -> Prepared {
         let order = try Self.reading(Self.orderFileName) {
             try JSONDecoder().decode([String].self, from: Data(contentsOf: dir.appendingPathComponent(Self.orderFileName)))
         }
@@ -445,7 +451,10 @@ public struct AgentSnapshotStore {
             try Self.optionalFile(dir.appendingPathComponent(Self.settingsFileName)).map { try JSONDecoder().decode(Settings.self, from: $0) }
         }
         let notes = settings == nil ? nil : try Self.optionalFile(dir.appendingPathComponent(ProjectNotes.fileName))
-        let rootFiles = try rootStates(in: dir)
+        let rootFiles = try rootStates(in: dir).filter { state in
+            guard let undoPolicy else { return true }
+            return store.rootFile(named: state.name)?.isAgentEditable == true && undoPolicy.allowsChanges(to: state.name)
+        }
         if stagingAssets { try checkRootDestinations(rootFiles) }
         let staged = stagingAssets ? try stageAssets(from: dir.appendingPathComponent(ProjectAssetStore.folderName)) : nil
         return Prepared(title: title, order: order, sources: sources, isFull: true, stagedAssets: staged, packages: packages,
