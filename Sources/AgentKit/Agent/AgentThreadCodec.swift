@@ -35,6 +35,7 @@ public enum AgentThreadCodec {
             .init(key: "contextTokens", value: .int(thread.contextTokens)),
             .init(key: "nextSnapshot", value: .int(thread.nextSnapshot)),
         ]
+        if let tests = thread.testBaselineHashes { members.append(.init(key: "testBaselineHashes", value: hashesValue(tests))) }
         if let pending = thread.pendingRequest {
             members.append(.init(key: "pendingRequest", value: try codableValue(pending)))
         }
@@ -176,6 +177,7 @@ public enum AgentThreadCodec {
             dropsMismatchedThinking: root["dropMismatchedThinking"] == .bool(true),
             openRequest: try decodeOpen(root["openRequest"]),
             failedRequest: try decodeFailed(root["failedRequest"]))
+        thread.testBaselineHashes = try decodeHashes(root["testBaselineHashes"])
         thread.buildSettings = try decodeBuildSettings(root["buildSettings"])
         return thread
     }

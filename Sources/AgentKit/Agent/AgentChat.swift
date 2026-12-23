@@ -254,7 +254,7 @@ public final class AgentChat {
         next.buildSettings = settings
 
         let before = try currentFiles()
-        let changes = before.changes(since: next.baselineHashes)
+        let changes = before.changes(since: next)
         // Numbers come from both the thread's counter and the folder, so manual checkpoints never collide with agent ones.
         let (afterLast, lastOverflow) = (snapshots.latest() ?? -1).addingReportingOverflow(1)
         let snapshotNumber = max(next.nextSnapshot, afterLast)
@@ -311,14 +311,14 @@ public final class AgentChat {
         // Edits made since the crash follow the last message the way `send` reports them; a message of the model's own
         // needs a user message after it.
         let files = try currentFiles()
-        let edits = files.changes(since: next.baselineHashes)
+        let edits = files.changes(since: next)
         let note = AgentChatMessage.userChangeNote(for: edits, order: files.order)
         if next.messages.last?.role == .assistant {
             next = next.appendingUserText([Self.continueNote, note].compactMap { $0 }.joined(separator: "\n\n"))
         } else if let note {
             next = next.appendingUserText(note)
         }
-        next.baselineHashes = files.hashes
+        next.setBaseline(files)
         next.openRequest = open
         try persist(next)
         thread = next
@@ -409,7 +409,7 @@ public final class AgentChat {
         if let context = currentRunner.flatMap({ Self.contextTokens(in: $0.log) }) { current.contextTokens = context }
         // While the user is asked, the agent's own writes so far become the baseline, so the files that change
         // before the answer arrives are the user's edits alone.
-        if current.pendingRequest != nil { current.baselineHashes = (try? currentFiles().hashes) ?? current.baselineHashes }
+        if current.pendingRequest != nil { current.setBaseline(try? currentFiles()) }
         thread = current
         save(current)
     }
@@ -434,7 +434,7 @@ public final class AgentChat {
     /// the last turn's.
     private func settling(_ closed: AgentThread, after paused: AgentPendingRequest) -> AgentThread {
         var settled = closed
-        settled.baselineHashes = (try? currentFiles().hashes) ?? settled.baselineHashes
+        settled.setBaseline(try? currentFiles())
         if let context = Self.contextTokens(in: paused.progress.log) { settled.contextTokens = context }
         return settled
     }
@@ -486,10 +486,10 @@ public final class AgentChat {
         let files = try currentFiles()
         var content: [ContentBlock] = [.toolResult(
             toolUseID: batch.toolUseID, text: batch.resultText(for: answers), isError: false)]
-        let edits = files.changes(since: next.baselineHashes)
+        let edits = files.changes(since: next)
         if let note = AgentChatMessage.userChangeNote(for: edits, order: files.order) { content.append(.text(note)) }
         next.messages.append(AgentMessage(role: .user, content: content))
-        next.baselineHashes = files.hashes
+        next.setBaseline(files)
         next.pendingRequest = nil
         try persist(next)
         thread = next
@@ -608,7 +608,7 @@ public final class AgentChat {
         current.failedRequest = AgentFailedRequest(of: runner, messages: current.messages, index: summary.index, prompt: prompt,
                                                    firstMessageIndex: firstMessageIndex, startedAt: startedAt,
                                                    snapshotID: snapshotID)
-        current.baselineHashes = (try? currentFiles().hashes) ?? current.baselineHashes
+        current.setBaseline(try? currentFiles())
         // The agent knows the changes it made itself. A change the user made (even mid-request, or before a Retry or
         // Continue) stays unreported, so the next send adds the note.
         current.buildSettings = AgentThread.settings(afterAgentChangesIn: current.messages, from: firstMessageIndex,
@@ -622,7 +622,8 @@ public final class AgentChat {
 
     // MARK: Undo and reset
 
-    /// Restores the files from before the last request and tells the model. Returns false, doing nothing,
+    /// Restores the files from before the last request, `Tests/` included, and tells the model. Files the agent can't
+    /// change (see `AgentSnapshotStore.restoreLatest`, and `policy`'s read-only paths) stay as they are. Returns false, doing nothing,
     /// while a request runs. Throws `AgentSnapshotError.nothingToUndo` when no snapshot is left.
     @discardableResult
     public func undo() throws -> Bool {
@@ -634,7 +635,7 @@ public final class AgentChat {
         guard var current = thread else { return true }
         current = current.appendingUserText(Self.undoNote)
         current.failedRequest = nil
-        current.baselineHashes = (try? currentFiles().hashes) ?? current.baselineHashes
+        current.setBaseline(try? currentFiles())
         thread = current
         save(current)
         return true
@@ -678,7 +679,7 @@ public final class AgentChat {
         guard var current = thread else { return true }
         current = current.appendingUserText(Self.restoredNote(label: result.modelLabel))
         current.failedRequest = nil
-        current.baselineHashes = (try? currentFiles().hashes) ?? current.baselineHashes
+        current.setBaseline(try? currentFiles())
         thread = current
         save(current)
         return true
