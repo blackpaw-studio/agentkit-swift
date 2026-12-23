@@ -50,6 +50,7 @@ The package has two library products: `AgentKit`, documented here, and `AgentAct
 
 - ``AgentBuilding``
 - ``AgentBuildResult``
+- ``AgentUnrunnableBuild``
 - ``AgentBuildReport``
 - ``AgentPackageManaging``
 - ``ListedPackages``

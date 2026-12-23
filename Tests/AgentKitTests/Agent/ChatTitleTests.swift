@@ -78,6 +78,22 @@ import Foundation
         #expect(ChatTitle.summaryText(of: thread) == "Stopped at the cap")
     }
 
+    @Test func summaryLeavesOutTheUnrunnableBuildMark() {
+        var thread = AgentThread.new(model: "m")
+        thread.messages = [AgentMessage(role: .user, content: [.text("do it")])]
+        thread.requests = [req(0, first: 0, outcome: "build_unavailable",
+                               detail: AgentUnrunnableBuild.reason("dlopen failed"))]
+        #expect(ChatTitle.summaryText(of: thread) == "dlopen failed")
+    }
+
+    @Test func summaryKeepsTheMarkInAnotherOutcomesDetail() {
+        var thread = AgentThread.new(model: "m")
+        thread.messages = [AgentMessage(role: .user, content: [.text("do it")])]
+        let detail = AgentUnrunnableBuild.reason("quoted by the provider")
+        thread.requests = [req(0, first: 0, outcome: "api_error", detail: detail)]
+        #expect(ChatTitle.summaryText(of: thread) == detail)
+    }
+
     @Test func summaryIsTruncated() {
         var thread = AgentThread.new(model: "m")
         thread.messages = [AgentMessage(role: .user, content: [.text("x")]),
@@ -101,8 +117,8 @@ import Foundation
         #expect(ChatTitle.firstPrompt(in: .new(model: "m")) == nil)
     }
 
-    private func req(_ index: Int, first: Int, detail: String?) -> AgentRequestSummary {
-        AgentRequestSummary(index: index, prompt: "p", firstMessageIndex: first, outcome: "done", outcomeDetail: detail,
+    private func req(_ index: Int, first: Int, outcome: String = "done", detail: String?) -> AgentRequestSummary {
+        AgentRequestSummary(index: index, prompt: "p", firstMessageIndex: first, outcome: outcome, outcomeDetail: detail,
                             usage: TokenUsage(), costUSD: nil, filesChanged: [], log: [],
                             startedAt: Date(timeIntervalSince1970: 0), wallTimeSeconds: 1)
     }

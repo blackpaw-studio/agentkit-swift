@@ -401,7 +401,9 @@ public struct ProjectToolExecutor {
         case .failed(let diagnostics):
             ToolOutcome(text: BuildFeedback.failure(diagnostics, source: source), isError: true, effect: .built(result))
         case .unavailable(let reason):
-            ToolOutcome(text: "The build could not run: \(reason)", isError: true, effect: .built(result))
+            ToolOutcome(text: AgentUnrunnableBuild.detail(in: reason).map { "The build compiled but could not be loaded: \($0)" }
+                            ?? "The build could not run: \(reason)",
+                        isError: true, effect: .built(result))
         }
     }
 }

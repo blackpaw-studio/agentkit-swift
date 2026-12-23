@@ -844,6 +844,7 @@
     "Couldn't add the file: %@" : {},
     "Couldn't find %@ on GitHub (is the repository public, and the tag real?)." : {},
     "Couldn't finish the request" : {},
+    "Couldn't Load" : {},
     "Couldn't reach GitHub: %@" : {},
     "Couldn't read this file." : {},
     "Couldn't unpack the package: %@" : {},
@@ -913,6 +914,7 @@
     "GitHub's answer wasn't what was expected." : {},
     "Hang %@ s" : {},
     "Invalid response: %@" : {},
+    "It compiled, but the result couldn't be signed or loaded, so the agent stopped." : {},
     "It compiled on this iPhone. Launching it now." : {},
     "Key Rejected" : {},
     "Key is valid: %lld models, updated %@" : {
