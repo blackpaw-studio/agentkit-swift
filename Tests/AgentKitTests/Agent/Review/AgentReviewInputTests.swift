@@ -50,6 +50,14 @@ import Testing
         #expect(text.contains("logo.png") && text.contains("Package added: Foo"))
     }
 
+    @Test func writesAndDeletesOfRootFilesAreListedSinceTheDiffHoldsOnlySources() {
+        let log = [AgentLogEntry(id: 0, kind: .fileWritten(name: "Info.plist", bytes: 1)),
+                   AgentLogEntry(id: 1, kind: .fileWritten(name: "ContentView.swift", bytes: 1)),
+                   AgentLogEntry(id: 2, kind: .fileDeleted(name: "App.entitlements")),
+                   AgentLogEntry(id: 3, kind: .fileDeleted(name: "Tests/OldTests.swift"))]
+        #expect(AgentReviewInput.otherChanges(in: log) == ["File written: Info.plist", "File deleted: App.entitlements"])
+    }
+
     @Test func nonSwiftFilesGetADiffButNoFullText() {
         let text = AgentReviewInput.make(intent: "x", before: ["notes.md": "a\n"], after: ["notes.md": "b\n"],
                                          otherChanges: [], caps: small)

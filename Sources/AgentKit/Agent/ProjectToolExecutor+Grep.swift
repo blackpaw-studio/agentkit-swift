@@ -12,6 +12,7 @@ extension ProjectToolExecutor {
     }
 
     private func searchProject(_ query: GrepQuery) throws -> ToolOutcome {
+        try checkRootSearch(query.file)
         let swiftFiles = try store.load(projectID).fileOrder.compactMap { name in
             (try? store.read(file: name, in: projectID)).map { GrepSource(name: name, text: $0) }
         }
@@ -20,7 +21,7 @@ extension ProjectToolExecutor {
                 .flatMap { String(data: $0, encoding: .utf8) }
                 .map { GrepSource(name: asset.name, text: $0) }
         }
-        switch GrepFiles.search(query, in: swiftFiles + textAssets) {
+        switch GrepFiles.search(query, in: swiftFiles + rootGrepSources() + textAssets) {
         case .failure(let error): return ToolOutcome(text: error.message, isError: true)
         case .success(let result): return ToolOutcome(text: result.render(), isError: false)
         }

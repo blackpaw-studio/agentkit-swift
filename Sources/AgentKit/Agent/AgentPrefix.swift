@@ -32,6 +32,13 @@ public struct AgentPrefix: Equatable, Sendable {
         AgentPrefix(system: system, tools: tools, policy: policy, prompt: prompt)
     }
 
+    /// This prefix with the store's root files mentioned by the file tools that take them; unchanged when there are none.
+    func mentioning(rootFiles: [RootFile]) -> AgentPrefix {
+        guard !rootFiles.isEmpty else { return self }
+        return AgentPrefix(system: system, tools: tools.map { AgentTools.mentioning(rootFiles, in: $0) },
+                           policy: policy, prompt: prompt)
+    }
+
     /// What this build offers a new thread when no Brave key is set.
     public static var current: AgentPrefix { current(webSearch: false) }
 

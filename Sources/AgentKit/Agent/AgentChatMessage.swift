@@ -3,7 +3,8 @@ import Foundation
 /// Builds the text of each user message after the first request of a chat.
 public enum AgentChatMessage {
     /// The prefix (when the user edited files), the prompt, then the project's file list.
-    /// Added and modified names follow `files` order; deleted names, which are no longer listed, follow alphabetically.
+    /// Added and modified names follow `files` order, then any not in `files`; deleted names, which are no longer listed,
+    /// follow. Each of the last two groups is alphabetical.
     /// The approved network domains, when there are any, follow the file list.
     /// The user's attachments, when there are any, are named in order right after the prompt; their content travels
     /// as separate blocks. The project's notes, when there are any, come last.
@@ -50,7 +51,9 @@ public enum AgentChatMessage {
     private static func prefix(for changes: FileHashes.Changes, order: [String]) -> String? {
         guard !changes.isEmpty else { return nil }
         let live = Set(changes.added + changes.modified)
-        let names = order.filter(live.contains) + changes.deleted.sorted().map { "\($0) (deleted)" }
+        // A tracked file that isn't listed (a root file) follows the listed ones.
+        let names = order.filter(live.contains) + live.subtracting(order).sorted()
+            + changes.deleted.sorted().map { "\($0) (deleted)" }
         return "Files changed by the user since your last turn: " + names.joined(separator: ", ")
     }
 }

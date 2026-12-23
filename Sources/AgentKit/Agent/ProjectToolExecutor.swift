@@ -116,23 +116,28 @@ public struct ProjectToolExecutor {
             switch call {
             case .listFiles:
                 let names = try store.load(projectID).fileOrder + store.testFiles(of: projectID)
-                return ToolOutcome(text: (names.isEmpty ? "(no files)" : names.joined(separator: "\n")) + "\n\n" + assetListing()
+                let rootFiles = try rootFileListing().map { $0 + "\n\n" } ?? ""
+                return ToolOutcome(text: (names.isEmpty ? "(no files)" : names.joined(separator: "\n")) + "\n\n" + rootFiles + assetListing()
                                    + "\n\n" + (await packageListing()) + "\n\n" + attachmentListing(),
                                    isError: false)
             case .readFile(let name):
+                if let file = try rootTarget(name) { return try readRoot(file) }
                 if isTestPath(name) { return ToolOutcome(text: try store.read(path: name, in: projectID), isError: false) }
                 if try store.load(projectID).fileOrder.contains(name) {
                     return ToolOutcome(text: try store.read(file: name, in: projectID), isError: false)
                 }
                 return try readAsset(name)
             case .writeFile(let name, let contents):
+                if let file = store.rootFile(named: name) { return try writeRoot(file, contents: contents) }
                 return try write(name: name, contents: contents)
             case .editFile(let name, let edits):
+                if let file = store.rootFile(named: name) { return try editRoot(file, edits: edits) }
                 return try edit(name: name, edits: edits)
             case .deleteFile(let name) where isTestPath(name):
                 try store.delete(path: name, in: projectID)
                 return ToolOutcome(text: "Deleted \(name).", isError: false, effect: .deletedFile(name: name))
             case .deleteFile(let name):
+                if let file = try rootTarget(name) { return try deleteRoot(file) }
                 guard try store.load(projectID).fileOrder.contains(name) else { return try deleteAsset(name) }
                 _ = try store.deleteFile(projectID, name: name)
                 return ToolOutcome(text: "Deleted \(name).", isError: false, effect: .deletedFile(name: name))
@@ -335,7 +340,7 @@ public struct ProjectToolExecutor {
         return ToolOutcome(text: "Deleted \(asset.name).", isError: false, effect: .deletedAsset(name: asset.name))
     }
 
-    private func missing(_ name: String) -> ToolOutcome {
+    func missing(_ name: String) -> ToolOutcome {
         ToolOutcome(text: "No file named \(name). Use list_files to see the project's files.", isError: true)
     }
 

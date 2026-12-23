@@ -1472,6 +1472,19 @@
     "the resource path %@ isn't a file or folder" : {},
     "under 1 cent" : {},
     "your project" : {},
+    "“%@” can't be used: a link, a folder or a file spelled differently is in its place." : {},
+    "“%@” is %@ bytes; it can be at most %@ bytes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "“%1$@” is %2$@ bytes; it can be at most %3$@ bytes."
+          }
+        }
+      }
+    },
+    "“%@” is managed by the app. It can't be read, changed or deleted here." : {},
+    "“%@” isn't a file this app keeps at the project root." : {},
     "“%@” isn't a valid file name. Use a plain name ending in .swift, or Tests/<name>.swift for a test file." : {},
     "“%@” isn't a valid flag name. Use letters, digits and underscores, starting with a letter or underscore." : {},
     "“%@” isn't a valid value for %@. Use %@." : {
@@ -1483,7 +1496,8 @@
           }
         }
       }
-    }
+    },
+    "“%@” isn't valid UTF-8 text." : {}
   },
   "version" : "1.0"
 }

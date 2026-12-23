@@ -13,10 +13,14 @@ public enum AgentReviewInput {
         }
     }
 
-    /// One-line notes for what a request changed besides Swift sources, from its log: assets, packages, the app's name.
+    /// One-line notes for what a request changed besides Swift sources, from its log: root files, assets, packages, the
+    /// app's name.
     public static func otherChanges(in log: [AgentLogEntry]) -> [String] {
         log.compactMap { entry in
             switch entry.kind {
+            // Only a root file's name doesn't end in .swift; the diff holds the sources.
+            case .fileWritten(let name, _, _, _) where !name.hasSuffix(".swift"): "File written: \(name)"
+            case .fileDeleted(let name) where !name.hasSuffix(".swift"): "File deleted: \(name)"
             case .assetWritten(let name, _, _, _): "Asset written: \(name)"
             case .assetDownloaded(let name, _, _): "Asset downloaded: \(name)"
             case .assetDeleted(let name): "Asset deleted: \(name)"
