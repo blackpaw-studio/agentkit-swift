@@ -33,5 +33,12 @@ let package = Package(
         // warnings from AgentKit or AgentKitUI surface here.
         .testTarget(name: "AgentKitUIHostTests", dependencies: ["AgentKitUI", "AgentKit"],
                     swiftSettings: [.swiftLanguageMode(.v6)]),
+        // Guest-side crash capture, plain C so an app extension can link it and the macOS probe tests run it.
+        .target(name: "GuestCapture"),
+        // -O2 so the probe's frameless leaf is what a release guest looks like (no frame record to walk).
+        .executableTarget(name: "GuestCaptureProbe", dependencies: ["GuestCapture"],
+                          cSettings: [.unsafeFlags(["-O2"])]),
+        .testTarget(name: "GuestCaptureTests", dependencies: ["GuestCapture", "GuestCaptureProbe"],
+                    swiftSettings: [.swiftLanguageMode(.v5)]),
     ]
 )
