@@ -57,6 +57,15 @@ import Testing
         #expect(outcome.result == OSW_NOTIFY_TIMEOUT)
     }
 
+    /// The host app writes the reply under a name it spells out itself, so renaming it here would break the channel
+    /// with nothing failing to compile. The name is written out rather than shared with the other tests.
+    @Test func theReplyIsReadFromNotifyTokenDotReply() throws {
+        let file = dir.appendingPathComponent("notify-" + token + ".reply")
+        let outcome = waitForReply(replyAtMs: 0) { try Data(#"{"ok":true}"#.utf8).write(to: file) }
+        #expect(outcome.text == #"{"ok":true}"#)
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+    }
+
     @Test func theAuthorizeWaitIsLonger() {
         let outcome = waitForReply(timeoutMs: UInt32(OSW_NOTIFY_AUTHORIZE_TIMEOUT_MS), replyAtMs: 45_000) {
             try Data(#"{"ok":true,"status":"authorized"}"#.utf8).write(to: replyURL)
