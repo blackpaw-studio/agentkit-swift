@@ -109,4 +109,26 @@ import Testing
         #expect(status(larger) == .installed(root, version: "99.0", bytes: larger.index.totals.installedBytes))
         #expect(status(smaller) == .outdated(version: "99.0"))
     }
+
+    /// The larger index can also record other bytes for a file the smaller one finished.
+    @Test func aFinishedFileThatDiffersInTheLargerIndexIsFetchedAgain() async throws {
+        // The smaller index writes the .tbd as the archive has it; the larger one rewrites its targets.
+        let entry = try #require(larger.index.files.first { $0.path == Self.tbd })
+        let end = try #require(larger.index.dataEnd(of: entry))
+        let raw = try SDKFixture.cpio().subdata(in: (end - (entry.size ?? 0))..<end)
+        let smaller = try smallerRelease(without: [Self.added]) { edited in
+            guard edited["path"] as? String == Self.tbd else { return }
+            edited["transform"] = nil
+            edited["sha256"] = sha256Hex(raw)
+        }
+        let journal = try await interrupt(smaller)
+        try #require(journal.completed.contains(Self.tbd))
+
+        try await installer(larger, FixtureTransport(data: xip)).start()
+
+        let installed = try Data(contentsOf: sdkRoot.appendingPathComponent("iphoneos-99.0").appendingPathComponent(Self.tbd))
+        withKnownIssue("The journal records paths only, so a finished file isn't checked against the new index") {
+            #expect(sha256Hex(installed) == entry.sha256)
+        }
+    }
 }
