@@ -18,6 +18,8 @@ public struct ProjectStore {
     /// File names (compared without case) no project file may have, besides the tests build's own main: the app keeps them
     /// for sources it adds to every build. Every name the store takes is checked against them.
     public let reservedFileNames: [String]
+    /// The files at a project's root the app opted in to, besides the Swift sources. They are never in `fileOrder`.
+    public let rootFiles: [RootFile]
     /// The app's own name for `.supplied`: projects created here are saved under it, and manifests that use it open as
     /// `.supplied`. Nil saves them as `supplied`, and an unknown template name fails to load, as it always has.
     private let suppliedTemplateName: String?
@@ -31,10 +33,13 @@ public struct ProjectStore {
     public init(root: URL, makeUUID: @escaping () -> UUID = UUID.init, now: @escaping () -> Date = Date.init,
                 didChangeProjects: @escaping @Sendable () -> Void = {},
                 defaultSDKVersion: @escaping @Sendable () -> String = { BuildSettings.legacySDKVersion },
-                reservedFileNames: [String] = [], suppliedTemplateName: String? = nil) {
+                reservedFileNames: [String] = [], suppliedTemplateName: String? = nil, rootFiles: [RootFile] = []) {
         precondition(suppliedTemplateName.map(Self.isValidSuppliedTemplateName) ?? true,
                      "suppliedTemplateName must not be empty or a built-in template's name")
+        precondition(RootFile.areValid(rootFiles, reserved: reservedFileNames),
+                     "rootFiles needs distinct, valid, unreserved names and positive size caps")
         self.reservedFileNames = reservedFileNames
+        self.rootFiles = rootFiles
         self.suppliedTemplateName = suppliedTemplateName
         self.didChangeProjects = didChangeProjects
         self.defaultSDKVersion = defaultSDKVersion
