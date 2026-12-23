@@ -76,4 +76,17 @@ private func contents(of store: ProjectStore, _ id: UUID) throws -> [String: Dat
         #expect(throws: AgentSnapshotError.self) { try snapshots.restoreExactly(from: folder) }
         #expect(try snapshots.diffCount(id: id) == 0)
     }
+
+    /// Comparing each name with all the earlier ones took about 17 s for this many. Validation runs before the project
+    /// is touched, so no files are needed.
+    @Test func checkingThousandsOfNamesIsQuick() throws {
+        let store = ProjectStore(root: FileManager.default.temporaryDirectory.appendingPathComponent("unused"))
+        let sources = (0..<10_000).map { (name: "File\($0).swift", contents: "") } + [(name: "file0.swift", contents: "")]
+        let elapsed = ContinuousClock().measure {
+            #expect(throws: ProjectStoreError.duplicateFileName("file0.swift")) {
+                try store.replaceSources(of: UUID(), with: sources)
+            }
+        }
+        #expect(elapsed < .seconds(5), "took \(elapsed)")
+    }
 }
