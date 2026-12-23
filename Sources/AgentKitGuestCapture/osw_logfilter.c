@@ -2,11 +2,10 @@
 #include "osw_logfilter.h"
 #include <string.h>
 
-/// Matched exactly, never as prefixes: a guest's own subsystem may start with any of them.
-static const char *const kHostSubsystems[] = {"studio.blackpaw.appwright", "com.kdt.livecontainer"};
 static const char *const kNSLogSenders[] = {"Foundation", "CoreFoundation"};
 
-int osw_log_entry_kept(const char *subsystem, const char *sender) {
+int osw_log_entry_kept(const char *subsystem, const char *sender, const char *const *host_subsystems,
+                       size_t host_subsystem_count) {
     if (subsystem == NULL || subsystem[0] == '\0') {
         if (sender == NULL) return 1;
         for (size_t i = 0; i < sizeof(kNSLogSenders) / sizeof(*kNSLogSenders); i++) {
@@ -15,8 +14,9 @@ int osw_log_entry_kept(const char *subsystem, const char *sender) {
         return 1;
     }
     if (strncmp(subsystem, "com.apple.", strlen("com.apple.")) == 0) return 0;
-    for (size_t i = 0; i < sizeof(kHostSubsystems) / sizeof(*kHostSubsystems); i++) {
-        if (strcmp(subsystem, kHostSubsystems[i]) == 0) return 0;
+    // Exact matches only: a guest's own subsystem may start with a host's.
+    for (size_t i = 0; host_subsystems != NULL && i < host_subsystem_count; i++) {
+        if (host_subsystems[i] != NULL && strcmp(subsystem, host_subsystems[i]) == 0) return 0;
     }
     return 1;
 }
