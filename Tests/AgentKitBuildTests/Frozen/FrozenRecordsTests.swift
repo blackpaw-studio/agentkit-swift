@@ -182,6 +182,12 @@ import Testing
         #expect(try saved("fwprobe.jsonl") == Data("OSWPROBE \(step)\nOSWPROBE {\"done\":true}\n".utf8))
     }
 
+    /// The names the checked app prints for its steps. A step with another name is skipped.
+    @Test func everyPermissionStepKeepsItsName() {
+        let names = Dictionary(uniqueKeysWithValues: FrameworkProbeStepName.allCases.map { ($0, $0.rawValue) })
+        #expect(names == [.camera: "camera", .microphone: "microphone", .photos: "photos", .location: "location", .speech: "speech"])
+    }
+
     struct Sample: Sendable, CustomTestStringConvertible {
         let testDescription: String
         let json: String
