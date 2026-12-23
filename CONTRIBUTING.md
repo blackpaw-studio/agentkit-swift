@@ -20,13 +20,38 @@ scripts/l10n-sync.sh --check
 xcodebuild build-for-testing -quiet -scheme AgentKit-Package \
   -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath .build/l10n ARCHS=arm64 SWIFT_EMIT_LOC_STRINGS=YES
+scripts/check-chat-only.sh
 ```
 
-`swift test` builds for macOS only; the last command compiles the iOS-only code.
+`swift test` builds for macOS only; the `xcodebuild` command compiles the iOS-only code.
 
 ## Layering
 
 `AgentKitUI` sits on top of `AgentKit`. `AgentKit` and `AgentActivityModel` never depend on or import `AgentKitUI`.
+
+Two targets are on the way: `AgentKitBuild`, which builds and runs apps, and `AgentKitGuestCapture`, C code that runs
+inside a built app. An app that only chats gets neither:
+
+- `AgentActivityModel`, `AgentKit` and `AgentKitUI` never depend on or import `AgentKitBuild` or `AgentKitGuestCapture`.
+- `AgentKitBuild` never depends on or imports `AgentKitUI` or `AgentKitGuestCapture`.
+
+`scripts/check-layering.sh` checks these rules, counting indirect dependencies. `scripts/check-chat-only.sh` builds
+[Samples/ChatOnly](Samples/ChatOnly), which depends on `AgentKit` and `AgentKitUI`, and fails if either of the two was
+built with it.
+
+### Parity with the apps
+
+`AgentKitBuild` is being moved here from [Appwright](https://github.com/blackpaw-studio/appwright) and
+[Ouroboros](https://github.com/blackpaw-studio/ouroboros). Until both use it, this lists what the package still lacks
+from a local clone of either, without changing the clone:
+
+```sh
+python3 -I scripts/build-parity.py <appwright-clone> --ref origin/main
+python3 -I scripts/build-parity.py <ouroboros-clone> --source ouroboros --ref <commit>
+```
+
+`--help` describes the reports, the map in `docs/agentkitbuild-moved-files.tsv` and what the script can't see. It is
+temporary, and no pull request has to pass it.
 
 ## Text and translations
 
