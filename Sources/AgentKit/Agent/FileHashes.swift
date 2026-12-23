@@ -17,7 +17,11 @@ public enum FileHashes {
 
     /// Hex SHA-256 of each file's UTF-8 contents.
     public static func compute(_ contents: [String: String]) -> [String: String] {
-        contents.mapValues { SHA256.hash(data: Data($0.utf8)).map { String(format: "%02x", $0) }.joined() }
+        contents.mapValues(hash)
+    }
+
+    static func hash(_ contents: String) -> String {
+        SHA256.hash(data: Data(contents.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
     /// With no baseline there is nothing to compare against, so nothing counts as changed.

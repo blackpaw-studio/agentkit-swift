@@ -39,8 +39,9 @@ extension AgentThread {
     /// The thread as a new message finds it once `open` is given up on. A request that never got a reply is taken
     /// back out, so the user's new message replaces it rather than repeating it: only the block `send` added goes,
     /// because it may have joined a user message that already held tool results or an undo note. That block is the text
-    /// and the attachments before it. One that did get further stays in the
-    /// thread as a request that didn't finish.
+    /// and the attachments before it. Its note of the files the user changed stays, and so does one Continue added after
+    /// it: the baseline has moved past those changes, so no later message would mention them. A request that did get
+    /// further stays in the thread as one that didn't finish.
     func abandoning(_ open: AgentOpenRequest) -> AgentThread {
         var copy = self
         copy.openRequest = nil
@@ -48,9 +49,16 @@ extension AgentThread {
         guard repliedTo else {
             copy.messages = messages.prefix(open.firstMessageIndex).map { $0 }
             if let joined = messages[safe: open.firstMessageIndex] {
-                // `send` added the attachments and then the text; take back all of them.
-                var kept = Array(joined.content.dropLast())
+                // `send` added the attachments and then the text, and Continue may have added notes; take back all of
+                // them but the notes.
+                var kept = joined.content
+                var notes: [ContentBlock] = []
+                while case .text(let text)? = kept.popLast(), let note = AgentChatMessage.leadingUserChangeNote(in: text) {
+                    notes.insert(.text(note), at: 0)
+                    if note != text { break }
+                }
                 while case .attachment? = kept.last { kept.removeLast() }
+                kept += notes
                 if !kept.isEmpty { copy.messages.append(AgentMessage(role: joined.role, content: kept)) }
             }
             return copy

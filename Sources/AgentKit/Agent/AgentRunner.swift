@@ -194,6 +194,9 @@ public final class AgentRunner {
     /// The conversation so far. Read it after the run (or from `onCheckpoint`); it isn't observed.
     @ObservationIgnored public internal(set) var messages: [AgentMessage] = []
     @ObservationIgnored let onCheckpoint: @MainActor ([AgentMessage]) -> Void
+    /// Hears of the tracked files a tool changed as soon as that tool finishes. `isLastCall` says it was the turn's last
+    /// call, which the turn's checkpoint follows at once.
+    @ObservationIgnored var onOwnEdits: (@MainActor (_ edits: [AgentOwnEdit], _ isLastCall: Bool) -> Void)?
     /// Nil for one-shot runs, whose asks get an error result instead.
     @ObservationIgnored let askUser: AgentQuestionHandler?
     @ObservationIgnored var askStartedAt: Date?

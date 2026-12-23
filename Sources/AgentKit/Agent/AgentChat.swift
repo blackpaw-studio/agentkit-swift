@@ -255,6 +255,9 @@ public final class AgentChat {
 
         let before = try currentFiles()
         let changes = before.changes(since: next)
+        // The message below tells of these changes, so what differs from here on is new. The agent's own changes are
+        // added as it makes them (`recordOwnEdits`).
+        next.setBaseline(before)
         // Numbers come from both the thread's counter and the folder, so manual checkpoints never collide with agent ones.
         let (afterLast, lastOverflow) = (snapshots.latest() ?? -1).addingReportingOverflow(1)
         let snapshotNumber = max(next.nextSnapshot, afterLast)
@@ -344,7 +347,7 @@ public final class AgentChat {
     /// The runner replays the thread's frozen prefix; a thread saved before prefixes were stored gets the current one.
     private func makeRunner(for thread: AgentThread, requestStart: Int) -> AgentRunner {
         let model = resolveModel(thread.provider, thread.model)
-        return AgentRunner(
+        let runner = AgentRunner(
             backend: makeBackend(model),
             executor: ProjectToolExecutor(store: store, projectID: projectID, builder: builder, isKnownSymbol: isKnownSymbol, packages: packages),
             model: model, caps: caps, clock: clock, onDelta: onDelta,
@@ -357,6 +360,8 @@ public final class AgentChat {
             web: web, requestStart: requestStart, prefix: (thread.prefix ?? currentPrefix()).with(policy: policy, prompt: promptConfig), dropsMismatchedThinking: thread.dropsMismatchedThinking,
             attachments: attachmentExpander, screenshots: screenshotExpander, test: runTests,
             identity: identity)
+        runner.onOwnEdits = { [weak self] edits, isLastCall in self?.record(edits, isLastCall: isLastCall) }
+        return runner
     }
 
     /// Cancels the running request, or, when the chat was reloaded mid-ask or mid-pause and has no runner, closes the
@@ -407,11 +412,23 @@ public final class AgentChat {
         }
         // Kept current turn by turn, so the header shows the context while a request is still going.
         if let context = currentRunner.flatMap({ Self.contextTokens(in: $0.log) }) { current.contextTokens = context }
-        // While the user is asked, the agent's own writes so far become the baseline, so the files that change
-        // before the answer arrives are the user's edits alone.
-        if current.pendingRequest != nil { current.setBaseline(try? currentFiles()) }
         thread = current
         save(current)
+    }
+
+    /// Keeps the agent's changes apart from the user's as they are made, and saves them before the turn's next call: that
+    /// may be a long build, and a kill during it must not leave them looking like the user's. The files are never hashed
+    /// again mid-request, which would hide what the user changed meanwhile.
+    ///
+    /// A kill after the file was written and before this is saved reports the file as the user's. That is the safe way to
+    /// be wrong: the turn is lost with it, so the model doesn't know of the change and is told to look, while a change
+    /// nobody mentions could be the user's work overwritten.
+    private func record(_ edits: [AgentOwnEdit], isLastCall: Bool) {
+        guard var current = thread else { return }
+        current.recordOwnEdits(edits)
+        thread = current
+        // After the turn's last call its checkpoint saves this, with nothing in between.
+        if !isLastCall { save(current) }
     }
 
     /// Where to resume, recorded only while the runner waits for answers or for the foreground.
@@ -429,12 +446,12 @@ public final class AgentChat {
                                    progress: runner.progress, waitingFor: waiting, snapshotID: request.snapshotID)
     }
 
-    /// A paused request that was closed without finishing gets what `finishRequest` gives a finished one: the files as
-    /// they are now become the baseline (the agent's own writes aren't the user's edits), and the context size is
-    /// the last turn's.
+    /// A paused request that was closed without finishing gets what `finishRequest` gives a finished one: the context
+    /// size of its last turn. Its baseline already holds the agent's own writes; a thread saved without one starts from
+    /// the files as they are now.
     private func settling(_ closed: AgentThread, after paused: AgentPendingRequest) -> AgentThread {
         var settled = closed
-        settled.setBaseline(try? currentFiles())
+        if settled.baselineHashes == nil { settled.setBaseline(try? currentFiles()) }
         if let context = Self.contextTokens(in: paused.progress.log) { settled.contextTokens = context }
         return settled
     }
@@ -608,9 +625,8 @@ public final class AgentChat {
         current.failedRequest = AgentFailedRequest(of: runner, messages: current.messages, index: summary.index, prompt: prompt,
                                                    firstMessageIndex: firstMessageIndex, startedAt: startedAt,
                                                    snapshotID: snapshotID)
-        current.setBaseline(try? currentFiles())
         // The agent knows the changes it made itself. A change the user made (even mid-request, or before a Retry or
-        // Continue) stays unreported, so the next send adds the note.
+        // Continue) stays unreported, so the next send adds the note. The files' baseline works the same way.
         current.buildSettings = AgentThread.settings(afterAgentChangesIn: current.messages, from: firstMessageIndex,
                                                      startingWith: current.buildSettings ?? .default)
         if let context = Self.contextTokens(in: runner.log) { current.contextTokens = context }
