@@ -13,6 +13,7 @@ Every pull request has to pass these. Run them from the repository root:
 
 ```sh
 scripts/check-layering.sh
+scripts/check-guest-capture-ios.sh
 python3 -I scripts/l10n-lint.py
 python3 -I -m unittest discover -s scripts/tests
 swift test
