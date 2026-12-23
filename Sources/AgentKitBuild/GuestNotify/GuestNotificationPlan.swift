@@ -53,16 +53,16 @@ public struct GuestNotificationPlan: Equatable, Sendable {
     /// nil (leave the badge alone), 0 or 1: Appwright's icon stands for every app, so a count means nothing.
     public let badge: Int?
     public let trigger: GuestTriggerSpec
-    /// `deepLink` reopens the app (`appwright://run/<projectID>`); `guestProject` marks it as a guest's.
+    /// `deepLink` reopens the app (the host's `RunLink`); `guestProject` marks it as a guest's.
     public let userInfo: [String: String]
 
-    public static func make(content: GuestNotificationContent, projectID: UUID) -> Result<GuestNotificationPlan, GuestNotifyError> {
+    public static func make(content: GuestNotificationContent, projectID: UUID, host: BuildHost) -> Result<GuestNotificationPlan, GuestNotifyError> {
         trigger(content.trigger).map { trigger in
             GuestNotificationPlan(
                 identifier: GuestNotificationID.make(projectID: projectID, id: content.id),
                 title: content.title, subtitle: content.subtitle, body: content.body, hasSound: content.hasSound,
                 badge: content.badge.map { min(max($0, 0), 1) }, trigger: trigger,
-                userInfo: [deepLinkKey: RunLink.url(projectID: projectID).absoluteString,
+                userInfo: [deepLinkKey: RunLink.url(projectID: projectID, host: host).absoluteString,
                            guestProjectKey: projectID.uuidString])
         }
     }

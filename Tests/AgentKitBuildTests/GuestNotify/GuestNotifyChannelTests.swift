@@ -15,7 +15,7 @@ import AgentKit
 
     private func channel(alive: Bool = true) -> GuestNotifyChannel {
         GuestNotifyChannel(captureDirectory: directory, projectID: project,
-                           scheduler: GuestNotificationScheduler(center: center), isAlive: { alive })
+                           scheduler: GuestNotificationScheduler(center: center, host: .appwright), isAlive: { alive })
     }
 
     /// A clock that only moves when the channel sleeps; `onSleep` runs at each sleep (a late request arriving).
@@ -30,7 +30,7 @@ import AgentKit
 
     private func orderedChannel(_ clock: TestClock) -> GuestNotifyChannel {
         GuestNotifyChannel(captureDirectory: directory, projectID: project,
-                           scheduler: GuestNotificationScheduler(center: center), isAlive: { true },
+                           scheduler: GuestNotificationScheduler(center: center, host: .appwright), isAlive: { true },
                            now: { clock.now },
                            sleep: { duration in clock.sleeps.append(duration); clock.elapsed += duration; try? clock.onSleep() })
     }

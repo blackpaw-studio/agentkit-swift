@@ -6,16 +6,16 @@ import AgentKit
 @Suite struct RunLinkTests {
     @Test func buildsTheRunURL() {
         let id = UUID(uuidString: "6F9619FF-8B86-D011-B42D-00C04FC964FF")!
-        #expect(RunLink.url(projectID: id).absoluteString == "appwright://run/6F9619FF-8B86-D011-B42D-00C04FC964FF")
+        #expect(RunLink.url(projectID: id, host: .appwright).absoluteString == "appwright://run/6F9619FF-8B86-D011-B42D-00C04FC964FF")
     }
 
     @Test func roundTrips() {
         let id = UUID()
-        #expect(RunLink.projectID(from: RunLink.url(projectID: id)) == id)
+        #expect(RunLink.projectID(from: RunLink.url(projectID: id, host: .appwright), host: .appwright) == id)
     }
 
     @Test func theHostAndPathAreCaseInsensitiveForTheHostOnly() {
-        #expect(RunLink.projectID(from: URL(string: "APPWRIGHT://RUN/6F9619FF-8B86-D011-B42D-00C04FC964FF")!) != nil)
+        #expect(RunLink.projectID(from: URL(string: "APPWRIGHT://RUN/6F9619FF-8B86-D011-B42D-00C04FC964FF")!, host: .appwright) != nil)
     }
 
     @Test(arguments: [
@@ -28,13 +28,13 @@ import AgentKit
         "appwright:///run/6F9619FF-8B86-D011-B42D-00C04FC964FF",
     ])
     func foreignOrMalformedURLsReturnNil(raw: String) {
-        #expect(RunLink.projectID(from: URL(string: raw)!) == nil)
+        #expect(RunLink.projectID(from: URL(string: raw)!, host: .appwright) == nil)
     }
 
     @Test func anAgentLinkIsNotARunLinkAndViceVersa() {
         let id = UUID()
-        #expect(RunLink.projectID(from: AgentDeepLink.url(projectID: id)) == nil)
-        #expect(AgentDeepLink.projectID(from: RunLink.url(projectID: id)) == nil)
+        #expect(RunLink.projectID(from: AgentDeepLink.url(projectID: id), host: .appwright) == nil)
+        #expect(AgentDeepLink.projectID(from: RunLink.url(projectID: id, host: .appwright)) == nil)
     }
 }
 
@@ -72,16 +72,16 @@ import AgentKit
     }
 
     @Test func aRunLinkIsHandledAndOtherLinksFallThrough() {
-        let router = RunLinkRouter()
-        #expect(router.handle(RunLink.url(projectID: id)))
+        let router = RunLinkRouter(host: .appwright)
+        #expect(router.handle(RunLink.url(projectID: id, host: .appwright)))
         #expect(!router.handle(AgentDeepLink.url(projectID: id)))
         #expect(!router.handle(URL(string: "appwright://certificate?cert=x")!))
     }
 
     @Test func aLinkBeforeTheRuntimeIsReadyWaitsAndIsDeliveredOnce() {
-        let router = RunLinkRouter()
+        let router = RunLinkRouter(host: .appwright)
         let recorder = Recorder()
-        _ = router.handle(RunLink.url(projectID: id))
+        _ = router.handle(RunLink.url(projectID: id, host: .appwright))
         #expect(recorder.delivered.isEmpty)
         router.attach { recorder.delivered.append($0) }
         #expect(recorder.delivered == [id])
@@ -90,26 +90,26 @@ import AgentKit
     }
 
     @Test func aLinkAfterTheRuntimeIsReadyIsDeliveredAtOnce() {
-        let router = RunLinkRouter()
+        let router = RunLinkRouter(host: .appwright)
         let recorder = Recorder()
         router.attach { recorder.delivered.append($0) }
-        _ = router.handle(RunLink.url(projectID: id))
+        _ = router.handle(RunLink.url(projectID: id, host: .appwright))
         router.open(projectID: id)
         #expect(recorder.delivered == [id, id])
     }
 
     @Test func onlyTheLatestWaitingLinkIsDelivered() {
-        let router = RunLinkRouter()
+        let router = RunLinkRouter(host: .appwright)
         let recorder = Recorder()
         let other = UUID()
-        _ = router.handle(RunLink.url(projectID: id))
-        _ = router.handle(RunLink.url(projectID: other))
+        _ = router.handle(RunLink.url(projectID: id, host: .appwright))
+        _ = router.handle(RunLink.url(projectID: other, host: .appwright))
         router.attach { recorder.delivered.append($0) }
         #expect(recorder.delivered == [other])
     }
 
     @Test func aNoticeStaysUntilItIsCleared() {
-        let router = RunLinkRouter()
+        let router = RunLinkRouter(host: .appwright)
         #expect(router.notice == nil)
         router.show(notice: RunLinkError.needsBuildMessage)
         #expect(router.notice == "Build this app first.")
@@ -118,7 +118,7 @@ import AgentKit
     }
 
     @Test func aDetachedRouterQueuesAgain() {
-        let router = RunLinkRouter()
+        let router = RunLinkRouter(host: .appwright)
         let recorder = Recorder()
         router.attach { recorder.delivered.append($0) }
         router.detach()

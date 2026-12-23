@@ -88,15 +88,15 @@ public struct CertificateImportGate {
     private let store: any CertificateStore
     private let now: () -> Date
     private let window: TimeInterval
-    private let callbackScheme: String
+    private let host: BuildHost
     private var expiry: Date?
 
-    public init(store: any CertificateStore, now: @escaping () -> Date = Date.init,
-                window: TimeInterval = defaultWindow, callbackScheme: String = CertificateCallback.defaultScheme) {
+    public init(store: any CertificateStore, host: BuildHost, now: @escaping () -> Date = Date.init,
+                window: TimeInterval = defaultWindow) {
         self.store = store
         self.now = now
         self.window = window
-        self.callbackScheme = callbackScheme
+        self.host = host
     }
 
     public var isPending: Bool { expiry.map { now() <= $0 } ?? false }
@@ -118,7 +118,7 @@ public struct CertificateImportGate {
         self.expiry = nil
         guard now() <= expiry else { return .ignored(.expired) }
 
-        switch CertificateCallback.parse(url, callbackScheme: callbackScheme) {
+        switch CertificateCallback.parse(url, host: host) {
         case .success(let certificate): return .validate(certificate)
         case .failure(let error): return .rejected(.decode(error))
         }

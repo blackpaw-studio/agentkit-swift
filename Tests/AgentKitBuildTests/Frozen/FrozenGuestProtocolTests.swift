@@ -67,7 +67,7 @@ import Testing
 
     private func scan() async {
         await GuestNotifyChannel(captureDirectory: folder, projectID: UUID(),
-                                 scheduler: GuestNotificationScheduler(center: center), isAlive: { true }).scan()
+                                 scheduler: GuestNotificationScheduler(center: center, host: .appwright), isAlive: { true }).scan()
     }
 
     @Test func aRequestInNotifyTokenDotJSONIsAnsweredInDotReply() async throws {
@@ -97,7 +97,7 @@ import Testing
         let project = UUID()
         let content = GuestNotificationContent(id: "a", title: "t", subtitle: "", body: "", hasSound: false, badge: nil,
                                                trigger: .interval(5, repeats: false))
-        let userInfo = try GuestNotificationPlan.make(content: content, projectID: project).get().userInfo
+        let userInfo = try GuestNotificationPlan.make(content: content, projectID: project, host: .appwright).get().userInfo
         #expect(Set(userInfo.keys) == ["deepLink", "guestProject"])
         #expect(userInfo["guestProject"] == project.uuidString)
     }

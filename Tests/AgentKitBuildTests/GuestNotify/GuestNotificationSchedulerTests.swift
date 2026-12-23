@@ -45,7 +45,7 @@ final class FakeGuestNotificationCenter: GuestNotificationCenter {
 @Suite struct GuestNotificationSchedulerTests {
     private let center = FakeGuestNotificationCenter()
     private let projectA = UUID(), projectB = UUID()
-    private var scheduler: GuestNotificationScheduler { GuestNotificationScheduler(center: center) }
+    private var scheduler: GuestNotificationScheduler { GuestNotificationScheduler(center: center, host: .appwright) }
 
     private func content(_ id: String) -> GuestNotificationContent {
         GuestNotificationContent(id: id, title: "t", subtitle: "", body: "", hasSound: false, badge: nil,
