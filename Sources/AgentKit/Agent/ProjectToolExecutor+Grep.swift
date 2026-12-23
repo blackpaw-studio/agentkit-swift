@@ -5,9 +5,15 @@ extension ProjectToolExecutor {
     static let grepMaxAssetBytes = 1_048_576
 
     /// Runs the search on its own detached task so a slow pattern never occupies the caller's actor (the main actor,
-    /// when an agent request drives the UI). Cancelling the caller cancels the search.
-    func grep(_ query: GrepQuery) async throws -> ToolOutcome {
-        let work = Task.detached(priority: .userInitiated) { try searchProject(query) }
+    /// when an agent request drives the UI). Cancelling the caller cancels the search, and a caller that
+    /// is already cancelled gets none.
+    /// `willSearch` runs on the search's task just before it reads anything, so a test can cancel a search under way.
+    func grep(_ query: GrepQuery, willSearch: @escaping @Sendable () -> Void = {}) async throws -> ToolOutcome {
+        if Task.isCancelled { return ToolOutcome(text: GrepFiles.cancelledMessage, isError: true) }
+        let work = Task.detached(priority: .userInitiated) {
+            willSearch()
+            return try searchProject(query)
+        }
         return try await withTaskCancellationHandler { try await work.value } onCancel: { work.cancel() }
     }
 

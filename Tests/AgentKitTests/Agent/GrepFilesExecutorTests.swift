@@ -63,12 +63,32 @@ private func call(_ pattern: String, file: String? = nil) -> ToolCall {
         #expect(await exec.run(call("View")).effect == .none)
     }
 
-    @Test func cancellingTheRunStopsTheSearchWithAnErrorResult() async throws {
-        let (exec, store, project) = try makeExecutor()
-        try store.assetStore(for: project.id).write(name: "big.json", data: Data(String(repeating: "needle\n", count: 1_000).utf8))
-        let task = Task { await exec.run(call("needle")) }
-        task.cancel()
-        let out = await task.value
+    /// The task cancels itself first, so no scheduling can let a search win. The unknown file would be an error of its
+    /// own if anything searched.
+    @Test func aRunAlreadyCancelledReturnsTheCancelledResultWithoutSearching() async throws {
+        let (exec, _, _) = try makeExecutor()
+        let out = await Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return await exec.run(call("x", file: "Nope.swift"))
+        }.value
+        #expect(out.isError)
+        #expect(out.text == GrepFiles.cancelledMessage)
+    }
+
+    @Test func cancellingTheRunStopsASearchUnderWayWithAnErrorResult() async throws {
+        let (exec, _, _) = try makeExecutor()
+        let (started, didStart) = AsyncStream.makeStream(of: Void.self)
+        let resume = DispatchSemaphore(value: 0)
+        let task = Task {
+            try await exec.grep(GrepQuery(pattern: "View", file: nil, isRegex: false, maxResults: 50)) {
+                didStart.yield()
+                resume.wait()
+            }
+        }
+        for await _ in started { break }
+        task.cancel() // reaches the search's task before it returns
+        resume.signal()
+        let out = try await task.value
         #expect(out.isError)
         #expect(out.text == GrepFiles.cancelledMessage)
     }
