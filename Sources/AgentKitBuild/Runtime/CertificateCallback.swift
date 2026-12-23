@@ -37,7 +37,7 @@ public enum CertificateCallbackError: Error, Equatable, Sendable, LocalizedError
 public enum CertificateCallback {
     public static let defaultScheme = "appwright"
 
-    private static let host = "certificate"
+    static let host = "certificate"
     private static let certificateKey = "cert"
     private static let passwordKey = "password"
 
