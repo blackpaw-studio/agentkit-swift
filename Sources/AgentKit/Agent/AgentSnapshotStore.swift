@@ -249,8 +249,9 @@ public struct AgentSnapshotStore {
         let order: [String]
         do { order = try JSONDecoder().decode([String].self, from: data) } catch { throw AgentSnapshotError.corrupt("order.json: \(error.message(for: .model))") }
         var files: [String: String] = [:]
+        var earlier = CaseInsensitiveNames()
         for name in order {
-            try store.checkFileName(name, existing: Array(files.keys))
+            try store.checkFileName(name, addingTo: &earlier)
             files[name] = try String(contentsOf: dir.appendingPathComponent(name), encoding: .utf8)
         }
         return Sources(order: order, files: files)
@@ -396,10 +397,11 @@ public struct AgentSnapshotStore {
         let dir = directory(id)
         let current = try store.load(projectID).fileOrder
         var differing = 0
-        let sourceNames = Set(current).union(prepared.order)
-        for name in sourceNames {
-            let now = current.contains(name) ? try? store.read(file: name, in: projectID) : nil
-            let then = prepared.sources.first { $0.name == name }?.contents
+        let currentNames = Set(current)
+        let kept = Dictionary(prepared.sources.map { ($0.name, $0.contents) }, uniquingKeysWith: { first, _ in first })
+        for name in currentNames.union(prepared.order) {
+            let now = currentNames.contains(name) ? try? store.read(file: name, in: projectID) : nil
+            let then = kept[name]
             if now != then { differing += 1 }
         }
         guard prepared.isFull else { return differing }
@@ -451,9 +453,10 @@ public struct AgentSnapshotStore {
             try JSONDecoder().decode([String].self, from: Data(contentsOf: dir.appendingPathComponent(Self.orderFileName)))
         }
         var sources: [(name: String, contents: String)] = []
+        var earlier = CaseInsensitiveNames()
         for name in order {
             try Self.reading("sources") {
-                try store.checkFileName(name, existing: sources.map(\.name))
+                try store.checkFileName(name, addingTo: &earlier)
                 let data = try Data(contentsOf: dir.appendingPathComponent(name))
                 guard let contents = String(data: data, encoding: .utf8) else { throw AgentSnapshotError.corrupt("\(name) isn't UTF-8") }
                 sources.append((name, contents))
