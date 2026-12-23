@@ -1,5 +1,5 @@
-// Test probe for GuestCapture: installs capture into <dir>, then misbehaves on purpose.
-// Usage: GuestCaptureProbe <dir> segv|leaf|exception-escapes|trap|abort|exception|flood|print-then-segv|hang|short-hang|memory
+// Test probe for AgentKitGuestCapture: installs capture into <dir>, then misbehaves on purpose.
+// Usage: AgentKitGuestCaptureProbe <dir> segv|leaf|exception-escapes|trap|abort|exception|flood|print-then-segv|hang|short-hang|memory
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

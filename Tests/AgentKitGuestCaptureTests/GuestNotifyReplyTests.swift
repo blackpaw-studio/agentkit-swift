@@ -1,5 +1,5 @@
 import Foundation
-import GuestCapture
+import AgentKitGuestCapture
 import Testing
 
 /// The guest side's wait for the host's reply, on a fake clock: `sleep` advances time and, once it passes `replyAtMs`,

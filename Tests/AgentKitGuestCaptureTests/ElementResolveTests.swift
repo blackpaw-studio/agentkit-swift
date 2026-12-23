@@ -1,5 +1,5 @@
 import Foundation
-import GuestCapture
+import AgentKitGuestCapture
 import Testing
 
 /// `osw_resolve`, the guest's id/label matching, against a sample list screen.

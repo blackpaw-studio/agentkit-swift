@@ -34,11 +34,12 @@ let package = Package(
         .testTarget(name: "AgentKitUIHostTests", dependencies: ["AgentKitUI", "AgentKit"],
                     swiftSettings: [.swiftLanguageMode(.v6)]),
         // Guest-side crash capture, plain C so an app extension can link it and the macOS probe tests run it.
-        .target(name: "GuestCapture"),
+        // Named apart from the target of the same code in host apps: SwiftPM refuses two targets with one name.
+        .target(name: "AgentKitGuestCapture"),
         // -O2 so the probe's frameless leaf is what a release guest looks like (no frame record to walk).
-        .executableTarget(name: "GuestCaptureProbe", dependencies: ["GuestCapture"],
+        .executableTarget(name: "AgentKitGuestCaptureProbe", dependencies: ["AgentKitGuestCapture"],
                           cSettings: [.unsafeFlags(["-O2"])]),
-        .testTarget(name: "GuestCaptureTests", dependencies: ["GuestCapture", "GuestCaptureProbe"],
+        .testTarget(name: "AgentKitGuestCaptureTests", dependencies: ["AgentKitGuestCapture", "AgentKitGuestCaptureProbe"],
                     swiftSettings: [.swiftLanguageMode(.v5)]),
     ]
 )

@@ -3,8 +3,7 @@
 #ifndef GUEST_CAPTURE_H
 #define GUEST_CAPTURE_H
 
-// SwiftPM uses this header as the module's umbrella, so the watchdog, resolver, log-filter
-// and notification cores are reachable from Swift through it.
+// The watchdog, resolver, log-filter and notification cores, so a C host gets them all from this header.
 #include "osw_resolve.h"
 #include "osw_watch.h"
 #include "osw_logfilter.h"

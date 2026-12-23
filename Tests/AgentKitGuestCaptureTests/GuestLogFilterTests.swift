@@ -1,4 +1,4 @@
-import GuestCapture
+import AgentKitGuestCapture
 import Testing
 
 /// `osw_log_entry_kept`, the rule the guest's log hook applies to each OSLogStore entry.

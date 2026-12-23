@@ -16,8 +16,8 @@ final class GuestCaptureProbeTests: XCTestCase {
     private func runProbe(_ mode: String) throws -> Result {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("osw-probe-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: dir) }
-        let probe = Bundle(for: Self.self).bundleURL.deletingLastPathComponent().appendingPathComponent("GuestCaptureProbe")
-        try XCTSkipUnless(FileManager.default.isExecutableFile(atPath: probe.path), "probe not built")
+        let probe = Bundle(for: Self.self).bundleURL.deletingLastPathComponent().appendingPathComponent("AgentKitGuestCaptureProbe")
+        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: probe.path), "probe not built at \(probe.path)")
         let process = Process()
         process.executableURL = probe
         process.arguments = [dir.path, mode]
@@ -56,7 +56,9 @@ final class GuestCaptureProbeTests: XCTestCase {
     }
 
     func testTheHandlerAndSigtrampAreNotInTheFrames() throws {
-        let text = frames(try runProbe("segv").crash).joined(separator: "\n")
+        let list = frames(try runProbe("segv").crash)
+        XCTAssertFalse(list.isEmpty, "no frames recorded")
+        let text = list.joined(separator: "\n")
         XCTAssertFalse(text.contains("fatal_handler"))
         XCTAssertFalse(text.contains("_sigtramp"))
     }
