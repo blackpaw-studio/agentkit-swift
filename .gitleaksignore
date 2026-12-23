@@ -1,2 +1,6 @@
 # Sentinel key fixture in a unit test (not a real secret)
 2e2c04d72bca761bc623a415d83dbb10cce95812:Tests/AgentKitTests/Web/BraveSearchClientTests.swift:generic-api-key:5
+# A made-up token in a unit test, the same as in Appwright's public repository
+f2edc1aa2a9f00970ea3ca6d60d2b188c7af0fcd:Tests/EditRunKitTests/Import/GitHubTokenModelTests.swift:generic-api-key:39
+# A throwaway certificate key made for tests, the same as in Ouroboros's public repository
+f2edc1aa2a9f00970ea3ca6d60d2b188c7af0fcd:Tests/EditRunKitTests/Runtime/SideStoreCertificateFixture.swift:generic-api-key:10
