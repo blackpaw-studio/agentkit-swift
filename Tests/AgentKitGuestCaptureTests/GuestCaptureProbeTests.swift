@@ -84,11 +84,9 @@ final class GuestCaptureProbeTests: XCTestCase {
     func testExceptionRecordIsFollowedByAbortRecord() throws {
         let result = try runProbe("exception")
         XCTAssertEqual(result.status, SIGABRT)
-        let exception = result.crash.range(of: "kind exception")
-        let abort = result.crash.range(of: "SIGABRT")
-        XCTAssertNotNil(exception)
-        XCTAssertNotNil(abort)
-        XCTAssertLessThan(exception!.lowerBound, abort!.lowerBound)
+        let exception = try XCTUnwrap(result.crash.range(of: "kind exception"), result.crash)
+        let abort = try XCTUnwrap(result.crash.range(of: "SIGABRT"), result.crash)
+        XCTAssertLessThan(exception.lowerBound, abort.lowerBound)
         XCTAssertTrue(result.crash.contains("reason -[Foo bar]: unrecognized selector\\nsent to instance"))
     }
 
