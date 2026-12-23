@@ -35,6 +35,8 @@ inside a built app. An app that only chats gets neither:
 
 - `AgentActivityModel`, `AgentKit` and `AgentKitUI` never depend on or import `AgentKitBuild` or `AgentKitGuestCapture`.
 - `AgentKitBuild` never depends on or imports `AgentKitUI` or `AgentKitGuestCapture`.
+- `AgentKitBuild` has no app's names in its links, logs or background tasks. They come from the app, as a `BuildHost`
+  that is never given a default.
 
 `scripts/check-layering.sh` checks these rules, counting indirect dependencies. `scripts/check-chat-only.sh` builds
 [Samples/ChatOnly](Samples/ChatOnly), which depends on `AgentKit` and `AgentKitUI`, and fails if either of the two was
