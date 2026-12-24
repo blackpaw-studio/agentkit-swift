@@ -51,11 +51,13 @@ public enum GuestNotifyReply: Equatable, Sendable {
 @MainActor
 public final class GuestNotificationScheduler {
     private let center: any GuestNotificationCenter
+    private let host: BuildHost
     private var authorizing: Task<GuestAuthorizationStatus, Never>?
     private var lastChange: Task<Void, Never>?
 
-    public init(center: any GuestNotificationCenter) {
+    public init(center: any GuestNotificationCenter, host: BuildHost) {
         self.center = center
+        self.host = host
     }
 
     /// The first ask while the status is undetermined shows Appwright's own prompt; concurrent asks share it.
@@ -125,7 +127,7 @@ public final class GuestNotificationScheduler {
 
     private func enqueueAdd(_ content: GuestNotificationContent, projectID: UUID) -> Task<GuestNotifyError?, Never> {
         let plan: GuestNotificationPlan
-        switch GuestNotificationPlan.make(content: content, projectID: projectID) {
+        switch GuestNotificationPlan.make(content: content, projectID: projectID, host: host) {
         case .success(let made): plan = made
         case .failure(let error): return Task { error }
         }

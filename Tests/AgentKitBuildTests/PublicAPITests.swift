@@ -53,6 +53,13 @@ import Testing
         #expect(try keychain.load() == certificate)
     }
 
+    @Test func certificatesForAHost() {
+        let gate = CertificateImportGate(store: CertificateKeychain(items: Items()), host: .sample)
+        #expect(!gate.isPending)
+        #expect(CertificateCallback.importURL(for: .altStore, host: .sample).scheme == "altstore-classic")
+        #expect(BuildHost.sample.agentIdentity.appName == "Sample Host")
+    }
+
     @Test func storeCopy() {
         #expect(StoreCopy.openFailed(.sideStore).contains("SideStore"))
         #expect(StoreCopy.retryHint(.store(.altStore)).contains("AltStore"))

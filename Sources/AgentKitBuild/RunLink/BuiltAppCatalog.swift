@@ -65,7 +65,7 @@ public struct OpenBuiltAppAction {
 
     public func perform(projectID: UUID) throws {
         guard catalog.app(for: projectID) != nil else { throw RunLinkError.noSuchApp }
-        router.handle(RunLink.url(projectID: projectID))
+        router.handle(RunLink.url(projectID: projectID, host: router.host))
     }
 }
 

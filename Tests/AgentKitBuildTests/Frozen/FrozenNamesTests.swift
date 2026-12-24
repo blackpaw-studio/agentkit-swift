@@ -123,7 +123,7 @@ import Testing
             let info = ["CFBundleExecutable": "App", "CFBundleVersion": "7"]
             try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
                 .write(to: app.appendingPathComponent("Info.plist"))
-            return try GuestInstaller(root: documents, fileManager: fileManager)
+            return try GuestInstaller(root: documents, host: .appwright, fileManager: fileManager)
                 .install(app: app, bundleId: bundleID, stamp: SnapshotStamp(inputsDigest: "d", buildNumber: 7, builtAt: Date(timeIntervalSince1970: 0)))
         }
 

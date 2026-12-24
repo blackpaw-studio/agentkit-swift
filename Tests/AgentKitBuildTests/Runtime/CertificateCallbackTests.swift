@@ -22,7 +22,7 @@ import Foundation
     }
 
     @Test func importURLAsksSideStoreForOurCallback() throws {
-        let url = CertificateCallback.importURL(callbackScheme: "appwright")
+        let url = CertificateCallback.importURL(host: .appwright)
         #expect(url.scheme == "sidestore")
         #expect(url.host == "certificate")
         let template = URLComponents(url: url, resolvingAgainstBaseURL: false)?
@@ -31,9 +31,9 @@ import Foundation
     }
 
     @Test func roundTripsThroughTheTemplate() throws {
-        let importURL = CertificateCallback.importURL(callbackScheme: "appwright")
+        let importURL = CertificateCallback.importURL(host: .appwright)
         let url = try callback(from: importURL, cert: pct(p12.base64EncodedString()), password: pct(password))
-        let cert = try CertificateCallback.parse(url).get()
+        let cert = try CertificateCallback.parse(url, host: .appwright).get()
         #expect(cert == ImportedCertificate(p12: p12, password: password))
     }
 
@@ -42,12 +42,12 @@ import Foundation
         #expect(b64.contains("+") && b64.contains("/"))
         let encoded = b64.replacingOccurrences(of: "+", with: "%2B").replacingOccurrences(of: "/", with: "%2F")
         let url = try #require(URL(string: "appwright://certificate?cert=\(encoded)&password=\(password)"))
-        #expect(try CertificateCallback.parse(url).get().p12 == p12)
+        #expect(try CertificateCallback.parse(url, host: .appwright).get().p12 == p12)
     }
 
     @Test func rawPlusIsNotTreatedAsSpace() throws {
         let url = try #require(URL(string: "appwright://certificate?cert=\(p12.base64EncodedString())&password=\(password)"))
-        #expect(try CertificateCallback.parse(url).get().p12 == p12)
+        #expect(try CertificateCallback.parse(url, host: .appwright).get().p12 == p12)
     }
 
     @Test(arguments: [
@@ -61,7 +61,7 @@ import Foundation
     ])
     func rejectsMalformedCallbacks(_ raw: String, _ expected: CertificateCallbackError) throws {
         let url = try #require(URL(string: raw))
-        #expect(CertificateCallback.parse(url) == .failure(expected))
+        #expect(CertificateCallback.parse(url, host: .appwright) == .failure(expected))
     }
 
     @Test func errorsAndValuesNeverRevealSecrets() throws {
@@ -72,7 +72,7 @@ import Foundation
         ]
         for raw in errorURLs {
             let url = try #require(URL(string: raw))
-            guard case .failure(let error) = CertificateCallback.parse(url) else {
+            guard case .failure(let error) = CertificateCallback.parse(url, host: .appwright) else {
                 Issue.record("expected failure for \(raw)"); continue
             }
             for text in [String(describing: error), error.localizedDescription, String(reflecting: error)] {
@@ -95,26 +95,26 @@ import Foundation
     }
 
     @Test func altStoreImportURLTargetsAltStoreClassic() {
-        let url = CertificateCallback.importURL(for: .altStore, callbackScheme: "appwright")
+        let url = CertificateCallback.importURL(for: .altStore, host: .appwright)
         #expect(url.scheme == "altstore-classic")
         #expect(url.host == "certificate")
         #expect(template(url) == "appwright://certificate?cert=$(BASE64_CERT)&password=$(PASSWORD)")
     }
 
     @Test func sideStoreImportURLIsByteIdenticalToTheLegacyURL() {
-        #expect(CertificateCallback.importURL(for: .sideStore, callbackScheme: "appwright").absoluteString
+        #expect(CertificateCallback.importURL(for: .sideStore, host: .appwright).absoluteString
             == "sidestore://certificate?callback_template=appwright%3A%2F%2Fcertificate%3Fcert%3D%24%28BASE64%5FCERT%29%26password%3D%24%28PASSWORD%29")
-        #expect(CertificateCallback.importURL(callbackScheme: "appwright")
-            == CertificateCallback.importURL(for: .sideStore, callbackScheme: "appwright"))
+        #expect(CertificateCallback.importURL(host: .appwright)
+            == CertificateCallback.importURL(for: .sideStore, host: .appwright))
     }
 
     @Test(arguments: SigningStore.allCases)
     func filledTemplateParsesForEveryStore(_ store: SigningStore) throws {
         let p12 = Data([0xfb, 0xff, 0xbf, 0x00])
-        let filled = try #require(template(CertificateCallback.importURL(for: store)))
+        let filled = try #require(template(CertificateCallback.importURL(for: store, host: .appwright)))
             .replacingOccurrences(of: "$(BASE64_CERT)", with: p12.base64EncodedString().addingPercentEncoding(withAllowedCharacters: .alphanumerics)!)
             .replacingOccurrences(of: "$(PASSWORD)", with: "pw")
-        let cert = try CertificateCallback.parse(try #require(URL(string: filled))).get()
+        let cert = try CertificateCallback.parse(try #require(URL(string: filled)), host: .appwright).get()
         #expect(cert == ImportedCertificate(p12: p12, password: "pw"))
     }
 

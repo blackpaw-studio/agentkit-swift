@@ -25,10 +25,12 @@ public enum GuestInstallerError: Error, Equatable, Sendable {
 /// `root` is the host's Documents directory (LiveContainer's `LC_HOME_PATH/Documents`).
 public struct GuestInstaller {
     public let root: URL
+    let host: BuildHost
     let fileManager: FileManager
 
-    public init(root: URL, fileManager: FileManager = .default) {
+    public init(root: URL, host: BuildHost, fileManager: FileManager = .default) {
         self.root = root
+        self.host = host
         self.fileManager = fileManager
     }
 

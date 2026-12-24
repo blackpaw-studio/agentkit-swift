@@ -23,7 +23,7 @@ import Foundation
     init() { store = MemoryStore(oldIdentity) }
 
     func gate() -> CertificateImportGate {
-        CertificateImportGate(store: store, now: { [clock] in clock.now })
+        CertificateImportGate(store: store, host: .appwright, now: { [clock] in clock.now })
     }
 
     /// What the coordinator does: claim the callback, validate the certificate, then complete the import.

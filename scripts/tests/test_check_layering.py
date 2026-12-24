@@ -169,5 +169,38 @@ class ImportTests(LayeringCase):
         self.assertPasses(self.check(WITH_NEW_TARGETS))
 
 
+class HostNamesTests(LayeringCase):
+    """AgentKitBuild must not fall back to one app's names. AgentKit's own `AgentIdentity()` defaults may."""
+
+    def build_source(self, text, path="Runtime/File.swift"):
+        self.write(f"Sources/AgentKitBuild/{path}", text + "\n")
+
+    def test_no_fallback_to_one_apps_names(self):
+        for text in (
+            "init(identity: AgentIdentity = AgentIdentity()) {}",
+            'let identity = AgentIdentity(appName: "Notes")',
+            "let identity = AgentIdentity.init()",
+            "init(host: BuildHost = .notes) {}",
+            "init(host : BuildHost? = nil) {}",
+            'let log = Logger(subsystem: "com.example.notes", category: "a")',
+        ):
+            with self.subTest(text):
+                self.build_source(text)
+                self.assertFails(self.check(WITH_NEW_TARGETS), "Sources/AgentKitBuild/Runtime/File.swift:1:",
+                                 "names of its own")
+
+    def test_a_host_passed_in_is_fine(self):
+        self.build_source("\n".join((
+            "init(host: BuildHost) { identity = host.agentIdentity }",
+            "let host: BuildHost",
+            "let isSame = host == other",
+            "/// Unlike `AgentIdentity()`, it has no defaults.",
+        )))
+        self.build_source("agentIdentity = AgentIdentity(appName: appName)\nLogger(subsystem: agentIdentity.logSubsystem, category: category)",
+                          path="Host/BuildHost.swift")
+        self.write("Sources/AgentKit/File.swift", "init(identity: AgentIdentity = AgentIdentity()) {}\n")
+        self.assertPasses(self.check(WITH_NEW_TARGETS))
+
+
 if __name__ == "__main__":
     unittest.main()

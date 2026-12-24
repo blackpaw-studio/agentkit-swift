@@ -42,7 +42,7 @@ import Testing
              "Appwright manages CFBundleIdentifier, so the value here is ignored"),
         Line("a key the app manages, for the model", { InfoPlistWarning(key: "CFBundleIdentifier", line: 3).diagnostic(for: .model).message },
              "Appwright manages CFBundleIdentifier, so the value here is ignored"),
-        Line("a key an import drops", { ImportReport.KeyDropReason.setByAppwright.text },
+        Line("a key an import drops", { ImportReport.KeyDropReason.setByHost.text },
              "Appwright sets it"),
         Line("a zip feature that isn't supported", { ProjectZipError.unsupported("zip64").errorDescription },
              "The zip uses a feature Appwright can't read (zip64)."),

@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// Receives `appwright://run/<id>` links and the Open App intent's requests, and hands each project ID to whoever is
+/// Receives the host's `<scheme>://run/<id>` links and the Open App intent's requests, and hands each project ID to whoever is
 /// attached once the app is ready to act on it. A link that arrives while the app is still starting (a cold launch
 /// from a home screen icon) waits, and only the latest waiting link is kept: delivering an older one first would just
 /// launch an app the user has already moved past.
@@ -9,18 +9,19 @@ import Observation
 public final class RunLinkRouter {
     public typealias Deliver = @MainActor (UUID) -> Void
 
+    @ObservationIgnored let host: BuildHost
     @ObservationIgnored private var pending: UUID?
     @ObservationIgnored private var deliver: Deliver?
 
     /// Why a link couldn't open its app, for the notice strip on whichever screen it landed on. Cleared by `clearNotice`.
     public private(set) var notice: String?
 
-    public init() {}
+    public init(host: BuildHost) { self.host = host }
 
     /// True when `url` was a run link (handled here); false lets the caller try other handlers.
     @discardableResult
     public func handle(_ url: URL) -> Bool {
-        guard let id = RunLink.projectID(from: url) else { return false }
+        guard let id = RunLink.projectID(from: url, host: host) else { return false }
         open(projectID: id)
         return true
     }

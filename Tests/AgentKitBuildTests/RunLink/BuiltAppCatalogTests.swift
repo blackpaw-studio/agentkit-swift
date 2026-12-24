@@ -72,7 +72,7 @@ import AgentKit
     @Test func performHandsTheRunLinkToTheRouter() throws {
         let store = ProjectStore(root: root)
         let project = try store.create(name: "Alpha")
-        let router = RunLinkRouter()
+        let router = RunLinkRouter(host: .appwright)
         var delivered: [UUID] = []
         router.attach { delivered.append($0) }
         try OpenBuiltAppAction(catalog: BuiltAppCatalog(store: store), router: router).perform(projectID: project.id)
@@ -83,7 +83,7 @@ import AgentKit
         let store = ProjectStore(root: root)
         let project = try store.create(name: "Alpha")
         try store.delete(project.id)
-        let router = RunLinkRouter()
+        let router = RunLinkRouter(host: .appwright)
         var delivered: [UUID] = []
         router.attach { delivered.append($0) }
         let action = OpenBuiltAppAction(catalog: BuiltAppCatalog(store: store), router: router)

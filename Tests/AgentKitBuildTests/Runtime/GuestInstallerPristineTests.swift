@@ -81,17 +81,17 @@ import CryptoKit
 
     @Test func snapshotIsByteIdenticalToTheBuild() throws {
         let app = try builtApp()
-        try GuestInstaller(root: docs).install(app: app, bundleId: bundleId)
+        try GuestInstaller(root: docs, host: .appwright).install(app: app, bundleId: bundleId)
 
-        let pristine = try GuestInstaller(root: docs).pristine(bundleId: bundleId)
+        let pristine = try GuestInstaller(root: docs, host: .appwright).pristine(bundleId: bundleId)
         #expect(try treeHash(pristine.appURL) == treeHash(app))
         #expect(pristine.executable == "Hello")
         #expect(pristine.buildNumber == 7)
     }
 
     @Test func snapshotIsACloneNotALink() throws {
-        try GuestInstaller(root: docs).install(app: try builtApp(), bundleId: bundleId)
-        let pristine = try GuestInstaller(root: docs).pristine(bundleId: bundleId)
+        try GuestInstaller(root: docs, host: .appwright).install(app: try builtApp(), bundleId: bundleId)
+        let pristine = try GuestInstaller(root: docs, host: .appwright).pristine(bundleId: bundleId)
         // A hard link would let a write through the installed copy reach the snapshot; the exporter refuses them too.
         for path in ["Hello", "Info.plist", "Assets/a.txt"] {
             let attributes = try fm.attributesOfItem(atPath: pristine.appURL.appendingPathComponent(path).path)
@@ -101,7 +101,7 @@ import CryptoKit
 
     /// The device bug: LiveContainer rewrites the installed binary to a dylib, and the export read that copy.
     @Test func exportSurvivesLiveContainerPatchingTheInstalledCopy() throws {
-        let installer = GuestInstaller(root: docs)
+        let installer = GuestInstaller(root: docs, host: .appwright)
         let app = try builtApp()
         let guest = try installer.install(app: app, bundleId: bundleId)
         try simulateLiveContainerPatch(on: guest)
@@ -120,7 +120,7 @@ import CryptoKit
     }
 
     @Test func reinstallReplacesTheSnapshot() throws {
-        let installer = GuestInstaller(root: docs)
+        let installer = GuestInstaller(root: docs, host: .appwright)
         try installer.install(app: try builtApp(), bundleId: bundleId)
         let second = try builtApp()
         try Data("asset2".utf8).write(to: second.appendingPathComponent("Assets/a.txt"))
@@ -131,7 +131,7 @@ import CryptoKit
     }
 
     @Test func missingSnapshotIsReportedNotFabricated() throws {
-        let installer = GuestInstaller(root: docs)
+        let installer = GuestInstaller(root: docs, host: .appwright)
         #expect(throws: GuestInstallerError.noSnapshot) { try installer.pristine(bundleId: bundleId) }
         // Installed before snapshots existed: an install with no Pristine folder.
         try installer.install(app: try builtApp(), bundleId: bundleId)
@@ -141,7 +141,7 @@ import CryptoKit
     }
 
     @Test func aSymlinkedSnapshotIsNotRead() throws {
-        let installer = GuestInstaller(root: docs)
+        let installer = GuestInstaller(root: docs, host: .appwright)
         let elsewhere = try builtApp()
         try fm.createDirectory(at: docs.appendingPathComponent("Pristine"), withIntermediateDirectories: true)
         try fm.createSymbolicLink(at: docs.appendingPathComponent("Pristine/\(bundleId).app"), withDestinationURL: elsewhere)
@@ -149,7 +149,7 @@ import CryptoKit
     }
 
     @Test func uninstallRemovesTheSnapshot() throws {
-        let installer = GuestInstaller(root: docs)
+        let installer = GuestInstaller(root: docs, host: .appwright)
         try installer.install(app: try builtApp(), bundleId: bundleId)
         let sibling = "studio.blackpaw.guest.other"
         try installer.install(app: try builtApp(), bundleId: sibling)
@@ -161,7 +161,7 @@ import CryptoKit
     }
 
     @Test func uninstallRemovesALeftoverSnapshotEvenWithNoInstall() throws {
-        let installer = GuestInstaller(root: docs)
+        let installer = GuestInstaller(root: docs, host: .appwright)
         try installer.install(app: try builtApp(), bundleId: bundleId)
         try fm.removeItem(at: docs.appendingPathComponent("Applications/\(bundleId).app"))
 
@@ -171,7 +171,7 @@ import CryptoKit
     }
 
     @Test func sweepRemovesAbandonedTempFoldersButKeepsSnapshots() throws {
-        let installer = GuestInstaller(root: docs)
+        let installer = GuestInstaller(root: docs, host: .appwright)
         try installer.install(app: try builtApp(), bundleId: bundleId)
         let pristine = docs.appendingPathComponent("Pristine")
         let abandoned = pristine.appendingPathComponent(".\(bundleId).app.\(UUID().uuidString).tmp")
@@ -188,7 +188,7 @@ import CryptoKit
     }
 
     @Test func sweepRemovesATempSymlinkWithoutFollowingIt() throws {
-        let installer = GuestInstaller(root: docs)
+        let installer = GuestInstaller(root: docs, host: .appwright)
         let target = sandbox.appendingPathComponent("outside")
         try fm.createDirectory(at: target, withIntermediateDirectories: true)
         try Data("precious".utf8).write(to: target.appendingPathComponent("f.txt"))
@@ -204,7 +204,7 @@ import CryptoKit
     }
 
     @Test func sweepWithNoPristineFolderIsANoOp() {
-        GuestInstaller(root: docs).sweepAbandonedSnapshots()
+        GuestInstaller(root: docs, host: .appwright).sweepAbandonedSnapshots()
     }
 
     // MARK: Stamp sidecar
@@ -213,13 +213,13 @@ import CryptoKit
     var sidecar: URL { docs.appendingPathComponent("Pristine/\(bundleId).json") }
 
     @Test func theStampRoundTripsWithTheSnapshot() throws {
-        let installer = GuestInstaller(root: docs)
+        let installer = GuestInstaller(root: docs, host: .appwright)
         try installer.install(app: try builtApp(), bundleId: bundleId, stamp: stamp)
         #expect(try installer.pristine(bundleId: bundleId).stamp == stamp)
     }
 
     @Test func theStampKeepsTheProjectsInfoPlist() throws {
-        let installer = GuestInstaller(root: docs)
+        let installer = GuestInstaller(root: docs, host: .appwright)
         let carrying = SnapshotStamp(inputsDigest: "abc123", buildNumber: 7, builtAt: stamp.builtAt, projectInfoPlist: Data("<plist/>".utf8))
         try installer.install(app: try builtApp(), bundleId: bundleId, stamp: carrying)
         #expect(try installer.pristine(bundleId: bundleId).stamp == carrying)
@@ -233,13 +233,13 @@ import CryptoKit
     }
 
     @Test func aSnapshotInstalledWithoutAStampHasNone() throws {
-        let installer = GuestInstaller(root: docs)
+        let installer = GuestInstaller(root: docs, host: .appwright)
         try installer.install(app: try builtApp(), bundleId: bundleId)
         #expect(try installer.pristine(bundleId: bundleId).stamp == nil)
     }
 
     @Test func reinstallReplacesTheStampAndAStamplessReinstallClearsIt() throws {
-        let installer = GuestInstaller(root: docs)
+        let installer = GuestInstaller(root: docs, host: .appwright)
         try installer.install(app: try builtApp(), bundleId: bundleId, stamp: stamp)
         let newer = SnapshotStamp(inputsDigest: "def456", buildNumber: 7, builtAt: Date(timeIntervalSince1970: 1_700_000_100))
         try installer.install(app: try builtApp(), bundleId: bundleId, stamp: newer)
@@ -251,14 +251,14 @@ import CryptoKit
     }
 
     @Test func aStampForAnotherBuildNumberIsDropped() throws {
-        let installer = GuestInstaller(root: docs)
+        let installer = GuestInstaller(root: docs, host: .appwright)
         let other = SnapshotStamp(inputsDigest: "abc123", buildNumber: 6, builtAt: stamp.builtAt)
         try installer.install(app: try builtApp(), bundleId: bundleId, stamp: other)  // the app says build 7
         #expect(try installer.pristine(bundleId: bundleId).stamp == nil)
     }
 
     @Test func aCorruptOrSymlinkedStampIsDropped() throws {
-        let installer = GuestInstaller(root: docs)
+        let installer = GuestInstaller(root: docs, host: .appwright)
         try installer.install(app: try builtApp(), bundleId: bundleId, stamp: stamp)
         try Data("{not json".utf8).write(to: sidecar)
         #expect(try installer.pristine(bundleId: bundleId).stamp == nil)
@@ -271,7 +271,7 @@ import CryptoKit
     }
 
     @Test func uninstallRemovesTheStampEvenWhenTheSnapshotIsGone() throws {
-        let installer = GuestInstaller(root: docs)
+        let installer = GuestInstaller(root: docs, host: .appwright)
         try installer.install(app: try builtApp(), bundleId: bundleId, stamp: stamp)
         try installer.uninstall(bundleId: bundleId)
         #expect(!fm.fileExists(atPath: sidecar.path))
@@ -284,7 +284,7 @@ import CryptoKit
     }
 
     @Test func aStampWriteFailureDoesNotFailTheInstall() throws {
-        let installer = GuestInstaller(root: docs)
+        let installer = GuestInstaller(root: docs, host: .appwright)
         let unwritable = SnapshotStamp(inputsDigest: "x", buildNumber: 7, builtAt: Date(timeIntervalSince1970: .nan))  // can't be encoded
         try installer.install(app: try builtApp(), bundleId: bundleId, stamp: unwritable)
         #expect(try installer.pristine(bundleId: bundleId).buildNumber == 7)
