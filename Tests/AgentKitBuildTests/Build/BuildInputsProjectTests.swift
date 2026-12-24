@@ -117,4 +117,13 @@ import AgentKit
         #expect(stamped == expected)
         #expect(stamped != (try digest(store, project)), "the live read sees the newer pins, so a later inspection reads as changed")
     }
+
+    @Test func aPackageListFromANewerVersionNamesTheIdentitysApp() throws {
+        let store = makeStore()
+        let project = try store.create(name: "App")
+        try Data(#"{"version":9}"#.utf8).write(to: store.directory(project.id).appendingPathComponent(PackagesResolved.fileName))
+        #expect(throws: PackagesResolvedError.newerVersion(9, appName: "Other")) {
+            _ = try store.buildInputs(for: project, identity: BuildHost.make(appName: "Other").agentIdentity)
+        }
+    }
 }

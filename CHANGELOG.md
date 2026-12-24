@@ -11,7 +11,7 @@
 
 ### Changed
 
-- The default prompt, the `add_package` tool and the error for a newer `Packages.resolved` name the app in `AgentIdentity` instead of always saying Appwright. `AgentChat` uses its own `identity:`. `AgentPrefix.current`, `AgentTools.specs`, `PackageSetup`, `PackageManager`, `PackagesResolved.load(from:)` and `URLSessionDocsFetcher` now take one too: pass yours. Without it they say Appwright, as before. A chat keeps the prompt it started with.
+- The default prompt, the `add_package` tool and the error for a newer `Packages.resolved` name the app in `AgentIdentity` instead of always saying Appwright. `AgentChat` uses its own `identity:`. `AgentPrefix.current`, `AgentTools.specs`, `PackageSetup`, `PackageManager`, `PackagesResolved.load(from:)`, `URLSessionDocsFetcher` and `AgentKitBuild`'s `buildInputs(for:)` now take one too: pass yours. Without it they say Appwright, as before. A chat keeps the prompt it started with.
 - Requests for Apple's documentation send `AgentIdentity.webUserAgent`. `URLSessionDocsFetcher.userAgent` is gone.
 - `GuestFrameworks.notificationsNote` is `notificationsNote(appName:)`.
 - `PackagesResolvedError.newerVersion(_:)` is `newerVersion(_:appName:)`.
@@ -83,6 +83,7 @@ The app's names are no longer built in, and no `host:` has a default. Make one `
 | `GuestTestMain` | `source(host:)` |
 | `MissingSDKPrompt` | `resolve(projectVersion:installed:catalog:defaultVersion:host:sdkName:)` |
 | `ProjectAppIcon` | `load(in:host:)` |
+| `ProjectImporter` | `resolvePackages(_:source:store:host:progress:)` |
 | `ProjectZipExtractor` | `extract(zip:to:host:limits:)` |
 | `RunLink` | `url(projectID:host:)`, `projectID(from:host:)` |
 | `SDKProblem` | `download(_:host:)`, `importing(_:version:host:)` |
