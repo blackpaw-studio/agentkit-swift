@@ -5,7 +5,7 @@ public enum SDKChoices {
     public struct Option: Equatable, Sendable, Identifiable {
         public let version: String
         public let isInstalled: Bool
-        /// False for a version this Appwright can't download (a project imported from a newer one).
+        /// False for a version this build of the host app can't download (a project imported from a newer one).
         public let isCataloged: Bool
         public var id: String { version }
     }

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The same edit Appwright's Python script makes when it packs an SDK slice: iPhoneOS 27.2 .tbd files
+/// The same edit the Python script that packs an SDK slice on a Mac makes when it packs an SDK slice: iPhoneOS 27.2 .tbd files
 /// list only arm64e-ios / arm64e.x1-ios targets. Drop arm64e.x1 and give every arm64e-ios list
 /// an arm64-ios twin. A "list" is `[ … ]` with no nested brackets whose text contains "-ios",
 /// exactly as the Python regex `\[([^\[\]]*-ios[^\[\]]*)\]` matches it.

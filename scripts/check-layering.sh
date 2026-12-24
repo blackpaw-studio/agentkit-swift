@@ -8,8 +8,8 @@
 # - AgentKitBuild never depends on or imports AgentKitUI or AgentKitGuestCapture.
 # - AgentKitBuild has no names of its own: they come from the app, as a BuildHost without a default.
 #
-# A dependency counts however many targets it passes through. The rules for a target that doesn't exist yet apply as
-# soon as it does. Also asserts that Package.swift declares an AgentKitUI library.
+# A dependency counts however many targets it passes through. Also asserts that all five targets exist, and that
+# Package.swift declares the AgentKitUI, AgentKitBuild and AgentKitGuestCapture libraries.
 # (A `grep SwiftUI` check would be wrong: AgentKit's project templates contain `import SwiftUI` inside string literals.)
 #
 # --root checks another directory, and --manifest reads `swift package dump-package` output from a file. The tests
@@ -76,11 +76,13 @@ forbid() {
   done
 }
 
-jq -e '.products[] | select(.name == "AgentKitUI" and (.type | has("library")))' <<<"$manifest" >/dev/null \
-  || say "Package.swift has no AgentKitUI library product"
+for product in AgentKitUI AgentKitBuild AgentKitGuestCapture; do
+  jq -e --arg p "$product" 'any(.products[]; .name == $p and (.type | has("library")))' <<<"$manifest" >/dev/null \
+    || say "Package.swift has no $product library product"
+done
 
 # A renamed target would otherwise pass every rule written for its old name.
-for target in AgentActivityModel AgentKit AgentKitUI; do
+for target in AgentActivityModel AgentKit AgentKitUI AgentKitBuild AgentKitGuestCapture; do
   jq -e --arg t "$target" 'any(.targets[]; .name == $t)' <<<"$manifest" >/dev/null \
     || say "Package.swift has no target $target"
 done

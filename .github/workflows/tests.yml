@@ -54,6 +54,10 @@ jobs:
           xcodebuild build-for-testing -quiet -scheme AgentKit-Package
           -destination 'generic/platform=iOS Simulator'
           -derivedDataPath .build/l10n ARCHS=arm64 SWIFT_EMIT_LOC_STRINGS=YES
+      # An app that builds apps depends on both opt-in products, the way the getting-started article does.
+      - name: Build the build-app sample
+        if: ${{ !cancelled() }}
+        run: swift build --package-path Samples/BuildApp
       # An app that only chats must not get the build targets. It has its own scratch directory, so this is a clean build.
       - name: Build the chat-only sample
         if: ${{ !cancelled() }}

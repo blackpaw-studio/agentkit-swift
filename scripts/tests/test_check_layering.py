@@ -9,11 +9,12 @@ import unittest
 SCRIPT = pathlib.Path(__file__).resolve().parents[1] / "check-layering.sh"
 LOWER = ("AgentActivityModel", "AgentKit", "AgentKitUI")
 HIGHER = ("AgentKitBuild", "AgentKitGuestCapture")
-TODAY = {"AgentActivityModel": [], "AgentKit": ["AgentActivityModel"], "AgentKitUI": ["AgentKit"]}
-WITH_NEW_TARGETS = {**TODAY, "AgentKitBuild": ["AgentKit", "AgentActivityModel"], "AgentKitGuestCapture": []}
+TARGETS = {"AgentActivityModel": [], "AgentKit": ["AgentActivityModel"], "AgentKitUI": ["AgentKit"],
+           "AgentKitBuild": ["AgentKit", "AgentActivityModel"], "AgentKitGuestCapture": []}
+PRODUCTS = ("AgentKit", "AgentKitUI", "AgentKitBuild", "AgentKitGuestCapture")
 
 
-def manifest(targets, products=("AgentKit", "AgentKitUI")):
+def manifest(targets, products=PRODUCTS):
     """The parts of `swift package dump-package` output the check reads."""
     return {
         "products": [{"name": name, "type": {"library": ["automatic"]}} for name in products],
@@ -33,7 +34,7 @@ class LayeringCase(unittest.TestCase):
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(text, encoding="utf-8")
 
-    def check(self, targets=TODAY, **options):
+    def check(self, targets=TARGETS, **options):
         self.write("manifest.json", json.dumps(manifest(targets, **options)))
         return self.run_script("--manifest", str(self.root / "manifest.json"))
 
@@ -51,49 +52,54 @@ class LayeringCase(unittest.TestCase):
 
 
 class DependencyTests(LayeringCase):
-    def test_passes_before_the_new_targets_exist(self):
+    def test_passes_with_the_targets_layered_correctly(self):
         self.assertPasses(self.check())
 
-    def test_passes_with_the_new_targets_layered_correctly(self):
-        self.assertPasses(self.check(WITH_NEW_TARGETS))
-
     def test_lower_targets_never_depend_on_the_higher_ones(self):
-        targets = {**WITH_NEW_TARGETS, **{lower: [*TODAY[lower], *HIGHER] for lower in LOWER}}
+        targets = {**TARGETS, **{lower: [*TARGETS[lower], *HIGHER] for lower in LOWER}}
         self.assertFails(self.check(targets),
                          *(f"target {lower} depends on {higher}" for lower in LOWER for higher in HIGHER))
 
     def test_agentkit_and_the_activity_model_never_depend_on_the_ui(self):
-        targets = {**TODAY, "AgentActivityModel": ["AgentKitUI"], "AgentKit": ["AgentKitUI"]}
+        targets = {**TARGETS, "AgentActivityModel": ["AgentKitUI"], "AgentKit": ["AgentKitUI"]}
         self.assertFails(self.check(targets), "target AgentActivityModel depends on AgentKitUI",
                          "target AgentKit depends on AgentKitUI")
 
     def test_build_never_depends_on_the_ui_or_the_guest_capture(self):
-        targets = {**WITH_NEW_TARGETS, "AgentKitBuild": ["AgentKit", "AgentKitUI", "AgentKitGuestCapture"]}
+        targets = {**TARGETS, "AgentKitBuild": ["AgentKit", "AgentKitUI", "AgentKitGuestCapture"]}
         self.assertFails(self.check(targets), "target AgentKitBuild depends on AgentKitUI",
                          "target AgentKitBuild depends on AgentKitGuestCapture")
 
     def test_a_dependency_through_another_target_counts(self):
-        targets = {**WITH_NEW_TARGETS, "AgentKit": ["Helper"], "Helper": ["AgentKitBuild"]}
+        targets = {**TARGETS, "AgentKit": ["Helper"], "Helper": ["AgentKitBuild"]}
         self.assertFails(self.check(targets), "AgentKit", "AgentKitBuild")
 
-    def test_the_ui_library_product_is_required(self):
-        self.assertFails(self.check(products=("AgentKit",)), "AgentKitUI library product")
+    def test_the_opt_in_library_products_are_required(self):
+        self.assertFails(self.check(products=("AgentKit",)), "AgentKitUI library product",
+                         "AgentKitBuild library product", "AgentKitGuestCapture library product")
 
-    def test_a_lower_target_that_vanishes_is_reported(self):
-        targets = {name: [] for name in TODAY if name != "AgentKit"}
-        self.assertFails(self.check(targets), "no target AgentKit")
+    def test_a_target_that_vanishes_is_reported(self):
+        for gone in ("AgentKit", "AgentKitBuild", "AgentKitGuestCapture"):
+            with self.subTest(gone):
+                targets = {name: [] for name in TARGETS if name != gone}
+                self.assertFails(self.check(targets), f"no target {gone}\n")
 
     def test_reads_the_manifest_swiftpm_dumps(self):
         self.write("Package.swift", """// swift-tools-version: 6.0
 import PackageDescription
 let package = Package(
     name: "Fixture",
-    products: [.library(name: "AgentKitUI", targets: ["AgentKitUI"])],
+    products: [
+        .library(name: "AgentKitUI", targets: ["AgentKitUI"]),
+        .library(name: "AgentKitBuild", targets: ["AgentKitBuild"]),
+        .library(name: "AgentKitGuestCapture", targets: ["AgentKitGuestCapture"]),
+    ],
     targets: [
         .target(name: "AgentActivityModel"),
         .target(name: "AgentKitGuestCapture"),
         .target(name: "AgentKit", dependencies: [.target(name: "AgentKitGuestCapture")]),
         .target(name: "AgentKitUI", dependencies: ["AgentKit"]),
+        .target(name: "AgentKitBuild"),
     ]
 )
 """)
@@ -128,7 +134,7 @@ class ImportTests(LayeringCase):
     def test_catches_every_form_of_import(self):
         for number, form in enumerate(self.FORMS):
             self.source("AgentKit", form.format("AgentKitBuild"), name=f"Form{number}")
-        result = self.check(WITH_NEW_TARGETS)
+        result = self.check()
         self.assertFails(result, "AgentKit sources import AgentKitBuild")
         for number, form in enumerate(self.FORMS):
             with self.subTest(form):
@@ -141,16 +147,12 @@ class ImportTests(LayeringCase):
         for target, modules in forbidden.items():
             for module in modules:
                 self.source(target, f"import {module}", name=module)
-        self.assertFails(self.check(WITH_NEW_TARGETS), *(
+        self.assertFails(self.check(), *(
             f"{target} sources import {module}" for target, modules in forbidden.items() for module in modules))
-
-    def test_sources_are_checked_before_the_manifest_declares_them(self):
-        self.source("AgentKitBuild", "import AgentKitUI")
-        self.assertFails(self.check(), "AgentKitBuild sources import AgentKitUI")
 
     def test_follows_a_targets_custom_path(self):
         self.write("Elsewhere/File.swift", "import AgentKitBuild\n")
-        dumped = manifest(WITH_NEW_TARGETS)
+        dumped = manifest(TARGETS)
         next(t for t in dumped["targets"] if t["name"] == "AgentKit")["path"] = "Elsewhere"
         self.write("manifest.json", json.dumps(dumped))
         self.assertFails(self.run_script("--manifest", str(self.root / "manifest.json")), "Elsewhere/File.swift")
@@ -166,7 +168,7 @@ class ImportTests(LayeringCase):
         )))
         self.source("AgentKitUI", "import AgentKit")
         self.source("AgentKitBuild", "public import AgentKit")
-        self.assertPasses(self.check(WITH_NEW_TARGETS))
+        self.assertPasses(self.check())
 
 
 class HostNamesTests(LayeringCase):
@@ -186,7 +188,7 @@ class HostNamesTests(LayeringCase):
         ):
             with self.subTest(text):
                 self.build_source(text)
-                self.assertFails(self.check(WITH_NEW_TARGETS), "Sources/AgentKitBuild/Runtime/File.swift:1:",
+                self.assertFails(self.check(), "Sources/AgentKitBuild/Runtime/File.swift:1:",
                                  "names of its own")
 
     def test_a_host_passed_in_is_fine(self):
@@ -199,7 +201,7 @@ class HostNamesTests(LayeringCase):
         self.build_source("agentIdentity = AgentIdentity(appName: appName)\nLogger(subsystem: agentIdentity.logSubsystem, category: category)",
                           path="Host/BuildHost.swift")
         self.write("Sources/AgentKit/File.swift", "init(identity: AgentIdentity = AgentIdentity()) {}\n")
-        self.assertPasses(self.check(WITH_NEW_TARGETS))
+        self.assertPasses(self.check())
 
 
 if __name__ == "__main__":

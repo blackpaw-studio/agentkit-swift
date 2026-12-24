@@ -6,7 +6,7 @@ public enum GuestNotifyError: Error, Equatable, Sendable {
     case malformed
     case unsupportedVersion
     case unknownOp
-    /// A feature the hook found that Appwright can't forward (`attachments`, `customSound`, `category`, `location`,
+    /// A feature the hook found that the host can't forward (`attachments`, `customSound`, `category`, `location`,
     /// `otherTrigger`, or anything newer).
     case unsupported(String)
     case invalidID
@@ -50,7 +50,7 @@ public enum GuestNotifyError: Error, Equatable, Sendable {
 }
 
 public enum GuestNotifyLimits {
-    /// Pending guest notifications per project, and across all projects (iOS keeps at most 64 per app; Appwright's
+    /// Pending guest notifications per project, and across all projects (iOS keeps at most 64 per app; the host app's
     /// own notifications use the rest).
     public static let perProject = 20
     public static let total = 60

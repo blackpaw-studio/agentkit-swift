@@ -27,7 +27,7 @@ public final class InMemoryAppleSession: AppleSessionProvider, @unchecked Sendab
 public final class SDKSetupModel {
     public enum Phase: Equatable, Sendable {
         case missing
-        /// An SDK for an older Appwright is installed.
+        /// An SDK for an older build of the host app is installed.
         case outdated(version: String)
         case downloading(completed: Int, total: Int, isPaused: Bool)
         case importing(completed: Int, total: Int)

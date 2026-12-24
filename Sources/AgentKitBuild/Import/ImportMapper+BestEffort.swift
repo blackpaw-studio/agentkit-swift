@@ -23,7 +23,7 @@ extension ImportMapper {
         for file in tree.files where !rootFiles.handled.contains(file.path) {
             let components = file.path.split(separator: "/").map(String.init)
             let inside = wrapper == nil ? components[...] : components.dropFirst()
-            // An Appwright-style flat `Tests/` folder at the project root; SwiftPM test targets stay excluded below.
+            // A flat `Tests/` folder at the project root; SwiftPM test targets stay excluded below.
             if inside.count == 2, inside.first == BuildMode.testsFolder, components.last?.hasSuffix(ImportNames.swiftSuffix) == true {
                 testCandidates.append((rest: inside.joined(separator: "/"), path: file.path))
                 continue

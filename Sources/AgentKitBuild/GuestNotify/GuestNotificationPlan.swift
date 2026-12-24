@@ -1,7 +1,7 @@
 import Foundation
 
-/// Guest notifications are scheduled under Appwright's own identifiers, `guest.<projectID>.<guest id>`, so one app can
-/// never name another's (or Appwright's own) notifications.
+/// Guest notifications are scheduled under The host app's own identifiers, `guest.<projectID>.<guest id>`, so one app can
+/// never name another's (or The host app's own) notifications.
 public enum GuestNotificationID {
     public static let prefix = "guest."
 
@@ -28,7 +28,7 @@ public enum GuestNotificationID {
     static func projectPrefix(_ projectID: UUID) -> String { "\(prefix)\(projectID.uuidString)." }
 }
 
-/// The trigger Appwright schedules, range-checked.
+/// The trigger the host schedules, range-checked.
 public enum GuestTriggerSpec: Equatable, Sendable {
     case interval(TimeInterval, repeats: Bool)
     case calendar(DateComponents, repeats: Bool)
@@ -50,7 +50,7 @@ public struct GuestNotificationPlan: Equatable, Sendable {
     public let subtitle: String
     public let body: String
     public let hasSound: Bool
-    /// nil (leave the badge alone), 0 or 1: Appwright's icon stands for every app, so a count means nothing.
+    /// nil (leave the badge alone), 0 or 1: the host app's icon stands for every app, so a count means nothing.
     public let badge: Int?
     public let trigger: GuestTriggerSpec
     /// `deepLink` reopens the app (the host's `RunLink`); `guestProject` marks it as a guest's.

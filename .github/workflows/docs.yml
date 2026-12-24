@@ -1,7 +1,7 @@
 name: Docs
 
 # Builds the DocC site with scripts/build-docs.sh and publishes it to GitHub Pages:
-# https://blackpaw-studio.github.io/agentkit-swift/documentation/agentkit/
+# https://blackpaw-studio.github.io/agentkit-swift/documentation/agentkit/ and .../documentation/agentkitbuild/
 # Pages must be set to "GitHub Actions" as its source in the repository settings.
 
 on:

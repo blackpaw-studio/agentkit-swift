@@ -17,7 +17,7 @@ public enum GuestTriggerRequest: Equatable, Sendable {
     case calendar(GuestCalendarFields, repeats: Bool)
 }
 
-/// The parts of a guest's `UNNotificationRequest` Appwright forwards.
+/// The parts of a guest's `UNNotificationRequest` the host forwards.
 public struct GuestNotificationContent: Equatable, Sendable {
     public let id: String
     public let title: String

@@ -60,7 +60,7 @@ public struct ImportPlan: Equatable, Sendable {
     public var sources: [File]
     public var assets: [File]
     public var assetOrder: [String]
-    /// Tree path of an Appwright `Packages.resolved`, copied as is.
+    /// Tree path of an exported project's `Packages.resolved`, copied as is.
     public var packagesResolved: String?
     /// Tree path of the agent notes, copied as is.
     public var notes: String?

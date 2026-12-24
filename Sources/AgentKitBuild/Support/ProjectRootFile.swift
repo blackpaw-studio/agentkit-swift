@@ -25,7 +25,7 @@ public enum ProjectRootFile: String, CaseIterable, Sendable {
 }
 
 extension ProjectRootFile {
-    /// Whether Appwright offers `App.entitlements`: the Info screen has its settings, and the agent may edit it and is told
+    /// Whether the host app offers `App.entitlements`: the Info screen has its settings, and the agent may edit it and is told
     /// about it. False until a signer test on a phone shows that exported entitlements work. Checkpoints cover the file
     /// either way.
     public static let offersEntitlements = false

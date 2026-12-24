@@ -25,7 +25,7 @@ public enum InfoPlistValueType: Equatable, Sendable {
     }
 }
 
-/// How a project's `Info.plist` changes the one Appwright generates: every key is the project's to set, except those that
+/// How a project's `Info.plist` changes the one the build generates: every key is the project's to set, except those that
 /// say which app this is, how it was built and which icon it has. Run and Export share this.
 public enum InfoPlistMerge {
     static let protectedKeys: [String: InfoPlistValueType] = [
@@ -87,7 +87,7 @@ public enum InfoPlistMerge {
         return ProjectInfoPlist(values: values, allValues: dictionary, warnings: warnings)
     }
 
-    /// Whether Appwright keeps its own value for `key`, or leaves it out, whatever a project says.
+    /// Whether the build keeps its own value for `key`, or leaves it out, whatever a project says.
     static func isProtected(_ key: String) -> Bool { protectedName(of: key) != nil }
 
     /// The protected key that `key` sets, if any. iOS reads `Key~iphone` and `Key-iphoneos` in place of `Key`.
