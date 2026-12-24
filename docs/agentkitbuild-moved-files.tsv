@@ -153,7 +153,7 @@ appwright	host/EditRunKit/Sources/EditRunKit/SDK/Decode/PBZXRunDecoder.swift	Sou
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Decode/TBDTransform.swift	Sources/AgentKitBuild/SDK/Decode/TBDTransform.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Decode/XZDecoder.swift	Sources/AgentKitBuild/SDK/Decode/XZDecoder.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Fetch/RangeFetcher.swift	Sources/AgentKitBuild/SDK/Fetch/RangeFetcher.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/SDK/Fetch/RangeTaskHandler.swift	Sources/AgentKitBuild/SDK/Fetch/RangeTaskHandler.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/SDK/Fetch/RangeTaskHandler.swift	Sources/AgentKitBuild/SDK/Fetch/RangeTaskHandler.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	start no longer waits for a transfer that already ended
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Fetch/RangeTransport.swift	Sources/AgentKitBuild/SDK/Fetch/RangeTransport.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Fetch/ResponseClassifier.swift	Sources/AgentKitBuild/SDK/Fetch/ResponseClassifier.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Fetch/SDKDownloadConfig.swift	Sources/AgentKitBuild/SDK/Fetch/SDKDownloadConfig.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded

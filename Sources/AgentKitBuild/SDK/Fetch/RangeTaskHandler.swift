@@ -25,7 +25,17 @@ final class RangeTaskHandler: NSObject, URLSessionDataDelegate, @unchecked Senda
     func start(_ task: URLSessionDataTask) async throws -> ResponseInfo {
         try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
-                lock.lock(); self.task = task; responseWaiter = continuation; lock.unlock()
+                lock.lock()
+                self.task = task
+                // A cancelled task can end before it starts. Nothing would answer a waiter stored after that.
+                if ended {
+                    let error = failure
+                    lock.unlock()
+                    continuation.resume(throwing: error ?? URLError(.badServerResponse))
+                    return
+                }
+                responseWaiter = continuation
+                lock.unlock()
                 task.resume()
             }
         } onCancel: { task.cancel() }
