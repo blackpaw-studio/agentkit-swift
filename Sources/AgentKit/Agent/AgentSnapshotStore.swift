@@ -261,21 +261,34 @@ public struct AgentSnapshotStore {
 
     /// Undo: restores the newest agent checkpoint, then removes it. No before-restore checkpoint is taken, so files the
     /// agent can't change stay as they are now: root files that aren't `isAgentEditable`, and anything in `Tests/` but
-    /// `Tests/<name>.swift`. Returns the file order it leaves.
+    /// `Tests/<name>.swift`. One of those sources that is gone comes back when this removes a source the checkpoint doesn't
+    /// list: that may be the same file under a new name. Returns the file order it leaves.
     @discardableResult
-    public func restoreLatest() throws -> [String] { try restoreLatest(policy: .default) }
+    public func restoreLatest() throws -> [String] { try restoreLatest(policy: .default).order }
+
+    /// What an Undo left.
+    struct Undone {
+        let order: [String]
+        /// Whether it left the source, test or root file of this name as the user has it. True of a missing one too.
+        let leftAlone: (String) -> Bool
+    }
 
     /// `restoreLatest()` for an agent under `policy`: the sources, root files and tests it makes read-only stay too. It is
     /// the policy of now, since a checkpoint doesn't say which one it was taken under.
     @discardableResult
-    func restoreLatest(policy: ToolPolicy) throws -> [String] {
+    func restoreLatest(policy: ToolPolicy) throws -> Undone {
         guard let n = latestAgent() else { throw AgentSnapshotError.nothingToUndo }
         if let barrier = newestSettingsCheckpoint(), meta(of: n).date < barrier.date {
             throw AgentSnapshotError.undoCrossesImport(beforeImportID: barrier.id)
         }
-        let order = try apply(try prepare(n, undoPolicy: policy))
+        let prepared = try prepare(n, undoPolicy: policy)
+        let order = try apply(prepared)
         try FileManager.default.removeItem(at: directory(n))
-        return order
+        let broughtBack = Set(prepared.lostSources.map(\.name))
+        return Undone(order: order) { [store] name in
+            guard store.rootFile(named: name) == nil else { return !policy.allowsChanges(to: name) }
+            return prepared.keepsSource(name) && !broughtBack.contains(name)
+        }
     }
 
     /// The newest project-level checkpoint that covers settings (taken before an import replaced the project).
@@ -425,6 +438,8 @@ public struct AgentSnapshotStore {
         let sources: [(name: String, contents: String)]
         /// The project's sources a restore neither writes nor removes, by name: for Undo, the ones the agent can't change.
         var keepsSource: (String) -> Bool = { _ in false }
+        /// Sources `keepsSource` picks that are gone and come back all the same; see `lostSources(from:order:keeping:)`.
+        var lostSources: [(name: String, contents: Data)] = []
         /// Written by a build that records assets and packages; older checkpoints hold sources only.
         let isFull: Bool
         let stagedAssets: URL?
@@ -454,10 +469,7 @@ public struct AgentSnapshotStore {
         let order = try Self.reading(Self.orderFileName) {
             try JSONDecoder().decode([String].self, from: Data(contentsOf: dir.appendingPathComponent(Self.orderFileName)))
         }
-        let keepsSource: (String) -> Bool = { [store] name in
-            guard let undoPolicy else { return false }
-            return (try? store.projectPath(name)) == nil || !undoPolicy.allowsChanges(to: name)
-        }
+        let keepsSource = sourcesUndoKeeps(undoPolicy, order: order)
         var sources: [(name: String, contents: String)] = []
         var earlier = CaseInsensitiveNames()
         for name in order {
@@ -469,8 +481,12 @@ public struct AgentSnapshotStore {
                 sources.append((name, contents))
             }
         }
+        let lostSources = try lostSources(from: dir, order: order, keeping: keepsSource)
         let isFull = FileManager.default.fileExists(atPath: dir.appendingPathComponent(Self.metaFileName).path)
-        guard isFull else { return Prepared(title: title, order: order, sources: sources, keepsSource: keepsSource, isFull: false, stagedAssets: nil, packages: nil) }
+        guard isFull else {
+            return Prepared(title: title, order: order, sources: sources, keepsSource: keepsSource, lostSources: lostSources,
+                            isFull: false, stagedAssets: nil, packages: nil)
+        }
         let packages = try Self.optionalFile(dir.appendingPathComponent(PackagesResolved.fileName))
         let settings = try Self.reading(Self.settingsFileName) {
             try Self.optionalFile(dir.appendingPathComponent(Self.settingsFileName)).map { try JSONDecoder().decode(Settings.self, from: $0) }
@@ -487,8 +503,32 @@ public struct AgentSnapshotStore {
             if let staged { try? FileManager.default.removeItem(at: staged) }
             throw error
         }
-        return Prepared(title: title, order: order, sources: sources, keepsSource: keepsSource, isFull: true, stagedAssets: staged,
-                        packages: packages, settings: settings, notes: notes, rootFiles: rootFiles, tests: tests)
+        return Prepared(title: title, order: order, sources: sources, keepsSource: keepsSource, lostSources: lostSources,
+                        isFull: true, stagedAssets: staged, packages: packages, settings: settings, notes: notes,
+                        rootFiles: rootFiles, tests: tests)
+    }
+
+    /// Picks the sources an Undo under `policy` leaves alone, of a checkpoint that lists `order`: the ones the agent can't
+    /// change, and a file with such a name in another case, which is that file renamed. None without a policy.
+    private func sourcesUndoKeeps(_ policy: ToolPolicy?, order: [String]) -> (String) -> Bool {
+        guard let policy else { return { _ in false } }
+        let isProtected: (String) -> Bool = { [store] in (try? store.projectPath($0)) == nil || !policy.allowsChanges(to: $0) }
+        let listed = CaseInsensitiveNames(order.filter(isProtected))
+        return { isProtected($0) || listed.firstMatch($0) != nil }
+    }
+
+    /// The sources in `folder` that Undo leaves alone, are gone from the project and yet have to come back. The user may
+    /// have given one a name the agent can change, and Undo removes that file, since the checkpoint doesn't list it. Nothing
+    /// tells it from a new file, so any such removal brings them all back. Without one, a file the user deleted stays deleted.
+    private func lostSources(from folder: URL, order: [String], keeping isKept: (String) -> Bool) throws -> [(name: String, contents: Data)] {
+        let protected = order.filter(isKept)
+        guard !protected.isEmpty else { return [] }
+        let existing = try store.load(projectID).fileOrder
+        let there = CaseInsensitiveNames(existing), listed = CaseInsensitiveNames(order)
+        guard existing.contains(where: { !isKept($0) && listed.firstMatch($0) == nil }) else { return [] }
+        return try protected.filter { there.firstMatch($0) == nil }.map { name in
+            (name, try Self.reading("sources") { try Data(contentsOf: folder.appendingPathComponent(name)) })
+        }
     }
 
     /// Runs one step of reading a checkpoint. Only what says the checkpoint itself is damaged (a missing file, text or JSON
@@ -522,7 +562,8 @@ public struct AgentSnapshotStore {
     private func apply(_ prepared: Prepared) throws -> [String] {
         let fm = FileManager.default
         defer { prepared.discardStaging() }
-        let project = try store.replaceSources(of: projectID, with: prepared.sources, order: prepared.order, keeping: prepared.keepsSource)
+        let project = try store.replaceSources(of: projectID, with: prepared.sources, order: prepared.order, keeping: prepared.keepsSource,
+                                               bringingBack: prepared.lostSources)
         try afterSourcesApplied?()
         guard prepared.isFull else { return project.fileOrder }
         try restoreRootFiles(prepared.rootFiles)

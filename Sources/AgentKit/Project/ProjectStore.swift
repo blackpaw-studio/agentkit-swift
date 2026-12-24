@@ -366,12 +366,14 @@ public struct ProjectStore {
 
     /// `replaceSources(of:with:)` that neither writes, renames nor removes a file `isKept` picks, and leaves out a source
     /// whose name differs from such a file's only in case. `order` is the order to put the files in, whichever of them are
-    /// there; a kept file it doesn't list goes last.
+    /// there; a kept file it doesn't list goes last. `lost` are files to add before anything else changes, so their text is
+    /// there before another copy of it goes; it throws rather than replace a file with one.
     func replaceSources(of id: UUID, with sources: [(name: String, contents: String)], order: [String],
-                        keeping isKept: (String) -> Bool) throws -> Project {
+                        keeping isKept: (String) -> Bool, bringingBack lost: [(name: String, contents: Data)] = []) throws -> Project {
         _ = try checkFileNames(sources.map(\.name))
         var project = try readManifest(in: directory(id))
         let dir = directory(id)
+        for file in lost { try Self.create(dir.appendingPathComponent(file.name), file.contents) }
         // On a case-insensitive volume a write keeps an existing file's spelling, and the stale pass below would
         // then delete it as "not listed". Give such a file the requested spelling first (via a temp name, since a
         // case-only move can collide with itself).
@@ -396,6 +398,18 @@ public struct ProjectStore {
         project.fileOrder = (order + Self.reconciled(project.fileOrder, with: kept)).filter { listed.contains($0) && placed.insert($0).inserted }
         try saveManifest(project)
         return project
+    }
+
+    /// Writes a file that isn't there yet, whole or not at all. Throws when something has its name, and leaves that alone.
+    private static func create(_ url: URL, _ contents: Data) throws {
+        let temp = url.deletingLastPathComponent().appendingPathComponent(".replace-\(UUID().uuidString).tmp")
+        do {
+            try contents.write(to: temp)
+            try FileManager.default.moveItem(at: temp, to: url)
+        } catch {
+            try? FileManager.default.removeItem(at: temp)
+            throw error
+        }
     }
 
     /// Copies the project's files into `destination` and returns the copies in `fileOrder` order.

@@ -32,7 +32,7 @@ private struct Fixture {
         let fx = try Fixture()
         try fx.put("App.swift", "// agent")
         try fx.put("Locked.swift", "// user")
-        #expect(try fx.snapshots.restoreLatest(policy: Fixture.policy) == ["App.swift", "Locked.swift", "View.swift"])
+        #expect(try fx.snapshots.restoreLatest(policy: Fixture.policy).order == ["App.swift", "Locked.swift", "View.swift"])
         #expect(fx.text("App.swift") == "// app")
         #expect(fx.text("Locked.swift") == "// user")
     }
@@ -41,7 +41,7 @@ private struct Fixture {
         let fx = try Fixture()
         try fx.put("Extra.swift", "// agent")
         try fx.put("LockedToo.swift", "// user")
-        #expect(try fx.snapshots.restoreLatest(policy: Fixture.policy) == fx.order)
+        #expect(try fx.snapshots.restoreLatest(policy: Fixture.policy).order == fx.order)
         #expect(try fx.order == ["App.swift", "Locked.swift", "View.swift", "LockedToo.swift"])
         #expect(fx.text("LockedToo.swift") == "// user")
         #expect(fx.text("Extra.swift") == nil)
@@ -51,10 +51,67 @@ private struct Fixture {
         let fx = try Fixture()
         try fx.remove("Locked.swift")
         try fx.remove("View.swift")
-        #expect(try fx.snapshots.restoreLatest(policy: Fixture.policy) == ["App.swift", "View.swift"])
+        #expect(try fx.snapshots.restoreLatest(policy: Fixture.policy).order == ["App.swift", "View.swift"])
         #expect(try fx.order == ["App.swift", "View.swift"])
         #expect(fx.text("Locked.swift") == nil)
         #expect(fx.text("View.swift") == "// view")
+    }
+
+    /// The new name isn't protected and the checkpoint doesn't list it, so Undo removes it: the old one has to come back.
+    @Test(arguments: ["// then", "// then, edited"])
+    func aProtectedFileTheUserRenamedComesBackUnderItsOldName(text: String) throws {
+        let fx = try Fixture()
+        _ = try fx.store.renameFile(fx.project.id, from: "Locked.swift", to: "Mine.swift")
+        try fx.put("Mine.swift", text)
+        #expect(try fx.snapshots.restoreLatest(policy: Fixture.policy).order == ["App.swift", "Locked.swift", "View.swift"])
+        #expect(try fx.order == ["App.swift", "Locked.swift", "View.swift"])
+        #expect(fx.text("Locked.swift") == "// then")
+        #expect(fx.text("Mine.swift") == nil)
+    }
+
+    /// Undo can't tell a new file from a renamed one, so here it brings back a file the user meant to delete.
+    @Test func aProtectedFileTheUserDeletedComesBackWhenUndoRemovesANewFile() throws {
+        let fx = try Fixture()
+        try fx.remove("Locked.swift")
+        try fx.put("Extra.swift", "// agent")
+        try fx.snapshots.restoreLatest(policy: Fixture.policy)
+        #expect(fx.text("Locked.swift") == "// then")
+        #expect(fx.text("Extra.swift") == nil)
+    }
+
+    /// On a volume that ignores case the old name can't come back beside this one, so the file stays as it is.
+    @Test func aProtectedFileRenamedOnlyInCaseIsLeftAsItIs() throws {
+        let fx = try Fixture()
+        _ = try fx.store.renameFile(fx.project.id, from: "Locked.swift", to: "locked.swift")
+        try fx.put("locked.swift", "// user")
+        #expect(try fx.snapshots.restoreLatest(policy: Fixture.policy).order == ["App.swift", "View.swift", "locked.swift"])
+        #expect(fx.text("locked.swift") == "// user")
+    }
+
+    /// Stopped at the removal, the text is there under both names, and Undo can run again.
+    @Test func anUndoStoppedBeforeItRemovesTheRenamedFileHasLostNothing() throws {
+        let fx = try Fixture()
+        _ = try fx.store.renameFile(fx.project.id, from: "Locked.swift", to: "Mine.swift")
+        try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: fx.url("Mine.swift").path)
+        defer { try? FileManager.default.setAttributes([.immutable: false], ofItemAtPath: fx.url("Mine.swift").path) }
+        #expect(throws: (any Error).self) { try fx.snapshots.restoreLatest(policy: Fixture.policy) }
+        #expect(fx.text("Locked.swift") == "// then")
+        #expect(fx.text("Mine.swift") == "// then")
+
+        try FileManager.default.setAttributes([.immutable: false], ofItemAtPath: fx.url("Mine.swift").path)
+        try fx.snapshots.restoreLatest(policy: Fixture.policy)
+        #expect(try fx.order == ["App.swift", "Locked.swift", "View.swift"])
+        #expect(fx.text("Locked.swift") == "// then")
+    }
+
+    @Test func anUndoThatCannotBringTheProtectedFileBackChangesNothing() throws {
+        let fx = try Fixture()
+        _ = try fx.store.renameFile(fx.project.id, from: "Locked.swift", to: "Mine.swift")
+        try fx.put("App.swift", "// agent")
+        try fx.remove("agent/snapshots/0/Locked.swift")
+        #expect(throws: AgentSnapshotError.self) { try fx.snapshots.restoreLatest(policy: Fixture.policy) }
+        #expect(fx.text("Mine.swift") == "// then")
+        #expect(fx.text("App.swift") == "// agent")
     }
 
     /// Nothing on disk says what was protected when the checkpoint was taken, so today's policy decides. A file it
@@ -82,7 +139,7 @@ private struct Fixture {
         try fx.store.replaceSources(of: fx.project.id, with: [("App.swift", "// app"), ("locked.swift", "// then")])
         try fx.snapshots.take(n: 1)
         try fx.store.replaceSources(of: fx.project.id, with: [("App.swift", "// agent"), ("Locked.swift", "// user")])
-        #expect(try fx.snapshots.restoreLatest(policy: Fixture.policy) == ["App.swift", "Locked.swift"])
+        #expect(try fx.snapshots.restoreLatest(policy: Fixture.policy).order == ["App.swift", "Locked.swift"])
         #expect(fx.text("App.swift") == "// app")
         #expect(fx.text("Locked.swift") == "// user")
     }
