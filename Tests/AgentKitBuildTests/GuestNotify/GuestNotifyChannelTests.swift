@@ -83,7 +83,7 @@ import AgentKit
     @Test func anOversizedRequestIsAnsweredWithAnError() async throws {
         let token = try request(String(repeating: " ", count: GuestNotifyLimits.maxRequestBytes) + add)
         await channel().scan()
-        #expect(try reply(token)?["error"] as? String == GuestNotifyError.tooLarge.message)
+        #expect(try reply(token)?["error"] as? String == GuestNotifyError.tooLarge.message(host: .appwright))
         #expect(center.added.isEmpty)
         #expect(!exists("notify-\(token).json"))
     }

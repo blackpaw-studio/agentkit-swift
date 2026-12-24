@@ -19,12 +19,12 @@ public enum GuestNotifyError: Error, Equatable, Sendable {
     case tooLarge
     case schedulingFailed
 
-    public var message: String {
+    public func message(host: BuildHost) -> String {
         switch self {
         case .malformed: "The notification request couldn't be read."
         case .unsupportedVersion: "This notification request format isn't supported."
         case .unknownOp: "This notification call isn't supported."
-        case .unsupported(let feature): Self.unsupportedMessage(feature)
+        case .unsupported(let feature): Self.unsupportedMessage(feature, appName: host.agentIdentity.appName)
         case .invalidID: "The notification identifier must be 1–128 bytes of text with no control characters."
         case .tooLong(let field): "The notification \(field) is too long."
         case .noContent: "A notification needs a title or a body."
@@ -37,14 +37,14 @@ public enum GuestNotifyError: Error, Equatable, Sendable {
         }
     }
 
-    private static func unsupportedMessage(_ feature: String) -> String {
+    private static func unsupportedMessage(_ feature: String, appName: String) -> String {
         switch feature {
-        case "attachments": "Attachments aren't supported in Appwright."
-        case "customSound": "Custom sounds aren't supported in Appwright; use the default sound."
-        case "category": "Notification actions and categories aren't supported in Appwright."
-        case "location": "Location triggers aren't supported in Appwright."
-        case "otherTrigger": "Only time-interval and calendar triggers are supported in Appwright."
-        default: "This notification feature isn't supported in Appwright."
+        case "attachments": "Attachments aren't supported in \(appName)."
+        case "customSound": "Custom sounds aren't supported in \(appName); use the default sound."
+        case "category": "Notification actions and categories aren't supported in \(appName)."
+        case "location": "Location triggers aren't supported in \(appName)."
+        case "otherTrigger": "Only time-interval and calendar triggers are supported in \(appName)."
+        default: "This notification feature isn't supported in \(appName)."
         }
     }
 }

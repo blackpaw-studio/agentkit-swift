@@ -89,6 +89,8 @@ public final class SDKSetupModel {
     private let makeInstaller: (any AppleSessionProvider) -> SDKInstaller
     private let loadSizes: () async -> Sizes?
     private var installer: SDKInstaller?
+    /// Whose name a failure's text carries.
+    private let host: BuildHost
     private var work: Task<Void, Never>?
     private var listener: Task<Void, Never>?
     /// Short tasks the actions start (pause, cancel, delete, sizes), kept so `settle()` can wait for them.
@@ -102,10 +104,12 @@ public final class SDKSetupModel {
     private let setIdleTimerDisabled: (Bool) -> Void
     private var isKeptAwake = false
 
-    public init(pin: SDKCatalog.Pin, testingPin: SDKCatalog.Pin? = nil, locator: SDKLocator, session: InMemoryAppleSession, requests: Requests = .none,
+    public init(pin: SDKCatalog.Pin, testingPin: SDKCatalog.Pin? = nil, locator: SDKLocator, session: InMemoryAppleSession, host: BuildHost,
+                requests: Requests = .none,
                 makeInstaller: @escaping (any AppleSessionProvider) -> SDKInstaller,
                 loadSizes: @escaping () async -> Sizes?, setIdleTimerDisabled: @escaping (Bool) -> Void = { _ in }, phase: Phase? = nil) {
         self.pin = pin
+        self.host = host
         self.testingPin = testingPin
         self.setIdleTimerDisabled = setIdleTimerDisabled
         self.locator = locator
@@ -245,7 +249,7 @@ public final class SDKSetupModel {
         }
         let installer = currentInstaller()
         phase = .importing(completed: 0, total: sizes?.installed ?? 0)
-        work = Task { [weak self] in
+        work = Task { [weak self, host] in
             let scoped = url.startAccessingSecurityScopedResource()
             defer {
                 if scoped { url.stopAccessingSecurityScopedResource() }
@@ -259,7 +263,7 @@ public final class SDKSetupModel {
             } catch {
                 self?.work = nil
                 self?.detach()
-                self?.phase = .failed(.importing(error as? SDKImportError ?? .writeFailed, version: self?.pin.sdkVersion ?? ""))
+                self?.phase = .failed(.importing(error as? SDKImportError ?? .writeFailed, version: self?.pin.sdkVersion ?? "", host: host))
             }
         }
     }
@@ -352,9 +356,9 @@ public final class SDKSetupModel {
             refresh()
         case .sessionExpired?:
             session.set(nil)
-            phase = .failed(.download(.sessionExpired))
+            phase = .failed(.download(.sessionExpired, host: host))
         case let error?:
-            phase = .failed(.download(error))
+            phase = .failed(.download(error, host: host))
         }
     }
 }

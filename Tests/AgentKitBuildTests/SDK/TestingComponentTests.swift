@@ -42,7 +42,7 @@ import Testing
 
     private func layout() -> ToolchainLayout {
         ToolchainLayout(resources: bundle, frameworks: bundle.appendingPathComponent("Frameworks"), sdks: locator(),
-                        runtimeCache: bundle.appendingPathComponent("Caches"), testingPin: testingPin)
+                        runtimeCache: bundle.appendingPathComponent("Caches"), host: .appwright, testingPin: testingPin)
     }
 
     @Test func aDownloadInstallsTheSDKAndItsTestingBesideIt() async throws {
@@ -131,6 +131,7 @@ import Testing
                                  catalog: SDKCatalog.Catalog(pins: [sdkPin]))
         let make = try installer(transport, testing: true)
         return SDKSetupModel(pin: sdkPin, testingPin: testingPin, locator: locator, session: session,
+                             host: .appwright,
                              makeInstaller: { _ in make }, loadSizes: { nil })
     }
 

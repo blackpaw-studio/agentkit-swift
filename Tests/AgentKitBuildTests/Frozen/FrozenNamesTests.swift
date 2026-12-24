@@ -227,7 +227,7 @@ import Testing
         @Test func linkerRuntime() throws {
             let packed = try (Data("!<arch>\n".utf8) as NSData).compressed(using: .lzfse) as Data
             try packed.write(to: dir.url.appendingPathComponent("lib.a.lzfse"))
-            let unpacked = try ClangRuntimeStore(bundled: dir.url, cache: dir.url.appendingPathComponent("Caches")).path(for: "lib.a")
+            let unpacked = try ClangRuntimeStore(bundled: dir.url, cache: dir.url.appendingPathComponent("Caches"), host: .appwright).path(for: "lib.a")
             #expect(Array(unpacked.pathComponents.suffix(4).prefix(2)) == ["Caches", "ClangRuntime"])
         }
     }

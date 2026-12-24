@@ -18,14 +18,18 @@ public struct ToolchainLayout: Sendable {
     /// Unpacks the compressed compiler runtime the link line needs (the IPA carries no raw `ar` archive).
     public let clangRuntime: ClangRuntimeStore
 
-    public init(resources: URL, frameworks: URL, sdks: SDKLocator, runtimeCache: URL,
+    public init(resources: URL, frameworks: URL, sdks: SDKLocator, runtimeCache: URL, host: BuildHost,
                 testingPin: SDKCatalog.Pin? = SDKCatalog.testing) {
         self.resources = resources
         self.frameworks = frameworks
         self.sdks = sdks
         self.testingPin = testingPin
-        clangRuntime = ClangRuntimeStore(bundled: resources.appendingPathComponent(Self.resourceDirName), cache: runtimeCache)
+        appName = host.agentIdentity.appName
+        clangRuntime = ClangRuntimeStore(bundled: resources.appendingPathComponent(Self.resourceDirName), cache: runtimeCache, host: host)
     }
+
+    /// The app's name, for the text of a missing toolchain part.
+    private let appName: String
 
     static let resourceDirName = "ResourceDir"
 
@@ -69,7 +73,7 @@ public struct ToolchainLayout: Sendable {
     /// SDK is told which one to switch to, and never gets another SDK's runtime. The simulator uses the copy bundled
     /// in dev builds; a phone uses the component downloaded beside its SDK (guest tests step 1a).
     public func testing(for platform: BuildPlatform, projectSDK: String) -> TestingAvailability {
-        guard let pin = testingPin else { return .missing(detail: "this build of Appwright has no test support") }
+        guard let pin = testingPin else { return .missing(detail: "this build of \(appName) has no test support") }
         guard pin.sdkVersion == projectSDK else {
             return .missing(detail: "this app builds with iOS SDK \(projectSDK), which has no test support; "
                 + "switch it to iOS SDK \(pin.sdkVersion) in Build Settings to run tests")

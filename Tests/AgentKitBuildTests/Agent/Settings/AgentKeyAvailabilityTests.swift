@@ -97,7 +97,7 @@ private func make(anthropic: String? = nil, keys: [ModelProvider: String] = [:],
     /// A chat pinned to OpenAI with no OpenAI key, while Settings' model has its key: the sheet mustn't say Done
     /// (sending would just open it again), and a Settings model can't help this chat.
     @Test func aChatPinnedToAProviderWithoutAKeyAsksForThatProvidersKey() {
-        let state = AgentKeySetupState(settings: make(anthropic: "sk-ant-1"), chatProvider: .openai)
+        let state = AgentKeySetupState(settings: make(anthropic: "sk-ant-1"), host: .appwright, chatProvider: .openai)
         #expect(state.action == .notNow)
         #expect(!state.showsModelChoice)
         #expect(state.message == "This chat uses OpenAI. Add an OpenAI key, or start a new chat with another model.")
@@ -106,20 +106,20 @@ private func make(anthropic: String? = nil, keys: [ModelProvider: String] = [:],
     @Test func savingThePinnedProvidersKeyFinishesTheSheet() async {
         let settings = make(anthropic: "sk-ant-1")
         #expect(await settings.providers!.saveKey("sk-proj-1234", for: .openai))
-        #expect(AgentKeySetupState(settings: settings, chatProvider: .openai).action == .done)
+        #expect(AgentKeySetupState(settings: settings, host: .appwright, chatProvider: .openai).action == .done)
     }
 
     @Test func thePinnedMessageNamesEachProvider() {
         let settings = make()
-        #expect(AgentKeySetupState(settings: settings, chatProvider: .deepseek).message
+        #expect(AgentKeySetupState(settings: settings, host: .appwright, chatProvider: .deepseek).message
                 == "This chat uses DeepSeek. Add a DeepSeek key, or start a new chat with another model.")
-        #expect(AgentKeySetupState(settings: settings, chatProvider: .custom).message
+        #expect(AgentKeySetupState(settings: settings, host: .appwright, chatProvider: .custom).message
                 == "This chat uses a custom server. Set one up, or start a new chat with another model.")
     }
 
     @Test func withoutAChatProviderTheSheetFollowsSettings() {
-        let state = AgentKeySetupState(settings: make(keys: [.openai: "sk-proj-1"]))
-        #expect(state.message == AgentKeySetupCopy.message)
+        let state = AgentKeySetupState(settings: make(keys: [.openai: "sk-proj-1"]), host: .appwright)
+        #expect(state.message == AgentKeySetupCopy.message(host: .appwright))
         #expect(state.showsModelChoice)
         #expect(state.action == .done)
     }

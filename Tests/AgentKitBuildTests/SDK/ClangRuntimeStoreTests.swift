@@ -17,7 +17,7 @@ import Testing
         try FileManager.default.createDirectory(at: bundled, withIntermediateDirectories: true)
     }
 
-    private var store: ClangRuntimeStore { ClangRuntimeStore(bundled: bundled, cache: cache) }
+    private var store: ClangRuntimeStore { ClangRuntimeStore(bundled: bundled, cache: cache, host: .appwright) }
 
     private func ship(_ archive: Data) throws {
         let packed = try (archive as NSData).compressed(using: .lzfse) as Data
@@ -71,7 +71,7 @@ import Testing
     }
 
     @Test func aMissingBundledArchiveThrowsAClearError() {
-        #expect(throws: ClangRuntimeStore.Failure.missing(name)) { try store.path(for: name) }
+        #expect(throws: ClangRuntimeStore.Failure.missing(name, appName: "Appwright")) { try store.path(for: name) }
     }
 
     @Test func aCorruptBundledArchiveThrowsAndWritesNothing() throws {
@@ -109,7 +109,7 @@ import Testing
         try packed.write(to: bundled.appendingPathComponent("libclang_rt.ios.a.lzfse"))
         let blocker = dir.url.appendingPathComponent("Caches")
         try Data().write(to: blocker)   // a file where the cache folder should be: every write under it fails
-        let store = ClangRuntimeStore(bundled: bundled, cache: blocker)
+        let store = ClangRuntimeStore(bundled: bundled, cache: blocker, host: .appwright)
         #expect(throws: ClangRuntimeStore.Failure.unwritable("libclang_rt.ios.a")) { try store.path(for: "libclang_rt.ios.a") }
         let text = BuildSetupMessage.message(for: ClangRuntimeStore.Failure.unwritable("libclang_rt.ios.a"), sdkMissing: sdkAdvice).user
         #expect(text.lowercased().contains("free up"))

@@ -37,6 +37,7 @@ public final class SDKLibrary {
     private let session: InMemoryAppleSession
     private let projectsUsing: (String) -> [String]
     private let sdkName: String
+    private let host: BuildHost
     private var storedDefault: String?
     /// The versions whose downloads wait for the sign-in sheet, in the order they asked.
     private var pendingDownloads: [String] = []
@@ -49,7 +50,7 @@ public final class SDKLibrary {
     private var isToolchainHeld = false
 
     public init(catalog: SDKCatalog.Catalog, locator: SDKLocator, buildPlatform: BuildPlatform, defaults: SDKDefaults,
-                sdkName: String = "iphoneos", session: InMemoryAppleSession = InMemoryAppleSession(),
+                host: BuildHost, sdkName: String = "iphoneos", session: InMemoryAppleSession = InMemoryAppleSession(),
                 makeInstaller: @escaping (SDKCatalog.Pin, any AppleSessionProvider) -> SDKInstaller,
                 loadSizes: @escaping (SDKCatalog.Pin) async -> SDKSetupModel.Sizes?,
                 projectsUsing: @escaping (String) -> [String] = { _ in [] },
@@ -63,6 +64,7 @@ public final class SDKLibrary {
         self.buildPlatform = buildPlatform
         self.defaults = defaults
         self.sdkName = sdkName
+        self.host = host
         self.session = session
         self.projectsUsing = projectsUsing
         self.setIdleTimerDisabled = setIdleTimerDisabled
@@ -73,7 +75,7 @@ public final class SDKLibrary {
         entries = catalog.pins(sdkName: sdkName).map { pin in
             Entry(pin: pin, model: SDKSetupModel(
                 pin: pin, testingPin: buildPlatform == .device ? SDKCatalog.testing(for: pin, in: testingPin) : nil,
-                locator: locator, session: session, requests: SDKSetupModel.Requests(
+                locator: locator, session: session, host: host, requests: SDKSetupModel.Requests(
                     signIn: { requestsFor(pin).signIn() }, chooseFile: { requestsFor(pin).chooseFile() }),
                 makeInstaller: { makeInstaller(pin, $0) }, loadSizes: { await loadSizes(pin) },
                 setIdleTimerDisabled: { _ in awakeChanged() },
@@ -168,13 +170,13 @@ public final class SDKLibrary {
         case let .success(version):
             guard let entry = entry(version) else {
                 PickedCopy.discard(url)
-                importProblem = .importing(.unsupportedVersion(version), version: version)
+                importProblem = .importing(.unsupportedVersion(version), version: version, host: host)
                 return
             }
             entry.model.importChosen(.success(url))
         case .failure:
             PickedCopy.discard(url)
-            importProblem = .importing(.notASliceZip, version: "")
+            importProblem = .importing(.notASliceZip, version: "", host: host)
         }
     }
 

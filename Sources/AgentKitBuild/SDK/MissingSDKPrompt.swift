@@ -18,7 +18,7 @@ public struct MissingSDKPrompt: Equatable, Sendable {
 
     /// Nil when the project's SDK is installed.
     public static func resolve(projectVersion: String, installed: [String], catalog: SDKCatalog.Catalog,
-                               defaultVersion: String, sdkName: String = "iphoneos") -> MissingSDKPrompt? {
+                               defaultVersion: String, host: BuildHost, sdkName: String = "iphoneos") -> MissingSDKPrompt? {
         guard !installed.contains(projectVersion) else { return nil }
         let isCataloged = catalog.pin(sdkName: sdkName, version: projectVersion) != nil
         var actions: [Action] = []
@@ -27,8 +27,9 @@ public struct MissingSDKPrompt: Equatable, Sendable {
             if installed.contains(defaultVersion) { actions.append(.useDefault(defaultVersion)) }
             else if !isCataloged, catalog.pin(sdkName: sdkName, version: defaultVersion) != nil { actions.append(.downloadAndUse(defaultVersion)) }
         }
+        let appName = host.agentIdentity.appName
         return MissingSDKPrompt(title: String(localized: "This project uses the iOS \(projectVersion) SDK", bundle: .module),
-                                message: isCataloged ? nil : String(localized: "This version of Appwright can't download that SDK.", bundle: .module),
+                                message: isCataloged ? nil : String(localized: "This version of \(appName) can't download that SDK.", bundle: .module),
                                 actions: actions)
     }
 

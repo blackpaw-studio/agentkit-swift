@@ -73,6 +73,11 @@ final class StagingEntryWriter: EntrySink, @unchecked Sendable {
     }
 }
 
+extension SDKIndex.Entry {
+    /// The permissions a staged file gets: the index's, never writable by others.
+    var stagedMode: mode_t { mode_t((mode ?? 0o644) & 0o755) }
+}
+
 /// One staged file: `<dest>.part`, hashed as it is written (after the transform, if any).
 final class StagingFileOutput: EntryOutput {
     private let entry: SDKIndex.Entry
@@ -115,7 +120,7 @@ final class StagingFileOutput: EntryOutput {
         let digest = hasher.finalize().map { String(format: "%02x", $0) }.joined()
         guard closed == 0 else { discard(); throw StagingError.io(entry.path) }
         guard digest == entry.sha256 else { discard(); throw StagingError.checksumMismatch(entry.path) }
-        guard chmod(part.path, mode_t((entry.mode ?? 0o644) & 0o755)) == 0, rename(part.path, dest.path) == 0 else {
+        guard chmod(part.path, entry.stagedMode) == 0, rename(part.path, dest.path) == 0 else {
             discard(); throw StagingError.io(entry.path)
         }
         onCommitted(entry)

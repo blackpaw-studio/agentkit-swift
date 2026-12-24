@@ -3,10 +3,10 @@ import Foundation
 
 /// Something a build says about the project's `Info.plist`, worded for the person or for the model.
 public protocol InfoPlistIssue: Sendable {
-    func diagnostic(for audience: TextAudience) -> Diagnostic
+    func diagnostic(for audience: TextAudience, host: BuildHost) -> Diagnostic
 }
 
-/// The project sets a key that is Appwright's, so its value is left out.
+/// The project sets a key that is the app's, so its value is left out.
 public struct InfoPlistWarning: Equatable, InfoPlistIssue {
     public let key: String
     /// Nil when the key couldn't be found in the text.
@@ -14,9 +14,10 @@ public struct InfoPlistWarning: Equatable, InfoPlistIssue {
 
     public init(key: String, line: Int?) { self.key = key; self.line = line }
 
-    public func diagnostic(for audience: TextAudience) -> Diagnostic {
-        .infoPlist(line: line, severity: .warning,
-                   message: LocalizedStringResource("Appwright manages \(key), so the value here is ignored", bundle: .module, comment: "The value is an Info.plist key").string(for: audience))
+    public func diagnostic(for audience: TextAudience, host: BuildHost) -> Diagnostic {
+        let appName = host.agentIdentity.appName
+        return .infoPlist(line: line, severity: .warning,
+                   message: LocalizedStringResource("\(appName) manages \(key), so the value here is ignored", bundle: .module, comment: "The values are the app's name and an Info.plist key").string(for: audience))
     }
 }
 
@@ -61,7 +62,7 @@ public enum InfoPlistError: Error, Equatable, AudienceDescribing, InfoPlistIssue
         }
     }
 
-    public func diagnostic(for audience: TextAudience) -> Diagnostic {
+    public func diagnostic(for audience: TextAudience, host _: BuildHost) -> Diagnostic {
         .infoPlist(line: line, severity: .error, message: description(for: audience))
     }
 

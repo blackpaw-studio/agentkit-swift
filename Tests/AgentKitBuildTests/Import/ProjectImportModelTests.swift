@@ -58,7 +58,7 @@ private final class HeldFetch: @unchecked Sendable {
     private func model(importer: ProjectImporter? = nil, gitHub: @escaping ProjectImportModel.FetchGitHub = fakeRepo([:]),
                        resolve: @escaping ProjectImportModel.ResolvePackages = { $0 },
                        busy: Set<UUID> = [], isBusy: (@MainActor (UUID) -> Bool)? = nil) -> ProjectImportModel {
-        ProjectImportModel(importer: importer ?? fx.importer, fetchGitHub: gitHub, resolvePackages: resolve,
+        ProjectImportModel(importer: importer ?? fx.importer, host: .appwright, fetchGitHub: gitHub, resolvePackages: resolve,
                            isAgentBusy: isBusy ?? { busy.contains($0) })
     }
 
@@ -265,7 +265,7 @@ private final class HeldFetch: @unchecked Sendable {
         report.skips = [.init(path: "docs/big.png", reason: .invalidName)]
         report.skippedByKind = [.interfaceBuilder: 2]
         report.warnings = [.noEntryPoint]
-        let text = report.plainText
+        let text = report.plainText(host: .appwright)
         #expect(text.contains("3 Swift files, 1 asset, 0 packages"))
         #expect(text.contains("Sources/A/Model.swift → A_Model.swift"))
         #expect(text.contains("docs/big.png: its name can't be used in a project"))

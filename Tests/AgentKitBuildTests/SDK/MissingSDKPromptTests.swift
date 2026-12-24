@@ -10,7 +10,7 @@ import AgentKit
     private let catalog = SDKCatalog.Catalog(pins: [pin("27.3"), pin("27.2")])
 
     private func resolve(project: String, installed: [String], default defaultVersion: String) -> MissingSDKPrompt? {
-        MissingSDKPrompt.resolve(projectVersion: project, installed: installed, catalog: catalog, defaultVersion: defaultVersion)
+        MissingSDKPrompt.resolve(projectVersion: project, installed: installed, catalog: catalog, defaultVersion: defaultVersion, host: .appwright)
     }
 
     @Test func anInstalledSDKNeedsNoPrompt() {

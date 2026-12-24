@@ -10,9 +10,9 @@ public struct AgentKeySetupState: Equatable {
     public let showsModelChoice: Bool
     public let action: WelcomeFlow.AgentStepAction
 
-    public init(settings: AgentSettingsModel, chatProvider: ModelProvider? = nil) {
+    public init(settings: AgentSettingsModel, host: BuildHost, chatProvider: ModelProvider? = nil) {
         guard let chatProvider else {
-            message = AgentKeySetupCopy.message
+            message = AgentKeySetupCopy.message(host: host)
             showsModelChoice = settings.needsModelChoice
             action = WelcomeFlow.AgentStepAction(hasAgentKey: settings.hasAnyAgentKey)
             return

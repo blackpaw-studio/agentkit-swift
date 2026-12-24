@@ -25,7 +25,7 @@ import Testing
     }
 
     @Test func linkerRuntimeErrors() {
-        expectSplit(ClangRuntimeStore.Failure.missing("rt.a"), english: "this build of Appwright is missing its linker runtime (rt.a)")
+        expectSplit(ClangRuntimeStore.Failure.missing("rt.a", appName: "Appwright"), english: "this build of Appwright is missing its linker runtime (rt.a)")
     }
 
     @Test func catalogErrors() {

@@ -79,7 +79,7 @@ import AgentKit
     @Test(arguments: [
         (SDKSetupModel.Phase.missing, WelcomeFlow.SDKStepAction.later),
         (.outdated(version: "27.1"), .later),
-        (.failed(.download(.sessionExpired)), .later),
+        (.failed(.download(.sessionExpired, host: .appwright)), .later),
         (.downloading(completed: 1, total: 2, isPaused: false), .continue),
         (.downloading(completed: 1, total: 2, isPaused: true), .continue),
         (.importing(completed: 1, total: 2), .continue),

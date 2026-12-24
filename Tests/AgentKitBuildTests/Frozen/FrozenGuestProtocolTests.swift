@@ -144,7 +144,7 @@ import Testing
         (.failure(.noContent), #"{"error":"A notification needs a title or a body.","ok":false}"#),
     ])
     func aReply(_ reply: GuestNotifyReply, json: String) {
-        #expect(String(decoding: reply.encoded(), as: UTF8.self) == json)
+        #expect(String(decoding: reply.encoded(host: .appwright), as: UTF8.self) == json)
     }
 
     /// Scheduled notifications outlive the app version that scheduled them, so a tap is read by a later one.
@@ -167,19 +167,19 @@ import Testing
                                                output: "/o", mode: .tests)
         let flag = try #require(arguments.firstIndex(of: "-entry-point-function-name"))
         #expect(arguments[flag + 1] == "__appwright_app_main")
-        #expect(GuestTestMain.source().contains(#"__appwrightSymbol("__appwright_app_main")"#))
+        #expect(GuestTestMain.source(host: .appwright).contains(#"__appwrightSymbol("__appwright_app_main")"#))
     }
 
     @Test func theLaunchVariablesTheRunnerReads() {
         #expect(BuildMode.eventsEnvironmentKey == "OSW_TEST_EVENTS")
         #expect(BuildMode.filterEnvironmentKey == "OSW_TEST_FILTER")
-        #expect(GuestTestMain.source().contains(#"env["OSW_TEST_EVENTS"]"#))
-        #expect(GuestTestMain.source().contains(#"env["OSW_TEST_FILTER"]"#))
+        #expect(GuestTestMain.source(host: .appwright).contains(#"env["OSW_TEST_EVENTS"]"#))
+        #expect(GuestTestMain.source(host: .appwright).contains(#"env["OSW_TEST_FILTER"]"#))
     }
 
     /// The generated runner writes this record and `AgentKit` reads it.
     @Test func aRunnerFailureIsAnAppwrightRunnerErrorRecord() {
-        #expect(GuestTestMain.source().contains(#"["kind": "appwrightRunnerError", "message": message]"#))
+        #expect(GuestTestMain.source(host: .appwright).contains(#"["kind": "appwrightRunnerError", "message": message]"#))
         let record = Data(#"{"kind":"appwrightRunnerError","message":"no entry point"}"#.utf8)
         #expect(TestEventReport.parse(record).runnerError == "no entry point")
     }

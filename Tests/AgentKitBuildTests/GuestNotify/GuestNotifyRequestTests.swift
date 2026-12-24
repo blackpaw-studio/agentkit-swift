@@ -40,7 +40,7 @@ enum GuestNotifyFixtures {
     func unsupportedFeatureIsRejectedByName(feature: String, message: String) throws {
         let result = GuestNotifyRequest.decode(try GuestNotifyFixtures.data("unsupported-\(feature)"))
         #expect(result == .failure(.unsupported(feature)))
-        #expect(GuestNotifyError.unsupported(feature).message.hasPrefix(message))
+        #expect(GuestNotifyError.unsupported(feature).message(host: .appwright).hasPrefix(message))
     }
 
     @Test func unknownUnsupportedFeatureIsStillRejected() {

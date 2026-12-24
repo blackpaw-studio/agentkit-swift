@@ -30,7 +30,7 @@ appwright	host/EditRunKit/Sources/EditRunKit/Build/GuestBundleLocalization.swift
 appwright	host/EditRunKit/Sources/EditRunKit/Build/GuestBundleResources.swift	Sources/AgentKitBuild/Build/GuestBundleResources.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Build/IPAExporter.swift	Sources/AgentKitBuild/Build/IPAExporter.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Build/InfoPlistDocument.swift	Sources/AgentKitBuild/Build/InfoPlistDocument.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/Build/InfoPlistIssue.swift	Sources/AgentKitBuild/Build/InfoPlistIssue.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/Build/InfoPlistIssue.swift	Sources/AgentKitBuild/Build/InfoPlistIssue.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
 appwright	host/EditRunKit/Sources/EditRunKit/Build/InfoPlistKeyLines.swift	Sources/AgentKitBuild/Build/InfoPlistKeyLines.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Build/InfoPlistMerge.swift	Sources/AgentKitBuild/Build/InfoPlistMerge.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Build/InputsDigest.swift	Sources/AgentKitBuild/Build/InputsDigest.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
@@ -50,12 +50,12 @@ appwright	host/EditRunKit/Sources/EditRunKit/GuestNotify/GuestNotificationList.s
 appwright	host/EditRunKit/Sources/EditRunKit/GuestNotify/GuestNotificationPlan.swift	Sources/AgentKitBuild/GuestNotify/GuestNotificationPlan.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
 appwright	host/EditRunKit/Sources/EditRunKit/GuestNotify/GuestNotificationPresentation.swift	Sources/AgentKitBuild/GuestNotify/GuestNotificationPresentation.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded
 appwright	host/EditRunKit/Sources/EditRunKit/GuestNotify/GuestNotificationScheduler.swift	Sources/AgentKitBuild/GuestNotify/GuestNotificationScheduler.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
-appwright	host/EditRunKit/Sources/EditRunKit/GuestNotify/GuestNotifyError.swift	Sources/AgentKitBuild/GuestNotify/GuestNotifyError.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/GuestNotify/GuestNotifyError.swift	Sources/AgentKitBuild/GuestNotify/GuestNotifyError.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
 appwright	host/EditRunKit/Sources/EditRunKit/GuestNotify/GuestNotifyRequest.swift	Sources/AgentKitBuild/GuestNotify/GuestNotifyRequest.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded
 appwright	host/EditRunKit/Sources/EditRunKit/HomeE2EVerdict.swift	Sources/AgentKitBuild/HomeE2EVerdict.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/Icon/AppIconImage.swift	Sources/AgentKitBuild/Icon/AppIconImage.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/Icon/ProjectAppIcon.swift	Sources/AgentKitBuild/Icon/ProjectAppIcon.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/Icon/ProjectIconLoader.swift	Sources/AgentKitBuild/Icon/ProjectIconLoader.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/Icon/AppIconImage.swift	Sources/AgentKitBuild/Icon/AppIconImage.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
+appwright	host/EditRunKit/Sources/EditRunKit/Icon/ProjectAppIcon.swift	Sources/AgentKitBuild/Icon/ProjectAppIcon.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
+appwright	host/EditRunKit/Sources/EditRunKit/Icon/ProjectIconLoader.swift	Sources/AgentKitBuild/Icon/ProjectIconLoader.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
 appwright	host/EditRunKit/Sources/EditRunKit/Import/GitHubAuth.swift	Sources/AgentKitBuild/Import/GitHubAuth.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Import/GitHubImportInput.swift	Sources/AgentKitBuild/Import/GitHubImportInput.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Import/GitHubRepoSource.swift	Sources/AgentKitBuild/Import/GitHubRepoSource.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
@@ -66,25 +66,25 @@ appwright	host/EditRunKit/Sources/EditRunKit/Import/ImportMapper+BestEffort.swif
 appwright	host/EditRunKit/Sources/EditRunKit/Import/ImportMapper.swift	Sources/AgentKitBuild/Import/ImportMapper.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Import/ImportNames.swift	Sources/AgentKitBuild/Import/ImportNames.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Import/ImportPackagePlanner.swift	Sources/AgentKitBuild/Import/ImportPackagePlanner.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/Import/ImportPlan.swift	Sources/AgentKitBuild/Import/ImportPlan.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/Import/ImportPlan.swift	Sources/AgentKitBuild/Import/ImportPlan.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
 appwright	host/EditRunKit/Sources/EditRunKit/Import/ImportPlistFilter.swift	Sources/AgentKitBuild/Import/ImportPlistFilter.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	`setByAppwright` is `setByHost`
-appwright	host/EditRunKit/Sources/EditRunKit/Import/ImportReport+Text.swift	Sources/AgentKitBuild/Import/ImportReport+Text.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/Import/ImportReport+Text.swift	Sources/AgentKitBuild/Import/ImportReport+Text.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
 appwright	host/EditRunKit/Sources/EditRunKit/Import/ImportReport.swift	Sources/AgentKitBuild/Import/ImportReport.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	`setByAppwright` is `setByHost`
 appwright	host/EditRunKit/Sources/EditRunKit/Import/ImportRootFilePlanner.swift	Sources/AgentKitBuild/Import/ImportRootFilePlanner.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Import/ImportSkipCounter.swift	Sources/AgentKitBuild/Import/ImportSkipCounter.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Import/ImportTree.swift	Sources/AgentKitBuild/Import/ImportTree.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/Import/ProjectImportModel.swift	Sources/AgentKitBuild/Import/ProjectImportModel.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/Import/ProjectImportModel.swift	Sources/AgentKitBuild/Import/ProjectImportModel.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
 appwright	host/EditRunKit/Sources/EditRunKit/Import/ProjectImporter+Packages.swift	Sources/AgentKitBuild/Import/ProjectImporter+Packages.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Import/ProjectImporter+Replace.swift	Sources/AgentKitBuild/Import/ProjectImporter+Replace.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Import/ProjectImporter.swift	Sources/AgentKitBuild/Import/ProjectImporter.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/Import/ProjectZipExtractor.swift	Sources/AgentKitBuild/Import/ProjectZipExtractor.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/Import/ProjectZipExtractor.swift	Sources/AgentKitBuild/Import/ProjectZipExtractor.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
 appwright	host/EditRunKit/Sources/EditRunKit/Import/XcodeTargetSettings.swift	Sources/AgentKitBuild/Import/XcodeTargetSettings.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/InstalledAppsCatalog.swift	Sources/AgentKitBuild/InstalledAppsCatalog.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Localization/CatalogError+Text.swift	Sources/AgentKitBuild/Localization/CatalogError+Text.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded
 appwright	host/EditRunKit/Sources/EditRunKit/Localization/StringsCatalogCompiler.swift	Sources/AgentKitBuild/Localization/StringsCatalogCompiler.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded
 appwright	host/EditRunKit/Sources/EditRunKit/MachOHash.swift	Sources/AgentKitBuild/MachOHash.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/Onboarding/AgentKeySetupState.swift	Sources/AgentKitBuild/Onboarding/AgentKeySetupState.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/Onboarding/WelcomeFlow.swift	Sources/AgentKitBuild/Onboarding/WelcomeFlow.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/Onboarding/AgentKeySetupState.swift	Sources/AgentKitBuild/Onboarding/AgentKeySetupState.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
+appwright	host/EditRunKit/Sources/EditRunKit/Onboarding/WelcomeFlow.swift	Sources/AgentKitBuild/Onboarding/WelcomeFlow.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
 appwright	host/EditRunKit/Sources/EditRunKit/Preview/AppTakeover.swift	Sources/AgentKitBuild/Preview/AppTakeover.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Preview/PresentationIdle.swift	Sources/AgentKitBuild/Preview/PresentationIdle.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Preview/PreviewBuilding.swift	Sources/AgentKitBuild/Preview/PreviewBuilding.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
@@ -138,7 +138,7 @@ appwright	host/EditRunKit/Sources/EditRunKit/Runtime/PickedCopy.swift	Sources/Ag
 appwright	host/EditRunKit/Sources/EditRunKit/Runtime/ProjectLaunchClaims.swift	Sources/AgentKitBuild/Runtime/ProjectLaunchClaims.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Runtime/ShotAwaiter.swift	Sources/AgentKitBuild/Runtime/ShotAwaiter.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Runtime/SignPolicy.swift	Sources/AgentKitBuild/Runtime/SignPolicy.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/Runtime/SigningCertificateValidator.swift	Sources/AgentKitBuild/Runtime/SigningCertificateValidator.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/Runtime/SigningCertificateValidator.swift	Sources/AgentKitBuild/Runtime/SigningCertificateValidator.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
 appwright	host/EditRunKit/Sources/EditRunKit/Runtime/SigningLock.swift	Sources/AgentKitBuild/Runtime/SigningLock.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Runtime/SigningStore.swift	Sources/AgentKitBuild/Runtime/SigningStore.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Runtime/SnapshotStamp.swift	Sources/AgentKitBuild/Runtime/SnapshotStamp.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
@@ -146,18 +146,18 @@ appwright	host/EditRunKit/Sources/EditRunKit/Runtime/StoreCopy.swift	Sources/Age
 appwright	host/EditRunKit/Sources/EditRunKit/Runtime/StoreDetector.swift	Sources/AgentKitBuild/Runtime/StoreDetector.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	rewritten in Ouroboros; this is that version
 appwright	host/EditRunKit/Sources/EditRunKit/Runtime/TerminationWait.swift	Sources/AgentKitBuild/Runtime/TerminationWait.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/BuildSetupMessage.swift	Sources/AgentKitBuild/SDK/BuildSetupMessage.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/SDK/ClangRuntimeStore.swift	Sources/AgentKitBuild/SDK/ClangRuntimeStore.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/SDK/ClangRuntimeStore.swift	Sources/AgentKitBuild/SDK/ClangRuntimeStore.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Decode/CPIOExtractor.swift	Sources/AgentKitBuild/SDK/Decode/CPIOExtractor.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Decode/ODCHeader.swift	Sources/AgentKitBuild/SDK/Decode/ODCHeader.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Decode/PBZXRunDecoder.swift	Sources/AgentKitBuild/SDK/Decode/PBZXRunDecoder.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Decode/TBDTransform.swift	Sources/AgentKitBuild/SDK/Decode/TBDTransform.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Decode/XZDecoder.swift	Sources/AgentKitBuild/SDK/Decode/XZDecoder.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Fetch/RangeFetcher.swift	Sources/AgentKitBuild/SDK/Fetch/RangeFetcher.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/SDK/Fetch/RangeTaskHandler.swift	Sources/AgentKitBuild/SDK/Fetch/RangeTaskHandler.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/SDK/Fetch/RangeTaskHandler.swift	Sources/AgentKitBuild/SDK/Fetch/RangeTaskHandler.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	start no longer waits for a transfer that already ended
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Fetch/RangeTransport.swift	Sources/AgentKitBuild/SDK/Fetch/RangeTransport.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Fetch/ResponseClassifier.swift	Sources/AgentKitBuild/SDK/Fetch/ResponseClassifier.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Fetch/SDKDownloadConfig.swift	Sources/AgentKitBuild/SDK/Fetch/SDKDownloadConfig.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded
-appwright	host/EditRunKit/Sources/EditRunKit/SDK/Fetch/SDKDownloadError.swift	Sources/AgentKitBuild/SDK/Fetch/SDKDownloadError.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/SDK/Fetch/SDKDownloadError.swift	Sources/AgentKitBuild/SDK/Fetch/SDKDownloadError.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Import/SliceZipImporter.swift	Sources/AgentKitBuild/SDK/Import/SliceZipImporter.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Import/SliceZipVersion.swift	Sources/AgentKitBuild/SDK/Import/SliceZipVersion.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Import/ZipReader.swift	Sources/AgentKitBuild/SDK/Import/ZipReader.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
@@ -169,19 +169,19 @@ appwright	host/EditRunKit/Sources/EditRunKit/SDK/Index/SDKIndexError.swift	Sourc
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Index/SDKIndexLoader.swift	Sources/AgentKitBuild/SDK/Index/SDKIndexLoader.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/FetchPlan.swift	Sources/AgentKitBuild/SDK/Install/FetchPlan.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/SDKFileSystem.swift	Sources/AgentKitBuild/SDK/Install/SDKFileSystem.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/SDKInstaller.swift	Sources/AgentKitBuild/SDK/Install/SDKInstaller.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/SDKInstaller.swift	Sources/AgentKitBuild/SDK/Install/SDKInstaller.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	a resume checks staged files against the index
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/StagingArea.swift	Sources/AgentKitBuild/SDK/Install/StagingArea.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/StagingEntryWriter.swift	Sources/AgentKitBuild/SDK/Install/StagingEntryWriter.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/StagingEntryWriter.swift	Sources/AgentKitBuild/SDK/Install/StagingEntryWriter.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	shares the staged file mode with the resume check
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/StorageCheck.swift	Sources/AgentKitBuild/SDK/Install/StorageCheck.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/ToolchainGate.swift	Sources/AgentKitBuild/SDK/Install/ToolchainGate.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/SDK/MissingSDKPrompt.swift	Sources/AgentKitBuild/SDK/MissingSDKPrompt.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/SDK/MissingSDKPrompt.swift	Sources/AgentKitBuild/SDK/MissingSDKPrompt.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/ProjectTestingLocator.swift	Sources/AgentKitBuild/SDK/ProjectTestingLocator.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/SDKChoices.swift	Sources/AgentKitBuild/SDK/SDKChoices.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/SDKDefaults.swift	Sources/AgentKitBuild/SDK/SDKDefaults.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/SDK/SDKLibrary.swift	Sources/AgentKitBuild/SDK/SDKLibrary.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/SDK/SDKLibrary.swift	Sources/AgentKitBuild/SDK/SDKLibrary.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/SDKLocator.swift	Sources/AgentKitBuild/SDK/SDKLocator.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/SDK/SDKProblem.swift	Sources/AgentKitBuild/SDK/SDKProblem.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/SDK/SDKSetupModel.swift	Sources/AgentKitBuild/SDK/SDKSetupModel.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/SDK/SDKProblem.swift	Sources/AgentKitBuild/SDK/SDKProblem.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
+appwright	host/EditRunKit/Sources/EditRunKit/SDK/SDKSetupModel.swift	Sources/AgentKitBuild/SDK/SDKSetupModel.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Session/AppleSession.swift	Sources/AgentKitBuild/SDK/Session/AppleSession.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Session/EnvironmentAppleSession.swift	Sources/AgentKitBuild/SDK/Session/EnvironmentAppleSession.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/ToolchainLayout.swift	Sources/AgentKitBuild/SDK/ToolchainLayout.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded

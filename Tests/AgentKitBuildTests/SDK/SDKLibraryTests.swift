@@ -42,6 +42,7 @@ import Testing
             locator: SDKLocator(sdkRoot: sdkRoot, bundleResources: dir.url.appendingPathComponent("App.app"), catalog: catalog),
             buildPlatform: .device,
             defaults: SDKDefaults(storage: UserDefaults(suiteName: "library-\(UUID().uuidString)")!, catalog: catalog),
+            host: .appwright,
             makeInstaller: { pin, session in
                 let fake = fakes.first { $0.pin == pin }!
                 return SDKInstaller(loader: SDKIndexLoader(bundled: Bytes(data: fake.indexBytes), remote: nil, pin: pin), session: session,
@@ -255,7 +256,7 @@ import Testing
 
         library.importChosen(.success(url))
 
-        #expect(library.importProblem == SDKProblem.importing(.unsupportedVersion("98.5"), version: "98.5"))
+        #expect(library.importProblem == SDKProblem.importing(.unsupportedVersion("98.5"), version: "98.5", host: .appwright))
         #expect(library.entries.allSatisfy { !$0.model.isInstalled })
         library.dismissImportProblem()
         #expect(library.importProblem == nil)
@@ -266,7 +267,7 @@ import Testing
         let url = dir.url.appendingPathComponent("plain.zip")
         try ZipWriter.write([.file("a.txt", data: Data("x".utf8), executable: false)], to: url)
         library.importChosen(.success(url))
-        #expect(library.importProblem == SDKProblem.importing(.notASliceZip, version: ""))
+        #expect(library.importProblem == SDKProblem.importing(.notASliceZip, version: "", host: .appwright))
     }
 
     private func zipURL(_ name: String) throws -> URL {

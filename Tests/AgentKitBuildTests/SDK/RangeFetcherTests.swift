@@ -111,7 +111,7 @@ import Testing
         let errors: [SDKDownloadError] = [.sessionExpired, .agreementRequired(URL(string: "https://developer.apple.com/terms/")!), .offline,
                                           .insufficientStorage(needed: 1, available: 0), .checksumMismatch("a.h"), .rangeUnsupported,
                                           .server(500), .unexpectedResponse(302), .corruptDownload, .indexUnavailable, .updateRequired, .writeFailed, .cancelled]
-        var texts = errors.flatMap { ["\($0)", String(reflecting: $0), $0.localizedDescription, $0.message] }
+        var texts = errors.flatMap { ["\($0)", String(reflecting: $0), $0.localizedDescription, $0.message(host: .appwright)] }
         var dumped = ""
         dump(cookie, to: &dumped)
         texts += ["\(cookie)", String(reflecting: cookie), cookie.description, cookie.debugDescription, dumped,

@@ -33,9 +33,7 @@ public enum SDKDownloadError: Error, Equatable, Sendable {
         }
     }
 
-    public var message: String { SDKProblem.download(self).message }
-}
-
-extension SDKDownloadError: LocalizedError {
-    public var errorDescription: String? { message }
+    /// The person's sentence, the same one `SDKProblem` shows. Some of them name the app, so this isn't a
+    /// `LocalizedError`: `localizedDescription` has nowhere to take the name from.
+    public func message(host: BuildHost) -> String { SDKProblem.download(self, host: host).message }
 }

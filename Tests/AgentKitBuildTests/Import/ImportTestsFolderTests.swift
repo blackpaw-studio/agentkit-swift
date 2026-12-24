@@ -61,9 +61,9 @@ import Foundation
         let zip = exporting.base.appendingPathComponent("export.zip")
         try SourceArchive.write(project: try exporting.store.load(project.id), dir: exporting.store.directory(project.id), to: zip)
         let extracted = importing.base.appendingPathComponent("extracted")
-        try ProjectZipExtractor.extract(zip: zip, to: extracted)
+        try ProjectZipExtractor.extract(zip: zip, to: extracted, host: .appwright)
         let tree = try ImportTree.scan(directory: extracted)
-        let mapping = try ImportMapper.map(tree, context: ImportContext(fallbackName: "export")).get()
+        let mapping = try ImportMapper.map(tree, context: ImportContext(fallbackName: "export", host: .appwright)).get()
         #expect(mapping.report.isClean)
         let staged = try importing.importer.stage(mapping, from: tree)
         guard case .created(let imported) = try importing.importer.commitNew(staged) else { Issue.record("expected created"); return }
