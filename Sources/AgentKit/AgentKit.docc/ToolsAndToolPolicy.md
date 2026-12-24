@@ -19,7 +19,7 @@ The model works through tools. ``AgentTools`` holds the table every tool is gene
 | Reference | `design_guide`, `apple_docs` |
 | The user | `ask_user`, `request_network_access` |
 
-`web_search` is offered only when a web search is configured, and `build`, `run` and `test` are left out of a build that can't compile (the system prompt says so). ``AgentTools/specs(webSearch:buildAvailable:)`` returns the list for those two conditions.
+`web_search` is offered only when a web search is configured, and `build`, `run` and `test` are left out of a build that can't compile (the system prompt says so). ``AgentTools/specs(webSearch:buildAvailable:identity:)`` returns the list for those two conditions.
 
 ### How a call is checked
 
