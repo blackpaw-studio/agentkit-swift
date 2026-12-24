@@ -14,6 +14,9 @@
 - The agent's own edits are no longer reported as the user's after the app is killed.
 - A cancelled run no longer starts a file search.
 - The text about Undo says that it only takes back files the agent can change.
+- A cancelled SDK download could wait forever.
+- A resumed SDK download now checks its finished files against the current index, and downloads again what differs.
+- The sweep of abandoned app snapshots no longer removes one that is still being made.
 
 ### Faster
 
@@ -102,14 +105,14 @@ The app's names are no longer built in, and no `host:` has a default. Make one `
 
 #### What an app keeps
 
-The prompt, the What's New entries and build number, and text about one app are no longer in the package. `WhatsNewFlow` now requires `entries:` and `baselineBuild:`. See [docs/agentkitbuild-kept-by-apps.md](docs/agentkitbuild-kept-by-apps.md), which also lists what was dropped.
+The prompt, the What's New entries and build number, and text about one app are no longer in the package. `WhatsNewFlow` now requires `entries:` and `baselineBuild:`. `StoreCopy.runtimeMissingHint(_:)`, `StoreCopy.exportOpenNote(_:)` and `LaunchBlockedModelText` are gone too: copy the ones you use into your app. See [docs/agentkitbuild-kept-by-apps.md](docs/agentkitbuild-kept-by-apps.md), which also lists what was dropped.
 
 #### If your copy had hot reload (the Ouroboros app's)
 
 - `ToolchainLayout` requires `runtimeCache:`, and reads only compressed compiler runtimes (`libclang_rt.ios.a.lzfse`).
 - The package's SDK index files are not the ones that app shipped. An installed SDK now reads as outdated, and the user downloads it once more.
 - `BuildArgs.linkDylib` moved to the app's own module. Build it on `BuildArgs.link(…options:)`.
-- `StoreCopy.exportLabel(_:)` and `exportTitle(_:)` are the constants `exportLabel` and `exportTitle`. `reinstallHint` and `runtimeMissingHint` are gone, and so is `exportOpenNote`.
+- `StoreCopy.exportLabel(_:)` and `exportTitle(_:)` are the constants `exportLabel` and `exportTitle`. `reinstallHint` is gone.
 - `ProjectZipExtractor` leaves out an entry whose path is too long and reports it, instead of refusing the zip. `maxPathBytes` is gone.
 - `PreviewPlacement.pauseLength` is `PresentationIdle.pauseLength`.
 - `GuestBundleAssembler.Failure.packageResources(bundle:reason:)` is `packageResources(bundle:cause:)`.

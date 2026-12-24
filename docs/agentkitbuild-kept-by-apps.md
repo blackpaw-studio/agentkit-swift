@@ -8,6 +8,7 @@
 |---|---|
 | The names in `BuildHost`, and the Keychain code | Links, logs and saved keys belong to one app. |
 | The system prompt and agent instructions (`AgentPromptConfig`) | They describe the app the agent works in. |
+| The code signer | The package checks a certificate and signs an export through closures the app gives it (`SigningCertificateValidator`, `ExportSigning`). |
 | The screens, and code that needs UIKit | The package has the models behind them, not the views. |
 | The runtime that loads a built app, and its app extension | It is embedded in each app and signed with it. |
 | The code that runs inside a built app: screenshots, UI steps, the notification and log hooks | It is built into that runtime. See the file protocol below. |

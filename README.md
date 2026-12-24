@@ -65,9 +65,9 @@ targets: [
 
 - Downloads an iOS SDK from Apple onto the device, with the user's Apple session, or installs one from a zip.
 - Plans the compiler and linker command lines for a project.
-- Puts the built app bundle together: `Info.plist`, entitlements, assets and package resources.
+- Puts the built app bundle together: `Info.plist`, assets and package resources.
 - Installs the app where a LiveContainer-based runtime looks for it, and talks to it while it runs: screenshots, UI steps, notifications, tests.
-- Imports a project from GitHub or a zip, and exports an `.ipa`.
+- Imports a project from GitHub or a zip, and exports an `.ipa`. An export can add a project's entitlements, through your signer.
 - Imports a signing certificate from SideStore, AltStore or a `.p12` file.
 
 **Opt-in.** An app that depends only on `AgentKit`, `AgentActivityModel` or `AgentKitUI` gets none of it. CI checks this.
@@ -76,8 +76,10 @@ targets: [
 
 **What you bring.** The package has none of these:
 
-- A Swift compiler and linker that run on the device, with their resource folder and plugins, and the compiler runtime compressed as `libclang_rt.ios.a.lzfse`. The package never runs a compiler; you run the command lines it plans.
+- A Swift compiler and linker that run on the device, with their resource folder and plugins, and the compiler runtime compressed as `libclang_rt.ios.a.lzfse`. The package never runs a compiler; you run the command lines it plans. They are written for Swift compiler `swiftlang-6.4.2.1.9`: arguments for the Swift frontend, without `-frontend`, and for an `ld64.lld`-style linker, without the program name. AgentKit's `DiagnosticsParser` reads the compiler's output.
 - A runtime extension that loads and runs the built app, and the code inside it that answers the host app. See [what stays with each app](docs/agentkitbuild-kept-by-apps.md).
+- A code signer. The package checks a signing certificate and signs an export through closures you give it: `SigningCertificateValidator(host:read:)` and `ExportSigning`.
+- The Keychain code: `KeychainItems` is a protocol you implement over `SecItem`.
 - The screens.
 - A `BuildHost`: your app's name, URL scheme, log subsystem and the other names it goes by. There are no defaults.
 

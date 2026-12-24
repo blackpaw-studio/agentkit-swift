@@ -35,7 +35,9 @@ Choose `keychainServicePrefix` once. The names your saved API keys and tokens go
 
 Changing `linkScheme` also breaks links that were handed out under the old one, such as those in delivered notifications.
 
-Your `Info.plist` declares the link scheme. To ask SideStore or AltStore for a signing certificate, list `sidestore`, `altstore-classic` and `altstore` in `LSApplicationQueriesSchemes`. AgentKit's background task identifiers start with `<bundle ID>.agent.`, so allow those too.
+Your `Info.plist` declares the link scheme. To ask SideStore or AltStore for a signing certificate, list `sidestore`, `altstore-classic` and `altstore` in `LSApplicationQueriesSchemes`.
+
+For AgentKit's background tasks, add `<bundle ID>.agent.*` to `BGTaskSchedulerPermittedIdentifiers`.
 
 A few stored names are the same in every app, inside its own container, and some contain `appwright`, such as `Library/Logs/Appwright`. Leave them as they are.
 
@@ -110,6 +112,11 @@ Downloading needs the user's Apple session. When ``SDKLibrary/isSigningIn`` turn
 
 ``ToolchainLayout`` finds the parts in your app's folders: a `ResourceDir` folder with the compiler's resource directory and `libclang_rt.ios.a.lzfse`, and your frameworks folder with `libSwiftInProcPluginServer.dylib` and the compiler plugins. ``BuildArgs`` plans the command lines. You run them.
 
+- The arguments are written for Swift compiler `swiftlang-6.4.2.1.9` (``ToolchainInfo/swiftVersion``). Another version hasn't been tried.
+- The compile arguments are for the Swift frontend, without `-frontend`.
+- The link arguments are for an `ld64.lld`-style linker, without the program name.
+- The compiler's output can go to AgentKit's `DiagnosticsParser.parse(log:snapshotDir:)`, which turns it into diagnostics.
+
 ```swift
 /// Your compiler and linker. The package plans their arguments and never runs them.
 public protocol Toolchain: Sendable {
@@ -173,6 +180,8 @@ Screenshots, UI steps and notifications are files that your runtime code and thi
 
 Some errors name your app. An error you read with `localizedDescription` or `message(for:)` already carries the name, taken from the `host` of the code that threw it. Others take `host:` when you turn them into text. ``SDKDownloadError`` is one: it has no `localizedDescription` of its own, so use ``SDKDownloadError/message(host:)``.
 
+``SDKLocatorError``, which a build throws when no SDK is installed, has no text at all: read it as it is and the user gets a generic system message. ``BuildSetupMessage`` puts your sentence in its place.
+
 ```swift
 /// The person's sentence for an error from a build or an SDK download.
 public func errorText(_ error: any Error, host: BuildHost) -> String {
@@ -180,7 +189,9 @@ public func errorText(_ error: any Error, host: BuildHost) -> String {
     // No `localizedDescription`: these two need the app's name when they are read.
     case let error as SDKDownloadError: error.message(host: host)
     case let error as GuestNotifyError: error.message(host: host)
-    default: error.message(for: .user)
+    // With no SDK installed, a build throws `SDKLocatorError`, which has no text of its own: say what to do.
+    // Every other error keeps its own words.
+    default: BuildSetupMessage.message(for: error, sdkMissing: "Download an iOS SDK in Settings, then build again.").user
     }
 }
 ```
