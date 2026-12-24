@@ -14,6 +14,8 @@ public struct WhatsNewFlow {
     ///   - entries: Hand-written, newest first, 1–4 features each. A build with no entry shows nothing.
     ///   - baselineBuild: The last build without this feature. A person who updates from an older build with the welcome
     ///     flow done has no saved state, and counts as having seen everything up to here.
+    ///   - currentBuild: The build that is running.
+    ///   - storage: Where the last build the person saw is kept.
     public init(entries: [WhatsNew.Entry], baselineBuild: Int, currentBuild: Int, storage: UserDefaults) {
         self.entries = entries
         self.baselineBuild = baselineBuild

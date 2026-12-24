@@ -45,8 +45,13 @@ public final class ProjectImportModel {
     @ObservationIgnored private var refusals = 0
 
     /// - Parameters:
+    ///   - importer: writes the project the import makes.
+    ///   - host: whose name the import's text carries.
     ///   - fetchGitHub: downloads a repo into the given work folder; the host builds it with the stored token.
+    ///   - resolvePackages: resolves the Swift packages the imported project asks for.
     ///   - isAgentBusy: whether a project's agent has a request in flight. Replace is refused while it does.
+    ///   - limits: how much an import may bring in.
+    ///   - defaultSDKVersion: the SDK version a project takes when what was imported names none.
     public init(importer: ProjectImporter, host: BuildHost, fetchGitHub: @escaping FetchGitHub, resolvePackages: @escaping ResolvePackages,
                 isAgentBusy: @escaping @MainActor (UUID) -> Bool, limits: ImportLimits = .standard,
                 defaultSDKVersion: @escaping @Sendable () -> String = { BuildSettings.legacySDKVersion }) {
