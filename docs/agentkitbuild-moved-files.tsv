@@ -153,7 +153,7 @@ appwright	host/EditRunKit/Sources/EditRunKit/SDK/Decode/PBZXRunDecoder.swift	Sou
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Decode/TBDTransform.swift	Sources/AgentKitBuild/SDK/Decode/TBDTransform.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Decode/XZDecoder.swift	Sources/AgentKitBuild/SDK/Decode/XZDecoder.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Fetch/RangeFetcher.swift	Sources/AgentKitBuild/SDK/Fetch/RangeFetcher.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/SDK/Fetch/RangeTaskHandler.swift	Sources/AgentKitBuild/SDK/Fetch/RangeTaskHandler.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/SDK/Fetch/RangeTaskHandler.swift	Sources/AgentKitBuild/SDK/Fetch/RangeTaskHandler.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	start no longer waits for a transfer that already ended
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Fetch/RangeTransport.swift	Sources/AgentKitBuild/SDK/Fetch/RangeTransport.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Fetch/ResponseClassifier.swift	Sources/AgentKitBuild/SDK/Fetch/ResponseClassifier.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Fetch/SDKDownloadConfig.swift	Sources/AgentKitBuild/SDK/Fetch/SDKDownloadConfig.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded
@@ -169,9 +169,9 @@ appwright	host/EditRunKit/Sources/EditRunKit/SDK/Index/SDKIndexError.swift	Sourc
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Index/SDKIndexLoader.swift	Sources/AgentKitBuild/SDK/Index/SDKIndexLoader.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/FetchPlan.swift	Sources/AgentKitBuild/SDK/Install/FetchPlan.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/SDKFileSystem.swift	Sources/AgentKitBuild/SDK/Install/SDKFileSystem.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/SDKInstaller.swift	Sources/AgentKitBuild/SDK/Install/SDKInstaller.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/SDKInstaller.swift	Sources/AgentKitBuild/SDK/Install/SDKInstaller.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	a resume checks staged files against the index
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/StagingArea.swift	Sources/AgentKitBuild/SDK/Install/StagingArea.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/StagingEntryWriter.swift	Sources/AgentKitBuild/SDK/Install/StagingEntryWriter.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/StagingEntryWriter.swift	Sources/AgentKitBuild/SDK/Install/StagingEntryWriter.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	shares the staged file mode with the resume check
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/StorageCheck.swift	Sources/AgentKitBuild/SDK/Install/StorageCheck.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/ToolchainGate.swift	Sources/AgentKitBuild/SDK/Install/ToolchainGate.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/MissingSDKPrompt.swift	Sources/AgentKitBuild/SDK/MissingSDKPrompt.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
