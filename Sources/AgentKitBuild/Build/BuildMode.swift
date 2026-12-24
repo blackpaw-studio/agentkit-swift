@@ -68,8 +68,10 @@ public enum BuildMode: Equatable, Sendable {
         source.lastPathComponent == testMainFileName || source.deletingLastPathComponent().lastPathComponent == testsFolder
     }
 
-    /// Whether this build compiles `source`.
-    func compiles(_ source: URL) -> Bool {
+    /// Whether this build compiles `source`: `Tests/` and the generated test main only in a tests build, the generated
+    /// preview main only in a preview. `BuildArgs.frontend` drops the rest, so a host planning one output per source
+    /// (`BuildOptions.threads`) filters its sources with this first.
+    public func compiles(_ source: URL) -> Bool {
         if source.lastPathComponent == Self.previewMainFileName { return isPreview }
         return isTests || !Self.isTestOnly(source)
     }

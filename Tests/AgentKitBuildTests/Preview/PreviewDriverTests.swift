@@ -113,6 +113,9 @@ import AgentKit
         f.driver.open(f.file("One"))
         #expect(f.driver.state.pane?.pause == nil)
         f.builder.finish(.failed(summary: "x"))
+        // The reopened pane builds at once, so the marker is back until that build ends too.
+        try await f.until("the reopened pane's build") { f.builder.targets.count == 2 && f.builder.isBuilding }
+        f.builder.finish(.failed(summary: "x"))
         try await f.until("the marker to go") { !f.isMarked }
     }
 
