@@ -169,9 +169,9 @@ appwright	host/EditRunKit/Sources/EditRunKit/SDK/Index/SDKIndexError.swift	Sourc
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Index/SDKIndexLoader.swift	Sources/AgentKitBuild/SDK/Index/SDKIndexLoader.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/FetchPlan.swift	Sources/AgentKitBuild/SDK/Install/FetchPlan.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/SDKFileSystem.swift	Sources/AgentKitBuild/SDK/Install/SDKFileSystem.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/SDKInstaller.swift	Sources/AgentKitBuild/SDK/Install/SDKInstaller.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/SDKInstaller.swift	Sources/AgentKitBuild/SDK/Install/SDKInstaller.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	a resume checks staged files against the index
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/StagingArea.swift	Sources/AgentKitBuild/SDK/Install/StagingArea.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/StagingEntryWriter.swift	Sources/AgentKitBuild/SDK/Install/StagingEntryWriter.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/StagingEntryWriter.swift	Sources/AgentKitBuild/SDK/Install/StagingEntryWriter.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	shares the staged file mode with the resume check
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/StorageCheck.swift	Sources/AgentKitBuild/SDK/Install/StorageCheck.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Install/ToolchainGate.swift	Sources/AgentKitBuild/SDK/Install/ToolchainGate.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/MissingSDKPrompt.swift	Sources/AgentKitBuild/SDK/MissingSDKPrompt.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
