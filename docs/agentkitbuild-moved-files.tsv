@@ -422,7 +422,7 @@ appwright	host/EditRunKit/Tests/EditRunKitTests/SDK/SDKCatalogTests.swift	Tests/
 appwright	host/EditRunKit/Tests/EditRunKitTests/SDK/SDKChoicesTests.swift	Tests/AgentKitBuildTests/SDK/SDKChoicesTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
 appwright	host/EditRunKit/Tests/EditRunKitTests/SDK/SDKDefaultsTests.swift	Tests/AgentKitBuildTests/SDK/SDKDefaultsTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
 appwright	host/EditRunKit/Tests/EditRunKitTests/SDK/SDKFixture.swift	Tests/AgentKitBuildTests/SDK/SDKFixture.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded
-appwright	host/EditRunKit/Tests/EditRunKitTests/SDK/SDKIndexTests.swift	Tests/AgentKitBuildTests/SDK/SDKIndexTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	one test waits for the SDK index files
+appwright	host/EditRunKit/Tests/EditRunKitTests/SDK/SDKIndexTests.swift	Tests/AgentKitBuildTests/SDK/SDKIndexTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	one test moved to SDKBundledIndexTests.swift and reads the bundled files
 appwright	host/EditRunKit/Tests/EditRunKitTests/SDK/SDKInstallerTests.swift	Tests/AgentKitBuildTests/SDK/SDKInstallerTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
 appwright	host/EditRunKit/Tests/EditRunKitTests/SDK/SDKLibraryTests.swift	Tests/AgentKitBuildTests/SDK/SDKLibraryTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
 appwright	host/EditRunKit/Tests/EditRunKitTests/SDK/SDKLocatorTests.swift	Tests/AgentKitBuildTests/SDK/SDKLocatorTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
@@ -449,6 +449,9 @@ appwright	host/EditRunKit/Tests/EditRunKitTests/Support/UntrustedPlistTests.swif
 appwright	host/EditRunKit/Tests/EditRunKitTests/Support/UntrustedTextTests.swift	Tests/AgentKitBuildTests/Support/UntrustedTextTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
 appwright	host/EditRunKit/Tests/EditRunKitTests/Support/ZipWriterTests.swift	Tests/AgentKitBuildTests/Support/ZipWriterTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	macOS only: uses Process
 appwright	host/EditRunKit/Tests/EditRunKitTests/Testing/ProjectTestingLocatorTests.swift	Tests/AgentKitBuildTests/Testing/ProjectTestingLocatorTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
+appwright	scripts/sdk-index/iphoneos-27.2.json	Sources/AgentKitBuild/SDKIndex/iphoneos-27.2.json	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	scripts/sdk-index/iphoneos-27.3-testing.json	Sources/AgentKitBuild/SDKIndex/iphoneos-27.3-testing.json	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	scripts/sdk-index/iphoneos-27.3.json	Sources/AgentKitBuild/SDKIndex/iphoneos-27.3.json	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 ouroboros	Sources/EditRunKit/BuildArgs.swift	Sources/AgentKitBuild/BuildArgs.swift	adapted	e18198dac04ed74234296a56bf772104f1efd662	Appwright's localized errors; the output count error is reworded; zero or fewer threads take one output; license header left out
 ouroboros	Sources/EditRunKit/BuildOptions.swift	Sources/AgentKitBuild/BuildOptions.swift	adapted	e18198dac04ed74234296a56bf772104f1efd662	zero or fewer threads count as none; the triple's iOS version is replaced by position; license header left out
 ouroboros	Sources/EditRunKit/Reload/ReloadEdit.swift		stays	e18198dac04ed74234296a56bf772104f1efd662	hot reload, its linkDylib included, stays in Ouroboros
