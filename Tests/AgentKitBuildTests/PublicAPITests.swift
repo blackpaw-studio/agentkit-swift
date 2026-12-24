@@ -31,6 +31,12 @@ import Testing
         await #expect(throws: (any Error).self) { try await loader.load() }
     }
 
+    /// The index files the package ships, for a host's `FileIndexSource`.
+    @Test func bundledSDKIndex() throws {
+        let pin = try #require(SDKCatalog.Catalog.bundled.pins.first)
+        #expect(SDKCatalog.bundledIndexURL(for: pin) != nil)
+    }
+
     /// A host's Keychain, in memory.
     private final class Items: KeychainItems, @unchecked Sendable {
         let lockIdentifier = "PublicAPITests"
