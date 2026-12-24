@@ -246,11 +246,7 @@ private final class Rig {
 
 @MainActor
 private func settle(_ condition: @MainActor () -> Bool) async throws {
-    for _ in 0..<20_000 {
-        if condition() { return }
-        await Task.yield()
-    }
-    throw SettleTimeout()
+    guard await eventually(condition) else { throw SettleTimeout() }
 }
 private struct SettleTimeout: Error {}
 
