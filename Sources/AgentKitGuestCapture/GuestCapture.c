@@ -311,15 +311,23 @@ static int install_handlers(void) {
     return 0;
 }
 
+/// Closes the files of an install that failed before the output was redirected into them.
+static int close_files_and_fail(void) {
+    if (g_log_fd >= 0) close(g_log_fd);
+    if (g_crash_fd >= 0) close(g_crash_fd);
+    g_log_fd = g_crash_fd = -1;
+    return -1;
+}
+
 int osw_capture_install(const char *dir) {
     if (g_installed || !dir) return -1;
     if (make_directories(dir) != 0) return -1;
     g_log_fd = open_append(dir, "output.log");
     g_crash_fd = open_append(dir, "crash.txt");
-    if (g_log_fd < 0 || g_crash_fd < 0) return -1;
+    if (g_log_fd < 0 || g_crash_fd < 0) return close_files_and_fail();
 
     int fds[2];
-    if (pipe(fds) != 0) return -1;
+    if (pipe(fds) != 0) return close_files_and_fail();
     fcntl(fds[0], F_SETFD, FD_CLOEXEC);
     fcntl(fds[1], F_SETFD, FD_CLOEXEC);
     fcntl(fds[0], F_SETFL, fcntl(fds[0], F_GETFL) | O_NONBLOCK);
@@ -331,7 +339,7 @@ int osw_capture_install(const char *dir) {
         g_pipe_read = -1;
         close(fds[0]);
         close(fds[1]);
-        return -1;
+        return close_files_and_fail();
     }
     pthread_detach(reader);
 

@@ -18,6 +18,7 @@
 
 #define WAIT_LIMIT_MS 20000
 #define STUCK_EXIT 70
+#define LEAK_EXIT 71
 #define PRINTER_COUNT 4
 // Followed by the number of bytes of stack to use first.
 #define LARGE_FRAMES_MODE "overflow-on-thread-with-large-frames-"
@@ -218,9 +219,17 @@ int pthread_create(pthread_t *thread, const pthread_attr_t *attributes, void *(*
     return create ? create(thread, attributes, body, argument) : EAGAIN;
 }
 
+static int open_descriptor_count(void) {
+    int count = 0;
+    for (int fd = 0; fd < 256; fd++) count += fcntl(fd, F_GETFD) != -1;
+    return count;
+}
+
 void osw_probe_install_without_reader(const char *dir) {
     atomic_store(&g_threads_fail, 1);
+    int before = open_descriptor_count();
     if (osw_capture_install(dir) == 0) _exit(STUCK_EXIT);
+    if (open_descriptor_count() != before) _exit(LEAK_EXIT);
     char line[LINE_LENGTH];
     memset(line, 'y', sizeof(line));
     line[sizeof(line) - 1] = '\n';
