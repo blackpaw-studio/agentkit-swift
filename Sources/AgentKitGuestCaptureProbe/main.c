@@ -1,5 +1,6 @@
 // Test probe for AgentKitGuestCapture: installs capture into <dir>, then misbehaves on purpose.
 // Usage: AgentKitGuestCaptureProbe <dir> segv|leaf|exception-escapes|trap|abort|exception|flood|print-then-segv|hang|short-hang|memory
+// or one of the modes in faults.c.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -8,6 +9,7 @@
 #include <CoreFoundation/CoreFoundation.h>
 #include <dispatch/dispatch.h>
 #include "GuestCapture.h"
+#include "faults.h"
 
 static void crash_null(void) {
     volatile int *pointer = NULL;
@@ -55,6 +57,7 @@ static void watch_memory(const char *dir) {
 
 int main(int argc, char **argv) {
     if (argc < 3) return 64;
+    if (strcmp(argv[2], "no-reader") == 0) osw_probe_install_without_reader(argv[1]);
     if (osw_capture_install(argv[1]) != 0) return 65;
     const char *mode = argv[2];
     // Past the watchdog's worst case (the threshold plus a tick before the ping goes out and a tick before it's
@@ -89,5 +92,6 @@ int main(int argc, char **argv) {
         fprintf(stderr, "Fatal error: Unexpectedly found nil\n");
         crash_null();
     }
+    osw_probe_run_fault(argv[1], mode);
     return 66;
 }

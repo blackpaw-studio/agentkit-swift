@@ -73,6 +73,15 @@ import Testing
         #expect(outcome.text.contains("authorized"))
     }
 
+    /// Why the host has to rename its reply into place (see osw_notify_reply.h).
+    @Test func aReplyCaughtHalfWrittenEndsTheWaitWithWhatIsThere() {
+        let partial = waitForReply(replyAtMs: 100) { try Data(#"{"ok":tr"#.utf8).write(to: replyURL) }
+        #expect(partial.text == #"{"ok":tr"#)
+        #expect(!FileManager.default.fileExists(atPath: replyURL.path))
+        let empty = waitForReply(replyAtMs: 100) { try Data().write(to: replyURL) }
+        #expect(empty.result == OSW_NOTIFY_REFUSED)
+    }
+
     @Test func aSymlinkedReplyIsRefused() throws {
         let target = dir.appendingPathComponent("elsewhere")
         try Data(#"{"ok":true}"#.utf8).write(to: target)

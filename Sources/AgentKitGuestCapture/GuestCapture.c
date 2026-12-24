@@ -17,7 +17,14 @@
 #define TRUNCATION_MARKER "\n[output truncated at 1 MB]\n"
 #define ALT_STACK_SIZE (64 * 1024)
 #define COPY_BUFFER_SIZE 4096
+// The most a pipe holds on macOS and iOS, so one drain copies everything that was printed before it.
+#define DRAIN_LIMIT (64 * 1024)
 #define PATH_BUFFER_SIZE 1024
+// How long a crash waits for another thread's record. A record takes milliseconds; the limit is for one that is stuck.
+#define RECORD_WAIT_MS 3000
+#define RECORD_POLL_MS 10
+// How many further signals the thread writing a record takes before it gives up on the record.
+#define MAX_INTERRUPTIONS 100
 
 static const int kFatalSignals[] = {SIGSEGV, SIGBUS, SIGILL, SIGTRAP, SIGABRT, SIGFPE};
 #define FATAL_SIGNAL_COUNT ((int)(sizeof(kFatalSignals) / sizeof(kFatalSignals[0])))
@@ -26,7 +33,11 @@ static int g_log_fd = -1;
 static int g_crash_fd = -1;
 static int g_pipe_read = -1;
 static int g_installed = 0;
-static volatile sig_atomic_t g_in_handler = 0;
+// The first fatal signal handled, which the process dies from. Set once.
+static int g_fatal_signal = 0;
+// The thread writing crash.txt.
+static pthread_t g_record_owner = NULL;
+static volatile sig_atomic_t g_interruptions = 0;
 // Reserved by atomic add so the reader thread and the crash handler can both append without a lock.
 static size_t g_log_bytes = 0;
 static int g_marker_written = 0;
@@ -97,14 +108,17 @@ static void log_append(const char *bytes, size_t length) {
     }
 }
 
-/// Copies whatever is in the pipe into the log without blocking. The read end is non-blocking.
+/// Copies what is in the pipe into the log without blocking (the read end is non-blocking), at most `DRAIN_LIMIT` bytes:
+/// the crash handler must not keep up with a thread that goes on printing.
 static void drain_pipe(void) {
     char buffer[COPY_BUFFER_SIZE];
-    for (;;) {
-        ssize_t count = read(g_pipe_read, buffer, sizeof(buffer));
-        if (count > 0) { log_append(buffer, (size_t)count); continue; }
+    size_t left = DRAIN_LIMIT;
+    while (left > 0) {
+        ssize_t count = read(g_pipe_read, buffer, left < sizeof(buffer) ? left : sizeof(buffer));
         if (count < 0 && errno == EINTR) continue;
-        return;
+        if (count <= 0) return;
+        log_append(buffer, (size_t)count);
+        left -= (size_t)count;
     }
 }
 
@@ -122,6 +136,35 @@ static void *reader_main(void *unused) {
 }
 
 // MARK: - Crash records
+
+/// Makes the calling thread the only one writing crash.txt. While another thread is writing, waits up to
+/// `RECORD_WAIT_MS` for it. Returns 1 when crash.txt is this thread's, 0 when the wait ran out. Async-signal-safe.
+static int claim_record(void) {
+    pthread_t self = pthread_self();
+    for (int waited = 0; waited < RECORD_WAIT_MS; waited += RECORD_POLL_MS) {
+        pthread_t owner = NULL;
+        if (__atomic_compare_exchange_n(&g_record_owner, &owner, self, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) return 1;
+        if (owner == self) return 1;
+        poll(NULL, 0, RECORD_POLL_MS);
+    }
+    return 0;
+}
+
+static void release_record(void) {
+    pthread_t owner = pthread_self();
+    __atomic_compare_exchange_n(&g_record_owner, &owner, NULL, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
+}
+
+/// Raises `sig` with its default action, which ends the process: at once with SIG_UNBLOCK (this thread may have it
+/// blocked), or with SIG_BLOCK when the handler returns.
+static void die_from(int sig, int how) {
+    sigset_t mask;
+    sigemptyset(&mask);
+    sigaddset(&mask, sig);
+    signal(sig, SIG_DFL);
+    sigprocmask(how, &mask, NULL);
+    raise(sig);
+}
 
 static void write_frames_and_end(int fd, void *const *frames, int count) {
     write_string(fd, "frames\n");
@@ -169,12 +212,17 @@ static int merge_frames(void *context, void *const *walked, int walked_count, vo
 }
 
 static void fatal_handler(int sig, siginfo_t *info, void *context) {
-    if (g_in_handler) {
-        signal(sig, SIG_DFL);
-        raise(sig);
+    // The first thread here never releases the record. The process dies once it is written, while the others wait.
+    int is_owner = claim_record();
+    int first = 0;
+    if (!__atomic_compare_exchange_n(&g_fatal_signal, &first, sig, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) {
+        // On the thread writing the record, this is either a signal sent to the whole process (`raise` on a dispatch
+        // worker does that), which mustn't stop the record, or a fault in this handler, which happens again each time it
+        // returns until the limit is reached.
+        if (is_owner && g_interruptions++ < MAX_INTERRUPTIONS) return;
+        die_from(first, SIG_UNBLOCK);
         return;
     }
-    g_in_handler = 1;
     drain_pipe();
     void *walked[OSW_CAPTURE_MAX_FRAMES];
     int walked_count = backtrace(walked, OSW_CAPTURE_MAX_FRAMES);
@@ -189,8 +237,8 @@ static void fatal_handler(int sig, siginfo_t *info, void *context) {
     write_unsigned(fd, (unsigned long long)(uintptr_t)(info ? info->si_addr : NULL), 16);
     write_string(fd, "\n");
     write_frames_and_end(fd, frames, count);
-    signal(sig, SIG_DFL);
-    raise(sig);
+    // After the return, so that the system's own crash report shows the crash and not this handler.
+    die_from(sig, SIG_BLOCK);
 }
 
 // One record line's value: backslash, newline and carriage return escaped, so a value can never end its line.
@@ -206,6 +254,7 @@ static void write_escaped(int fd, const char *text) {
 void osw_capture_record_exception(const char *name, const char *reason, const char *const *frames, int frame_count) {
     if (g_crash_fd < 0) return;
     drain_pipe();
+    claim_record();
     write_string(g_crash_fd, "osw-crash 1\nkind exception\nname ");
     write_escaped(g_crash_fd, name ? name : "NSException");
     write_string(g_crash_fd, "\nreason ");
@@ -218,6 +267,7 @@ void osw_capture_record_exception(const char *name, const char *reason, const ch
         write_string(g_crash_fd, "\n");
     }
     write_string(g_crash_fd, "end\n");
+    release_record();
 }
 
 // MARK: - Install
@@ -241,6 +291,8 @@ static int make_directories(const char *path) {
     return (mkdir(buffer, 0755) != 0 && errno != EEXIST) ? -1 : 0;
 }
 
+// The signal stack covers only the calling thread. pthread_introspection_hook_install would reach every new thread, but
+// <pthread/introspection.h> says not to rely on it in shipping code, and this ships inside apps.
 static int install_handlers(void) {
     void *stack = malloc(ALT_STACK_SIZE);
     if (!stack) return -1;
@@ -249,7 +301,9 @@ static int install_handlers(void) {
     struct sigaction action;
     memset(&action, 0, sizeof(action));
     action.sa_sigaction = fatal_handler;
-    action.sa_flags = SA_SIGINFO | SA_ONSTACK;
+    // SA_NODEFER: without it a signal stays blocked in its own handler, and a fault there that raises the same signal
+    // runs again forever. A stack overflow on a thread with no signal stack can leave the handler too little to finish.
+    action.sa_flags = SA_SIGINFO | SA_ONSTACK | SA_NODEFER;
     sigemptyset(&action.sa_mask);
     for (int i = 0; i < FATAL_SIGNAL_COUNT; i++) {
         if (sigaction(kFatalSignals[i], &action, NULL) != 0) return -1;
@@ -257,19 +311,37 @@ static int install_handlers(void) {
     return 0;
 }
 
+/// Closes the files of an install that failed before the output was redirected into them.
+static int close_files_and_fail(void) {
+    if (g_log_fd >= 0) close(g_log_fd);
+    if (g_crash_fd >= 0) close(g_crash_fd);
+    g_log_fd = g_crash_fd = -1;
+    return -1;
+}
+
 int osw_capture_install(const char *dir) {
     if (g_installed || !dir) return -1;
     if (make_directories(dir) != 0) return -1;
     g_log_fd = open_append(dir, "output.log");
     g_crash_fd = open_append(dir, "crash.txt");
-    if (g_log_fd < 0 || g_crash_fd < 0) return -1;
+    if (g_log_fd < 0 || g_crash_fd < 0) return close_files_and_fail();
 
     int fds[2];
-    if (pipe(fds) != 0) return -1;
+    if (pipe(fds) != 0) return close_files_and_fail();
     fcntl(fds[0], F_SETFD, FD_CLOEXEC);
     fcntl(fds[1], F_SETFD, FD_CLOEXEC);
     fcntl(fds[0], F_SETFL, fcntl(fds[0], F_GETFL) | O_NONBLOCK);
     g_pipe_read = fds[0];
+
+    // Before the redirect: with no reader, the app would block on its output once the pipe is full.
+    pthread_t reader;
+    if (pthread_create(&reader, NULL, reader_main, NULL) != 0) {
+        g_pipe_read = -1;
+        close(fds[0]);
+        close(fds[1]);
+        return close_files_and_fail();
+    }
+    pthread_detach(reader);
 
     fflush(stdout);
     fflush(stderr);
@@ -280,9 +352,6 @@ int osw_capture_install(const char *dir) {
     void *warmup[4];
     backtrace(warmup, 4);
 
-    pthread_t reader;
-    if (pthread_create(&reader, NULL, reader_main, NULL) != 0) return -1;
-    pthread_detach(reader);
     atexit(drain_pipe);
     if (install_handlers() != 0) return -1;
     g_installed = 1;
