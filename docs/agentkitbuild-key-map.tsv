@@ -13,6 +13,9 @@ This version of Appwright can't download that SDK.	This version of %@ can't down
 This version of Appwright can't use the iOS %@ SDK.	This version of %@ can't use the iOS %@ SDK.	1	1>2	parameterized
 Update Appwright	Update %@	1		parameterized
 this build of Appwright is missing its linker runtime (%@)	this build of %@ is missing its linker runtime (%@)	1	1>2	parameterized
+No custom endpoint is set up. Add one in Settings → Providers.	No custom endpoint is set up. Add one in Settings.			reworded
+The custom endpoint's URL isn't allowed. Fix it in Settings → Providers.	The custom endpoint's URL isn't allowed. Fix it in Settings.			reworded
+This project uses the iOS %@ SDK, which isn't installed. Download it, or switch the project's SDK in Build Settings.	This project uses the iOS %@ SDK, which isn't installed. Download it, or switch the project to another SDK.			reworded
 An SDK per project				stays
 Appwright's runtime extension is missing. Use an installer or signer that keeps app extensions, then reinstall Appwright. Appwright can't run inside LiveContainer.				stays
 Each project keeps its SDK. Change it in the project's Build Settings.				stays

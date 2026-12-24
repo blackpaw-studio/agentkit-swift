@@ -138,7 +138,8 @@ public final class AgentChat {
     /// editor there); if it throws, the send aborts with that error and nothing changes.
     /// `persist` defaults to an atomic write of `agent/thread.json`.
     /// `prefix` replaces the default prompt prefix wholesale; the tools it offers the model are not filtered by `policy:`,
-    /// so a caller passing both should build the closure with that same `policy:` (`AgentPrefix.current(webSearch:prompt:policy:)`).
+    /// and it names whichever app it was built for, so build the closure with that same `policy:` and `identity:`
+    /// (`AgentPrefix.current(webSearch:prompt:policy:identity:)`).
     /// With `policy.refusesUnoffered`, a call to a prefix tool the policy doesn't offer is still refused.
     public init(store: ProjectStore, projectID: UUID, builder: any AgentBuilding,
                 isKnownSymbol: @escaping @Sendable (String) -> Bool,
@@ -160,7 +161,7 @@ public final class AgentChat {
         self.attachmentExpander = AttachmentExpander(store: store.attachmentStore(for: projectID), reencoder: imageReencoder)
         self.web = web
         self.packages = packages
-        let base = prefix ?? { AgentPrefix.current(webSearch: false, prompt: prompt, policy: policy) }
+        let base = prefix ?? { AgentPrefix.current(webSearch: false, prompt: prompt, policy: policy, identity: identity) }
         let rootFiles = store.rootFiles
         self.currentPrefix = { base().mentioning(rootFiles: rootFiles) }
         self.runApp = runApp; self.reference = reference; self.foregroundGate = foregroundGate; self.assets = assets

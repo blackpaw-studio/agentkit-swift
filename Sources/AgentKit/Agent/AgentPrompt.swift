@@ -6,6 +6,9 @@ public enum AgentPrompt {
         /// `major.minor`; nil when the caller doesn't know it, in which case the prompt says so instead of guessing.
         public let minOS: String?
         public let settings: BuildSettings
+        /// What the default prompt calls the app. `AgentPrefix.current` sets it, so a prompt that wraps the default one
+        /// gets the right name without asking for it.
+        private(set) var appName = AgentIdentity().appName
 
         public init(minOS: String?, settings: BuildSettings = .default) {
             self.minOS = minOS
@@ -14,6 +17,12 @@ public enum AgentPrompt {
 
         /// No resolved target and default settings.
         public static let unspecified = BuildContext(minOS: nil)
+
+        func naming(_ appName: String) -> BuildContext {
+            var copy = self
+            copy.appName = appName
+            return copy
+        }
     }
 
     /// Fixes the target the agent writes for. The compiler runs on the device, so the tools are local.
@@ -49,7 +58,7 @@ public enum AgentPrompt {
     - Apps may use the network with URLSession (and WebSocket), but only for domains the user has approved with request_network_access. Request each domain before writing code that calls it, and skip the request for a domain listed under "Approved domains". Prefer HTTPS (plain HTTP works only for local network addresses). Handle offline and errors gracefully. Never hard-code secrets: ask the user to type credentials into the app at run time, and let the app store them in its own Keychain or UserDefaults.
     - Apple frameworks beyond SwiftUI that you can import: \(GuestFrameworks.promptList).
     - \(GuestFrameworks.capabilityNote)
-    - \(GuestFrameworks.notificationsNote)
+    - \(GuestFrameworks.notificationsNote(appName: build.appName))
     - Not available, so don't try them: \(GuestFrameworks.unavailable).
 
     Tools:

@@ -2,7 +2,8 @@ import Foundation
 
 public enum PackagesResolvedError: Error, Equatable, Sendable, AudienceDescribing {
     case damaged
-    case newerVersion(Int)
+    /// Written by a later version of `appName`, in a format this one can't read.
+    case newerVersion(Int, appName: String = AgentIdentity().appName)
 
     public var message: String { description(for: .user) }
 
@@ -10,8 +11,8 @@ public enum PackagesResolvedError: Error, Equatable, Sendable, AudienceDescribin
         let text = switch self {
         case .damaged:
             LocalizedStringResource("Packages.resolved is damaged. Remove the packages and add them again.", bundle: .module)
-        case .newerVersion(let v):
-            LocalizedStringResource("Packages.resolved is from a newer Appwright (format \(String(v))).", bundle: .module)
+        case .newerVersion(let v, let appName):
+            LocalizedStringResource("Packages.resolved is from a newer \(appName) (format \(String(v))).", bundle: .module)
         }
         return text.string(for: audience)
     }
@@ -107,13 +108,14 @@ public struct PackagesResolved: Codable, Equatable, Sendable {
 
     // MARK: Files
 
-    public static func load(from projectDirectory: URL) throws -> PackagesResolved {
+    /// Its error names `identity`'s app.
+    public static func load(from projectDirectory: URL, identity: AgentIdentity = AgentIdentity()) throws -> PackagesResolved {
         let url = projectDirectory.appendingPathComponent(fileName)
         guard FileManager.default.fileExists(atPath: url.path) else { return PackagesResolved() }
         guard let data = try? Data(contentsOf: url) else { throw PackagesResolvedError.damaged }
         struct Header: Decodable { let version: Int }
         guard let header = try? JSONDecoder().decode(Header.self, from: data) else { throw PackagesResolvedError.damaged }
-        guard header.version <= currentVersion else { throw PackagesResolvedError.newerVersion(header.version) }
+        guard header.version <= currentVersion else { throw PackagesResolvedError.newerVersion(header.version, appName: identity.appName) }
         guard let file = try? JSONDecoder().decode(PackagesResolved.self, from: data) else { throw PackagesResolvedError.damaged }
         return file
     }

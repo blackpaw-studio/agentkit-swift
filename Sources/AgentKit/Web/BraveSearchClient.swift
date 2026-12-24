@@ -41,7 +41,7 @@ public struct BraveSearchClient: WebSearching, CustomStringConvertible, CustomDe
     static let maxSnippetCharacters = 200
     static let maxTitleCharacters = 150
     static let tokenHeader = "X-Subscription-Token"
-    private static let settingsHint = "Settings → Agent → Web search"
+    private static let settingsHint = "Settings"
     static let noKeyMessage = "Web search isn't set up: there is no Brave Search key. The user can add one in \(settingsHint)."
 
     private let transport: any HTTPTransport

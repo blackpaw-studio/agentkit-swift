@@ -34,8 +34,8 @@ private struct TranslatedError: AudienceDescribing {
     func personIsSpokenToDirectly() {
         let message = BuildSetupMessage.projectSDKMissing("27.3")
 
-        #expect(message.user == "This project uses the iOS 27.3 SDK, which isn't installed. Download it, or switch the project's SDK in Build Settings.")
-        #expect(message.model == "This project uses the iOS 27.3 SDK, which isn't installed. Ask the user to download it or switch the project's SDK in Build Settings.")
+        #expect(message.user == "This project uses the iOS 27.3 SDK, which isn't installed. Download it, or switch the project to another SDK.")
+        #expect(message.model == "This project uses the iOS 27.3 SDK, which isn't installed. Ask the user to download it or switch the project to another SDK.")
     }
 
     @Test("A translation never reaches the model")

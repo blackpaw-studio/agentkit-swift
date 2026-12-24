@@ -31,7 +31,8 @@ docs/agentkitbuild-moved-files.tsv has these columns, separated by tabs:
 A `stays` file's types and tests aren't expected here. For a file that only partly stays, add a row `old_path::Name`
 with status stays and no synced_sha, naming a type, a suite or `Suite.test`.
 
-The key map has old_key, new_key, app_arg, arg_map and status. A row with status `stays` keeps its key in the app.
+The key map has old_key, new_key, app_arg, arg_map and status. A row with status `stays` keeps its key in the app. One
+with status `reworded` says something else now, so its old translation doesn't fit.
 In a key, write a newline as \\n, a tab as \\t and a backslash as \\\\.
 
 Limits:

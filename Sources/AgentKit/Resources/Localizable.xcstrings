@@ -1028,7 +1028,16 @@
     "Packages can't be changed here." : {},
     "Packages depend on each other in a cycle (%@)." : {},
     "Packages.resolved is damaged. Remove the packages and add them again." : {},
-    "Packages.resolved is from a newer Appwright (format %@)." : {},
+    "Packages.resolved is from a newer %@ (format %@)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Packages.resolved is from a newer %1$@ (format %2$@)."
+          }
+        }
+      }
+    },
     "Paste a new %@" : {},
     "Paste a new key" : {},
     "Paste a new token" : {},

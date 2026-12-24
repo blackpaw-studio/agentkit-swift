@@ -12,8 +12,8 @@ public enum BuildSetupMessage {
     /// The project is pinned to an SDK that isn't installed. The agent is told to ask; the person is told what to do.
     public static func projectSDKMissing(_ version: String) -> BuildMessage {
         BuildMessage(
-            user: LocalizedStringResource("This project uses the iOS \(version) SDK, which isn't installed. Download it, or switch the project's SDK in Build Settings.",
+            user: LocalizedStringResource("This project uses the iOS \(version) SDK, which isn't installed. Download it, or switch the project to another SDK.",
                                           bundle: .module).string(for: .user),
-            model: "This project uses the iOS \(version) SDK, which isn't installed. Ask the user to download it or switch the project's SDK in Build Settings.")
+            model: "This project uses the iOS \(version) SDK, which isn't installed. Ask the user to download it or switch the project to another SDK.")
     }
 }

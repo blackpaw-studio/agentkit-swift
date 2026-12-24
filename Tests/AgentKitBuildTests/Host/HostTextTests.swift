@@ -73,6 +73,21 @@ import Testing
         #expect(found == [], "take a BuildHost and use its appName")
     }
 
+    /// Each app lays out its own settings, so text may say "Settings" but no path to a screen in it.
+    @Test(arguments: ["AgentKit", "AgentKitUI", "AgentKitBuild"])
+    func theSourceDescribesNoAppsScreens(target: String) throws {
+        let screen = try Regex(#"Settings (→|>|›)|Build Settings|Signing & Runtime"#)
+        let root = Self.sources.deletingLastPathComponent().appendingPathComponent(target)
+        let files = try #require(FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil))
+            .compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
+        #expect(files.count > 10, "the sources weren't found")
+        let found = try files.flatMap { file in
+            try String(contentsOf: file, encoding: .utf8).components(separatedBy: "\n").filter { Self.withoutComment($0).contains(screen) }
+                .map { "\(file.lastPathComponent): \($0)" }
+        }
+        #expect(found == [])
+    }
+
     @Test func theCatalogNamesNoApp() throws {
         let catalog = try String(contentsOf: Self.sources.appendingPathComponent("Resources/Localizable.xcstrings"), encoding: .utf8)
         #expect(!catalog.localizedCaseInsensitiveContains("appwright"))

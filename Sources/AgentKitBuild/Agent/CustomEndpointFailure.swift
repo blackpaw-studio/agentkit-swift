@@ -9,8 +9,8 @@ public enum CustomEndpointFailure: AudienceDescribing {
 
     public func description(for audience: TextAudience) -> String {
         let reason: LocalizedStringResource = switch self {
-        case .notSetUp: LocalizedStringResource("No custom endpoint is set up. Add one in Settings → Providers.", bundle: .module)
-        case .notAllowed: LocalizedStringResource("The custom endpoint's URL isn't allowed. Fix it in Settings → Providers.", bundle: .module)
+        case .notSetUp: LocalizedStringResource("No custom endpoint is set up. Add one in Settings.", bundle: .module)
+        case .notAllowed: LocalizedStringResource("The custom endpoint's URL isn't allowed. Fix it in Settings.", bundle: .module)
         }
         return AgentError.invalidResponse(reason.string(for: audience)).description(for: audience)
     }

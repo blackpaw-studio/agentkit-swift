@@ -7,7 +7,15 @@
 - `AgentKitBuild`, a library product: what an app that builds and runs apps on the device needs around its compiler. It came from the `EditRunKit` package that two apps each had a copy of.
 - `AgentKitGuestCapture`, a library product: C code that records a built app's output, crashes and hangs.
 - `AgentUnrunnableBuild`, for a build that compiled but could not be loaded. The run then reads "Couldn't Load" instead of blaming the compiler.
-- `EvalRunner` takes `prompt:`.
+- `EvalRunner` takes `prompt:` and `identity:`.
+
+### Changed
+
+- The default prompt, the `add_package` tool and the error for a newer `Packages.resolved` name the app in `AgentIdentity` instead of always saying Appwright. `AgentChat` uses its own `identity:`. `AgentPrefix.current`, `AgentTools.specs`, `PackageSetup`, `PackageManager`, `PackagesResolved.load(from:)` and `URLSessionDocsFetcher` now take one too: pass yours. Without it they say Appwright, as before. A chat keeps the prompt it started with.
+- Requests for Apple's documentation send `AgentIdentity.webUserAgent`. `URLSessionDocsFetcher.userAgent` is gone.
+- `GuestFrameworks.notificationsNote` is `notificationsNote(appName:)`.
+- `PackagesResolvedError.newerVersion(_:)` is `newerVersion(_:appName:)`.
+- Text about a missing SDK, missing test support, the custom endpoint and the web search key no longer describes one app's settings screens.
 
 ### Fixed
 

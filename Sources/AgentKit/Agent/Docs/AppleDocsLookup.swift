@@ -59,12 +59,11 @@ public struct AppleDocsLookup: Sendable {
     }
 }
 
-/// Real fetcher: private ephemeral session (no URL cache, cookies or credentials), 10 s timeout, generic User-Agent,
+/// Real fetcher: private ephemeral session (no URL cache, cookies or credentials), 10 s timeout, the app's own User-Agent,
 /// redirects only to https developer.apple.com, body streamed and abandoned past `AppleDocsLookup.maxResponseBytes`.
 /// The session retains its delegate until invalidated, so the delegate is a separate object and `deinit` invalidates.
 public final class URLSessionDocsFetcher: DocsFetching, @unchecked Sendable {
     public static let timeout: TimeInterval = 10
-    public static let userAgent = "EditRun-Docs/1"
 
     public static func makeConfiguration() -> URLSessionConfiguration {
         let configuration = URLSessionTransport.makeConfiguration()
@@ -86,16 +85,23 @@ public final class URLSessionDocsFetcher: DocsFetching, @unchecked Sendable {
     }
 
     private let session: URLSession
+    private let userAgent: String
 
-    public init() {
-        session = URLSession(configuration: Self.makeConfiguration(), delegate: RedirectGuard(), delegateQueue: nil)
+    public convenience init(identity: AgentIdentity = AgentIdentity()) { self.init(identity: identity, configure: { _ in }) }
+
+    /// `configure` adjusts the session configuration (tests install a stub protocol).
+    init(identity: AgentIdentity, configure: (URLSessionConfiguration) -> Void) {
+        let configuration = Self.makeConfiguration()
+        configure(configuration)
+        userAgent = identity.webUserAgent
+        session = URLSession(configuration: configuration, delegate: RedirectGuard(), delegateQueue: nil)
     }
 
     deinit { session.finishTasksAndInvalidate() }
 
     public func fetch(_ url: URL) async throws -> (status: Int, data: Data) {
         var request = URLRequest(url: url, timeoutInterval: Self.timeout)
-        request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
+        request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         let (bytes, response) = try await session.bytes(for: request)
         guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }

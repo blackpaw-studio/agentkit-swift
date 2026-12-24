@@ -588,7 +588,7 @@
     "No branch, tag or commit named “%@” in this repo." : {
 
     },
-    "No custom endpoint is set up. Add one in Settings → Providers." : {
+    "No custom endpoint is set up. Add one in Settings." : {
 
     },
     "No previews" : {
@@ -792,7 +792,7 @@
     "The certificate the store sent is not valid base64." : {
 
     },
-    "The custom endpoint's URL isn't allowed. Fix it in Settings → Providers." : {
+    "The custom endpoint's URL isn't allowed. Fix it in Settings." : {
 
     },
     "The download didn't start" : {
@@ -980,7 +980,7 @@
     "This project uses the iOS %@ SDK" : {
 
     },
-    "This project uses the iOS %@ SDK, which isn't installed. Download it, or switch the project's SDK in Build Settings." : {
+    "This project uses the iOS %@ SDK, which isn't installed. Download it, or switch the project to another SDK." : {
 
     },
     "This version of %@ can't download that SDK." : {
