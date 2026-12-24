@@ -123,7 +123,10 @@ public enum AgentTools {
         "additionalProperties": .bool(false),
     ])
 
-    static let definitions: [Definition] = [
+    /// The table with the default app's name in it, for everything but the text a model is sent.
+    static let definitions = definitions(appName: AgentIdentity().appName)
+
+    static func definitions(appName: String) -> [Definition] { [
         Definition(name: "list_files",
                    description: "List the project's Swift files, in order.",
                    parameters: []),
@@ -183,7 +186,7 @@ public enum AgentTools {
                    parameters: [Parameter("attachment", "The attachment's file name, as shown under Attachments by list_files or in the user's message."),
                                 Parameter("as", "A different asset path for the copy (it may include folders, such as Images/logo.png), with the same kind of extension. Defaults to the attachment's name.", isRequired: false)]),
         Definition(name: addPackageName,
-                   description: "Add a Swift package from GitHub to the app: Appwright downloads it, resolves what it needs and checks that it can be built here, then you can import it. Only pure-Swift packages work; C, C++ and Objective-C code, resources, binary targets, macros and plugins are refused with the reason. Returns the package's name, version, license and the import line. \(maxPackageAdds) calls per request.",
+                   description: "Add a Swift package from GitHub to the app: \(appName) downloads it, resolves what it needs and checks that it can be built here, then you can import it. Only pure-Swift packages work; C, C++ and Objective-C code, resources, binary targets, macros and plugins are refused with the reason. Returns the package's name, version, license and the import line. \(maxPackageAdds) calls per request.",
                    parameters: [Parameter("url", "The package's GitHub URL, https://github.com/<owner>/<repo>."),
                                 Parameter("version", "1.2.3 for exactly that release, from: 1.2.0 for that or a newer release of the same major version, or a range such as 1.0.0..<2.0.0. Defaults to the newest release.", isRequired: false)]),
         Definition(name: removePackageName,
@@ -210,7 +213,7 @@ public enum AgentTools {
         Definition(name: testName,
                    description: "Build the app with its Tests/ files and run the tests (Swift Testing: import Testing, @Test, #expect). Returns how many passed and failed, then each failure with its test, Tests/<file>:line and the expectation with its values. Needs no build first and doesn't change the app's last build. Tests stop after 30 s.",
                    parameters: [Parameter("filter", "Run only tests whose name contains this text, such as a test function or suite name. 1 to \(maxTestFilterLength) characters. Default: all tests.", isRequired: false)]),
-    ]
+    ] }
 
     static let grepFilesName = "grep_files"
     static let testName = "test"
@@ -270,8 +273,9 @@ public enum AgentTools {
 
     /// `web_search` is offered only when a key exists. read_page needs none.
     /// `build` and `run` are left out when `buildAvailable` is false: without the iOS SDK nothing can compile.
-    public static func specs(webSearch: Bool, buildAvailable: Bool = true) -> [ToolSpec] {
-        definitions
+    /// The descriptions name `identity`'s app.
+    public static func specs(webSearch: Bool, buildAvailable: Bool = true, identity: AgentIdentity = AgentIdentity()) -> [ToolSpec] {
+        definitions(appName: identity.appName)
             .filter { webSearch || $0.name != webSearchName }
             .filter { buildAvailable || !buildToolNames.contains($0.name) }
             .map(spec(for:)) + [AskUser.spec, RequestNetworkAccess.spec]
@@ -441,7 +445,7 @@ public enum ToolValidator {
             return .success(.renameApp(name: cleaned))
         case AgentTools.setBuildSettingName:
             if isSDKKey(strings["key"]!) {
-                return .failure(ToolInputError("The iOS SDK can't be changed by the agent. Ask the user to change it in Build Settings; it may need a download they approve."))
+                return .failure(ToolInputError("The iOS SDK can't be changed by the agent. Ask the user to change it in the project's settings; it may need a download they approve."))
             }
             guard let key = BuildSettings.Key(rawValue: strings["key"]!) else {
                 return .failure(ToolInputError("\"\(strings["key"]!)\" is not a build setting. Use one of: "

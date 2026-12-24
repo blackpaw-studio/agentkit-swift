@@ -9,7 +9,7 @@ import AgentKit
     }
     private func digest(_ store: ProjectStore, _ project: Project, sources: [URL]? = nil,
                         pins: [PackagesResolved.Pin]? = nil) throws -> String {
-        try InputsDigest.compute(store.buildInputs(for: store.load(project.id), sources: sources, pins: pins))
+        try InputsDigest.compute(store.buildInputs(for: store.load(project.id), host: .appwright, sources: sources, pins: pins))
     }
     private func writeAsset(_ store: ProjectStore, _ project: Project, _ name: String, _ text: String) throws {
         try store.assetStore(for: project.id).write(name: name, data: Data(text.utf8))
@@ -94,11 +94,11 @@ import AgentKit
     @Test func theDigestUsesTheInfoPlistTheBuildRead() throws {
         let store = makeStore()
         let project = try store.create(name: "App")
-        let built = try InputsDigest.compute(store.buildInputs(for: project, infoPlist: .built(nil)))
+        let built = try InputsDigest.compute(store.buildInputs(for: project, host: .appwright, infoPlist: .built(nil)))
         #expect(built == (try digest(store, project)))
         try store.writeRootFile(.infoPlist, Data("late".utf8), in: project.id)
-        #expect(try InputsDigest.compute(store.buildInputs(for: project, infoPlist: .built(nil))) == built)
-        #expect(try InputsDigest.compute(store.buildInputs(for: project, infoPlist: .built(Data("late".utf8)))) == digest(store, project))
+        #expect(try InputsDigest.compute(store.buildInputs(for: project, host: .appwright, infoPlist: .built(nil))) == built)
+        #expect(try InputsDigest.compute(store.buildInputs(for: project, host: .appwright, infoPlist: .built(Data("late".utf8)))) == digest(store, project))
         #expect(try digest(store, project) != built)
     }
 
@@ -110,11 +110,20 @@ import AgentKit
                                       pins: [.init(url: "u", tag: "1.1.0", commit: "c2")])
         try onDisk.save(to: store.directory(project.id))  // a package update that landed mid-build
 
-        let live = try store.buildInputs(for: project)
+        let live = try store.buildInputs(for: project, host: .appwright)
         let stamped = try digest(store, project, pins: [used])
         let expected = try InputsDigest.compute(BuildInputs(bundleID: live.bundleID, settings: live.settings,
                                                             sources: live.sources, assets: live.assets, pins: [used]))
         #expect(stamped == expected)
         #expect(stamped != (try digest(store, project)), "the live read sees the newer pins, so a later inspection reads as changed")
+    }
+
+    @Test func aPackageListFromANewerVersionNamesTheHost() throws {
+        let store = makeStore()
+        let project = try store.create(name: "App")
+        try Data(#"{"version":9}"#.utf8).write(to: store.directory(project.id).appendingPathComponent(PackagesResolved.fileName))
+        #expect(throws: PackagesResolvedError.newerVersion(9, appName: "Other")) {
+            _ = try store.buildInputs(for: project, host: .make(appName: "Other"))
+        }
     }
 }

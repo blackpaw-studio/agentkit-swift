@@ -53,9 +53,15 @@ struct AgentChatFiles {
 
 extension AgentThread {
     /// Makes `files` what the next request's changes are measured from; nil (they couldn't be read) keeps the last ones.
-    mutating func setBaseline(_ files: AgentChatFiles?) {
+    /// A file `isKept` picks, there or not, stays measured from the last one, so what the user did to it is still told of.
+    mutating func setBaseline(_ files: AgentChatFiles?, keeping isKept: (String) -> Bool = { _ in false }) {
         guard let files else { return }
-        baselineHashes = files.hashes
-        testBaselineHashes = files.testHashes
+        baselineHashes = Self.baseline(files.hashes, keeping: isKept, of: baselineHashes)
+        testBaselineHashes = Self.baseline(files.testHashes, keeping: isKept, of: testBaselineHashes)
+    }
+
+    private static func baseline(_ now: [String: String], keeping isKept: (String) -> Bool, of last: [String: String]?) -> [String: String] {
+        guard let last else { return now }
+        return now.filter { !isKept($0.key) }.merging(last.filter { isKept($0.key) }) { now, _ in now }
     }
 }

@@ -17,11 +17,13 @@ public enum GuestFrameworks {
         "CoreBluetooth": "Bluetooth Low Energy only, in the foreground only; classic Bluetooth accessories aren't covered",
     ]
 
-    /// How local notifications behave (P-12): inside Appwright the host schedules them; an exported app uses the real API.
-    public static let notificationsNote =
+    /// How local notifications behave: inside the host, `appName`, the host schedules them; an exported app uses the
+    /// real API.
+    public static func notificationsNote(appName: String) -> String {
         "Local notifications work: request authorization, then schedule with time-interval or calendar triggers. "
-        + "No custom sounds, attachments, actions or location triggers. Inside Appwright, tapping a notification reopens the app. "
-        + "In an exported app, set a UNUserNotificationCenterDelegate if the app must handle taps itself."
+            + "No custom sounds, attachments, actions or location triggers. Inside \(appName), tapping a notification reopens the app. "
+            + "In an exported app, set a UNUserNotificationCenterDelegate if the app must handle taps itself."
+    }
 
     /// `available` as the prompt lists it: "AVFoundation, ..., CoreML (no bundled models), ...".
     static var promptList: String {
@@ -39,7 +41,7 @@ public enum GuestFrameworks {
         "CoreBluetooth": "Bluetooth",
     ]
 
-    /// Capabilities that need an entitlement or a process Appwright can't provide; importing them fails or does nothing.
+    /// Capabilities that need an entitlement or a process the host can't provide; importing them fails or does nothing.
     public static let unavailable =
         "push notifications, iCloud and CloudKit, HealthKit, HomeKit, Siri and App Intents, Apple Pay, NFC, App Groups, "
         + "LocalAuthentication (Face ID), Photos (direct photo library access; use PhotosPicker), "

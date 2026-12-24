@@ -100,6 +100,10 @@ public final class SDKSetupModel {
     private var isRefetching = false
     /// Resume was tapped while the pause was still unwinding.
     private var isResumeQueued = false
+    /// A cancel is stopping the download and deleting what it fetched. It settles the row when it is done.
+    private var isCancelling = false
+    /// A start was asked for during a cancel. It waits, or the cancel would delete the new download's files.
+    private var isStartQueued = false
     /// Keeps the screen on while a download or import runs (the agent does the same while it works).
     private let setIdleTimerDisabled: (Bool) -> Void
     private var isKeptAwake = false
@@ -138,12 +142,12 @@ public final class SDKSetupModel {
         }
     }
 
-    /// Re-reads what's installed. The phase stays put while a download or import runs.
+    /// Re-reads what's installed. The phase stays put while a download or import runs, or a download waits for a cancel.
     public func refresh() {
         let status = locator.status(sdkName: pin.sdkName, version: pin.sdkVersion)
         if case .installed = status { isOnDisk = true } else { isOnDisk = false }
         needsTesting = isOnDisk && isTestingMissing
-        guard work == nil else { return }
+        guard work == nil, !isStartQueued else { return }
         switch status {
         case let .installed(_, version, bytes): phase = .installed(version: version == SDKLocator.bundledVersion ? nil : version, bytes: bytes)
         case let .outdated(version): phase = .outdated(version: version)
@@ -153,13 +157,20 @@ public final class SDKSetupModel {
 
     private var isTestingMissing: Bool { testingPin.map { locator.testingDirectory(for: $0) == nil } == true }
 
+    /// Starts the download, or continues one that stopped. During a cancel it shows the new download at zero, and starts it
+    /// once the cancel is done.
     public func startDownload() {
-        guard work == nil else { return }
+        guard work == nil || isCancelling else { return }
         guard session.hasCookie else { requests.signIn(); return }
+        let total = sizes?.download ?? 0
+        guard !isCancelling else {
+            isStartQueued = true
+            phase = .downloading(completed: 0, total: total, isPaused: false)
+            return
+        }
         let installer = currentInstaller()
         isPausing = false
         let refetch = isRefetching
-        let total = sizes?.download ?? 0
         if case let .downloading(completed, known, _) = phase {
             phase = .downloading(completed: completed, total: max(known, total), isPaused: false)
         } else {
@@ -177,6 +188,12 @@ public final class SDKSetupModel {
 
     public func pause() {
         guard case let .downloading(completed, total, false) = phase else { return }
+        guard !isCancelling else {
+            // Nothing of the new download has started, so taking it back leaves what the cancel leaves.
+            isStartQueued = false
+            phase = .downloading(completed: completed, total: total, isPaused: true)
+            return
+        }
         isPausing = true
         isResumeQueued = false
         phase = .downloading(completed: completed, total: total, isPaused: true)
@@ -191,8 +208,11 @@ public final class SDKSetupModel {
         phase = .downloading(completed: completed, total: total, isPaused: false)
     }
 
-    /// Stops the download and deletes what it fetched.
+    /// Stops the download and deletes what it fetched. A download asked for before that is done starts after it.
     public func cancel() {
+        isStartQueued = false
+        guard !isCancelling else { return }
+        isCancelling = true
         isResumeQueued = false
         isPausing = false
         isRefetching = false
@@ -202,10 +222,18 @@ public final class SDKSetupModel {
             await installer?.pause()
             _ = await running?.value
             try? await installer?.cancel()
-            self?.detach()
-            self?.phase = .missing
-            self?.refresh()
+            self?.cancelled()
         }
+    }
+
+    private func cancelled() {
+        let startsAgain = isStartQueued
+        isCancelling = false
+        isStartQueued = false
+        detach()
+        phase = .missing
+        refresh()
+        if startsAgain { startDownload() }
     }
 
     public func delete() {
@@ -236,7 +264,7 @@ public final class SDKSetupModel {
 
     /// Re-downloads over the installed SDK; the old one stays until the new one is verified.
     public func redownload() {
-        guard work == nil else { return }
+        guard work == nil || isCancelling else { return }
         isRefetching = true
         startDownload()
     }
@@ -328,6 +356,7 @@ public final class SDKSetupModel {
     }
 
     private func show(_ update: SDKInstaller.Progress) {
+        guard !isCancelling else { return }  // it is about files that are being deleted
         switch phase {
         case .downloading(_, _, let isPaused):
             phase = .downloading(completed: update.completedBytes, total: update.totalBytes, isPaused: isPaused)
@@ -340,6 +369,7 @@ public final class SDKSetupModel {
 
     private func finished(_ error: SDKDownloadError?) {
         work = nil
+        guard !isCancelling else { return }
         let isResumeQueued = isResumeQueued
         self.isResumeQueued = false
         switch error {

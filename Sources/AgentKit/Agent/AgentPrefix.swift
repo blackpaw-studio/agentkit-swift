@@ -45,13 +45,15 @@ public struct AgentPrefix: Equatable, Sendable {
     /// What this build offers a new thread. Without the iOS SDK, `build` and `run` are left out and the prompt says why.
     /// `web_search` and its prompt lines are in only when `webSearch` is true, which
     /// the caller decides from whether a Brave key exists at the moment the chat starts.
-    /// The text comes from the app's `prompt`; the default is Appwright's. `policy` then removes the tools it doesn't offer;
-    /// which tools go out strict is decided on that list when a request is encoded, so a policy can't raise the count.
+    /// The text comes from the app's `prompt`; the default is Appwright's. The default text and the tools name
+    /// `identity`'s app. `policy` then removes the tools it doesn't offer; which tools go out strict is decided on that
+    /// list when a request is encoded, so a policy can't raise the count.
     public static func current(webSearch: Bool, buildAvailable: Bool = true,
                                build: AgentPrompt.BuildContext = .unspecified,
-                               prompt: AgentPromptConfig = AgentPromptConfig(), policy: ToolPolicy = .default) -> AgentPrefix {
-        AgentPrefix(system: prompt.system(webSearch, build) + (buildAvailable ? "" : prompt.buildUnavailableNote),
-                    tools: policy.tools(from: AgentTools.specs(webSearch: webSearch, buildAvailable: buildAvailable)),
+                               prompt: AgentPromptConfig = AgentPromptConfig(), policy: ToolPolicy = .default,
+                               identity: AgentIdentity = AgentIdentity()) -> AgentPrefix {
+        AgentPrefix(system: prompt.system(webSearch, build.naming(identity.appName)) + (buildAvailable ? "" : prompt.buildUnavailableNote),
+                    tools: policy.tools(from: AgentTools.specs(webSearch: webSearch, buildAvailable: buildAvailable, identity: identity)),
                     policy: policy, prompt: prompt)
     }
 }

@@ -55,10 +55,12 @@ public actor PackageManager {
     private let projectDirectory: URL
     private let source: any PackageSource
     private let store: PackageSourceStore
+    /// Whose name an error carries.
+    private let app: AgentIdentity
     private var isBusy = false
 
-    public init(projectDirectory: URL, source: any PackageSource, store: PackageSourceStore) {
-        self.projectDirectory = projectDirectory; self.source = source; self.store = store
+    public init(projectDirectory: URL, source: any PackageSource, store: PackageSourceStore, identity: AgentIdentity = AgentIdentity()) {
+        self.projectDirectory = projectDirectory; self.source = source; self.store = store; app = identity
     }
 
     /// Resolves `url` (and what it needs) and pins it. `version` is tool syntax (`1.2.3`, `from: 1.2.0`, …); nil takes the
@@ -80,7 +82,7 @@ public actor PackageManager {
                 }
                 requirement = .upToNextMajor(from: newest)
             }
-            let current = try PackagesResolved.load(from: projectDirectory)
+            let current = try PackagesResolved.load(from: projectDirectory, identity: app)
             let roots = try Self.roots(of: current, excluding: identity.canonicalURL)
                 + [PackageResolver.Root(identity: identity, requirement: requirement)]
             let updated = try await resolve(roots, into: current, progress: progress)
@@ -97,7 +99,7 @@ public actor PackageManager {
     /// update is in flight it is refused, because that operation would write the pins back with the package still in them.
     public func remove(name: String) async throws {
         try await exclusively {
-            let current = try PackagesResolved.load(from: projectDirectory)
+            let current = try PackagesResolved.load(from: projectDirectory, identity: app)
             let all = installed(in: current, imports: [])
             guard let match = all.first(where: { Self.matches($0, name) }) else {
                 throw PackageManagerError(localized: LocalizedStringResource("There's no package named \(name).", bundle: .module))
@@ -114,7 +116,7 @@ public actor PackageManager {
     @discardableResult
     public func update(progress: @escaping @Sendable (PackageProgress) -> Void = { _ in }) async throws -> [InstalledPackage] {
         try await exclusively {
-            let current = try PackagesResolved.load(from: projectDirectory)
+            let current = try PackagesResolved.load(from: projectDirectory, identity: app)
             guard !current.requirements.isEmpty else { return [] }
             progress(.resolving)
             let roots = try Self.roots(of: current, excluding: nil)
@@ -127,7 +129,7 @@ public actor PackageManager {
 
     /// Roots first, then what they pulled in. Reads only `Packages.resolved` and the source cache.
     public func list(imports: Set<String> = []) throws -> [InstalledPackage] {
-        installed(in: try Self.wrap { try PackagesResolved.load(from: projectDirectory) }, imports: imports)
+        installed(in: try Self.wrap { try PackagesResolved.load(from: projectDirectory, identity: app) }, imports: imports)
     }
 
     // MARK: Pieces

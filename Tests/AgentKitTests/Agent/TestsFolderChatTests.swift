@@ -70,6 +70,44 @@ private struct Rig {
         #expect(rig.read("Tests/AddedTests.swift") == "// user")
     }
 
+    @Test func undoLeavesASourceFileAloneWhenTheAgentMayNotChangeIt() async throws {
+        let rig = try await Rig(policy: ToolPolicy(readOnlyPathPrefixes: ["ContentView"]))
+        try rig.write("ContentView.swift", "// user")
+        #expect(try rig.chat.undo())
+        #expect(rig.read("ContentView.swift") == "// user")
+        #expect(rig.read("Tests/AgentTests.swift") == nil)
+    }
+
+    /// Undo says the files are back as they were, so the agent has to hear of the ones that aren't.
+    @Test func whatTheUserDidToASourceUndoLeftAloneIsStillReported() async throws {
+        let rig = try await Rig(policy: ToolPolicy(readOnlyPathPrefixes: ["ContentView", "App"]))
+        try rig.write("ContentView.swift", "// user")
+        try rig.write("ContentViewMore.swift", "// user")
+        try rig.store.delete(path: "App.swift", in: rig.project.id)
+        #expect(try rig.chat.undo())
+        #expect(try await rig.nextMessage()
+            .contains("\(changeNote) ContentView.swift, ContentViewMore.swift, App.swift (deleted)\n"))
+        #expect(try await !rig.nextMessage().contains(changeNote), "said once")
+    }
+
+    @Test func whatTheUserDidToTestsUndoLeftAloneIsStillReported() async throws {
+        let rig = try await Rig(written: "ContentView.swift", policy: ToolPolicy(readOnlyPathPrefixes: ["Tests/"]))
+        try rig.write("Tests/UserTests.swift", "// user")
+        #expect(try rig.chat.undo())
+        let message = try await rig.nextMessage()
+        #expect(message.contains("\(changeNote) Tests/UserTests.swift\n"))
+    }
+
+    /// Undo put the old file back itself, and the note about Undo covers that.
+    @Test func aProtectedSourceUndoBroughtBackIsNotReported() async throws {
+        let rig = try await Rig(policy: ToolPolicy(readOnlyPathPrefixes: ["ContentView"]))
+        let before = rig.read("ContentView.swift")
+        _ = try rig.store.renameFile(rig.project.id, from: "ContentView.swift", to: "Mine.swift")
+        #expect(try rig.chat.undo())
+        #expect(rig.read("ContentView.swift") == before)
+        #expect(try await !rig.nextMessage().contains(changeNote))
+    }
+
     @Test func aTestTheUserChangedAddedOrDeletedIsReportedAndTheAgentsOwnIsNot() async throws {
         let rig = try await Rig()
         #expect(try await !rig.nextMessage().contains(changeNote))

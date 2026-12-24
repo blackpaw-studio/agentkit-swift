@@ -79,6 +79,66 @@ private let hello = ScriptedBackend.Step.turn(AgentTurn(content: [.text("hi")], 
         #expect(String(decoding: body, as: UTF8.self) == "Other/2")
     }
 
+    @Test func appleDocsRequestsSendTheIdentitysUserAgent() async throws {
+        func sent(_ identity: AgentIdentity) async throws -> String {
+            let fetcher = URLSessionDocsFetcher(identity: identity, configure: { $0.protocolClasses = [UserAgentEchoProtocol.self] })
+            return String(decoding: try await fetcher.fetch(URL(string: "https://ua.test/x.json")!).data, as: UTF8.self)
+        }
+        #expect(try await sent(other) == "Other/2")
+        #expect(try await sent(AgentIdentity()) == AppwrightIdentityPins.webUserAgent)
+    }
+
+    /// The goldens hold the same text with Appwright's name.
+    @Test func thePromptAndToolsNameTheIdentitysApp() throws {
+        let prefix = AgentPrefix.current(webSearch: true, identity: other)
+        #expect(prefix.system.contains("Inside Other, tapping a notification reopens the app."))
+        #expect(prefix.tools.contains { $0.name == "add_package" && $0.description.contains("to the app: Other downloads it,") })
+        #expect(!prefix.system.contains("Appwright"))
+        #expect(prefix.tools.filter { $0.description.contains("Appwright") }.map(\.name) == [])
+    }
+
+    @Test func aPromptThatAddsToTheDefaultOneNamesTheIdentitysAppToo() {
+        let wrapped = AgentPromptConfig(system: { AgentPrompt.system(webSearch: $0, build: $1) + "\nMore." })
+        #expect(AgentPrefix.current(webSearch: false, prompt: wrapped, identity: other).system.contains("Inside Other,"))
+    }
+
+    @Test func aChatsRequestsNameTheIdentitysApp() async throws {
+        let (store, project) = try project()
+        let backend = ScriptedBackend([hello])
+        let chat = AgentChat(store: store, projectID: project.id, builder: StubBuilder(), isKnownSymbol: { _ in true },
+                             backend: { _ in backend }, identity: other)
+        _ = try await chat.send("hello", model: "claude-opus-5-5")
+        let request = try #require(backend.requests.first)
+        #expect(request.system.contains("Inside Other,"))
+        #expect(!(request.system + request.tools.map(\.description).joined()).contains("Appwright"))
+    }
+
+    @Test func anEvalsRequestsNameTheIdentitysApp() async throws {
+        let (store, _) = try project()
+        let backend = ScriptedBackend([hello])
+        await EvalRunner(prompts: ["a counter"], store: store, model: .opus, makeBackend: { _ in backend }, builder: StubBuilder(),
+                         isKnownSymbol: { _ in true }, identity: other, onRunFinished: { _, _, _ in nil }).run()
+        let request = try #require(backend.requests.first)
+        #expect(request.system.contains("Inside Other,"))
+        #expect(!(request.system + request.tools.map(\.description).joined()).contains("Appwright"))
+    }
+
+    @Test func aPackageListFromANewerVersionNamesTheIdentitysApp() async throws {
+        let (store, project) = try project()
+        let directory = store.directory(project.id)
+        try Data(#"{"version":9}"#.utf8).write(to: directory.appendingPathComponent(PackagesResolved.fileName))
+        struct NoSource: PackageSource {
+            func tags(of identity: PackageIdentity) async throws -> [PackageTag] { [] }
+            func archive(of identity: PackageIdentity, tag: PackageTag, to file: URL) async throws {}
+        }
+        func problem(_ identity: AgentIdentity) async -> String? {
+            let setup = PackageSetup(source: NoSource(), store: PackageSourceStore(root: directory.appendingPathComponent("cache")), identity: identity)
+            do { _ = try await setup.manager(projectDirectory: directory).list(); return nil } catch { return error.message(for: .model) }
+        }
+        #expect(await problem(other) == "Packages.resolved is from a newer Other (format 9).")
+        #expect(await problem(AgentIdentity()) == "Packages.resolved is from a newer Appwright (format 9).")
+    }
+
     @Test func theRunnerKeepsTheIdentityItsContextGuardLogsUnder() throws {
         let (store, project) = try project()
         let executor = ProjectToolExecutor(store: store, projectID: project.id, builder: StubBuilder(), isKnownSymbol: { _ in true })

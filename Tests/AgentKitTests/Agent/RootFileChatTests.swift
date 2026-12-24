@@ -26,7 +26,7 @@ private struct Rig {
     let backend: ScriptedBackend
     let chat: AgentChat
 
-    init(_ rootFiles: [RootFile] = [plist, icon]) async throws {
+    init(_ rootFiles: [RootFile] = [plist, icon], policy: ToolPolicy = .default) async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("RootChatTests-\(UUID().uuidString)")
         let store = ProjectStore(root: root, rootFiles: rootFiles)
         let project = try store.create(name: "T")
@@ -35,7 +35,7 @@ private struct Rig {
                                        turn([call("b", "build", "{}")], .toolUse), done, done, done])
         self.store = store; self.project = project; self.backend = backend
         chat = AgentChat(store: store, projectID: project.id, builder: FakeBuilder(), isKnownSymbol: { _ in true },
-                         backend: { _ in backend })
+                         backend: { _ in backend }, policy: policy)
         _ = try await chat.send("Start", model: "claude-opus-5-5")
     }
 
@@ -73,6 +73,17 @@ private struct Rig {
         try rig.put("Info.plist", Data("back".utf8))
         let message = try await rig.nextMessage()
         #expect(message.contains("\(changeNote) Info.plist") && !message.contains("(deleted)"))
+    }
+
+    @Test func afterUndoOnlyARootFileItLeftAloneIsReported() async throws {
+        let rig = try await Rig()
+        #expect(try rig.chat.undo())
+        #expect(try await !rig.nextMessage().contains(changeNote))
+
+        let readOnly = try await Rig(policy: ToolPolicy(readOnlyPathPrefixes: ["Info"]))
+        try readOnly.put("Info.plist", Data("user".utf8))
+        #expect(try readOnly.chat.undo())
+        #expect(try await readOnly.nextMessage().contains("\(changeNote) Info.plist\n"))
     }
 
     @Test func aChangedSourceComesBeforeAChangedRootFile() async throws {

@@ -7,12 +7,12 @@ appwright	host/EditRunKit/Sources/EditRunKit/Agent/AgentSettingsModel+KeyBacking
 appwright	host/EditRunKit/Sources/EditRunKit/Agent/AgentSettingsModel.swift	Sources/AgentKitBuild/Agent/AgentSettingsModel.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Agent/AppwrightPrompt.swift		stays	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	Appwright's agent prompt
 appwright	host/EditRunKit/Sources/EditRunKit/Agent/BuildLaunchLedger.swift	Sources/AgentKitBuild/Agent/BuildLaunchLedger.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/Agent/CustomEndpointFailure.swift	Sources/AgentKitBuild/Agent/CustomEndpointFailure.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/Agent/CustomEndpointFailure.swift	Sources/AgentKitBuild/Agent/CustomEndpointFailure.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	text names no settings screen
 appwright	host/EditRunKit/Sources/EditRunKit/Agent/GuestTarget.swift	Sources/AgentKitBuild/Agent/GuestTarget.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/AppSymbolCatalog.swift	Sources/AgentKitBuild/AppSymbolCatalog.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Build/BuildCounter.swift	Sources/AgentKitBuild/Build/BuildCounter.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Build/BuildFailureMapping.swift	Sources/AgentKitBuild/Build/BuildFailureMapping.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/Build/BuildInputs+Project.swift	Sources/AgentKitBuild/Build/BuildInputs+Project.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/Build/BuildInputs+Project.swift	Sources/AgentKitBuild/Build/BuildInputs+Project.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
 appwright	host/EditRunKit/Sources/EditRunKit/Build/BuildMessage.swift	Sources/AgentKitBuild/Build/BuildMessage.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	LaunchBlockedModelText left out
 appwright	host/EditRunKit/Sources/EditRunKit/Build/BuildMessage.swift::LaunchBlockedModelText		stays		names Appwright's own runtime extension
 appwright	host/EditRunKit/Sources/EditRunKit/Build/BuildMode.swift	Sources/AgentKitBuild/Build/BuildMode.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded; `compiles` is public, so a host can plan outputs
@@ -74,7 +74,7 @@ appwright	host/EditRunKit/Sources/EditRunKit/Import/ImportRootFilePlanner.swift	
 appwright	host/EditRunKit/Sources/EditRunKit/Import/ImportSkipCounter.swift	Sources/AgentKitBuild/Import/ImportSkipCounter.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Import/ImportTree.swift	Sources/AgentKitBuild/Import/ImportTree.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Import/ProjectImportModel.swift	Sources/AgentKitBuild/Import/ProjectImportModel.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
-appwright	host/EditRunKit/Sources/EditRunKit/Import/ProjectImporter+Packages.swift	Sources/AgentKitBuild/Import/ProjectImporter+Packages.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/Import/ProjectImporter+Packages.swift	Sources/AgentKitBuild/Import/ProjectImporter+Packages.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
 appwright	host/EditRunKit/Sources/EditRunKit/Import/ProjectImporter+Replace.swift	Sources/AgentKitBuild/Import/ProjectImporter+Replace.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Import/ProjectImporter.swift	Sources/AgentKitBuild/Import/ProjectImporter.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Import/ProjectZipExtractor.swift	Sources/AgentKitBuild/Import/ProjectZipExtractor.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
@@ -101,7 +101,7 @@ appwright	host/EditRunKit/Sources/EditRunKit/Preview/PreviewRunFolders.swift	Sou
 appwright	host/EditRunKit/Sources/EditRunKit/Preview/PreviewSession.swift	Sources/AgentKitBuild/Preview/PreviewSession.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Preview/PreviewSheetLayout.swift	Sources/AgentKitBuild/Preview/PreviewSheetLayout.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Preview/PreviewStill.swift	Sources/AgentKitBuild/Preview/PreviewStill.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/Resources/Localizable.xcstrings	Sources/AgentKitBuild/Resources/Localizable.xcstrings	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	the English of 1bc4ef3; left out: its zh-Hans translation, and 14 keys (see the key map)
+appwright	host/EditRunKit/Sources/EditRunKit/Resources/Localizable.xcstrings	Sources/AgentKitBuild/Resources/Localizable.xcstrings	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	the English of 1bc4ef3; left out: its zh-Hans translation, and 14 keys (see the key map); 3 keys reworded (see the key map)
 appwright	host/EditRunKit/Sources/EditRunKit/RootTab.swift	Sources/AgentKitBuild/RootTab.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/RunLink/BuiltAppCatalog.swift	Sources/AgentKitBuild/RunLink/BuiltAppCatalog.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
 appwright	host/EditRunKit/Sources/EditRunKit/RunLink/ExportAvailability.swift	Sources/AgentKitBuild/RunLink/ExportAvailability.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
@@ -145,7 +145,7 @@ appwright	host/EditRunKit/Sources/EditRunKit/Runtime/SnapshotStamp.swift	Sources
 appwright	host/EditRunKit/Sources/EditRunKit/Runtime/StoreCopy.swift	Sources/AgentKitBuild/Runtime/StoreCopy.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	runtimeMissingHint and exportOpenNote left out: they describe Appwright itself
 appwright	host/EditRunKit/Sources/EditRunKit/Runtime/StoreDetector.swift	Sources/AgentKitBuild/Runtime/StoreDetector.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	rewritten in Ouroboros; this is that version
 appwright	host/EditRunKit/Sources/EditRunKit/Runtime/TerminationWait.swift	Sources/AgentKitBuild/Runtime/TerminationWait.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
-appwright	host/EditRunKit/Sources/EditRunKit/SDK/BuildSetupMessage.swift	Sources/AgentKitBuild/SDK/BuildSetupMessage.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/EditRunKit/SDK/BuildSetupMessage.swift	Sources/AgentKitBuild/SDK/BuildSetupMessage.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	text names no settings screen
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/ClangRuntimeStore.swift	Sources/AgentKitBuild/SDK/ClangRuntimeStore.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Decode/CPIOExtractor.swift	Sources/AgentKitBuild/SDK/Decode/CPIOExtractor.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Decode/ODCHeader.swift	Sources/AgentKitBuild/SDK/Decode/ODCHeader.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
@@ -181,10 +181,10 @@ appwright	host/EditRunKit/Sources/EditRunKit/SDK/SDKDefaults.swift	Sources/Agent
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/SDKLibrary.swift	Sources/AgentKitBuild/SDK/SDKLibrary.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/SDKLocator.swift	Sources/AgentKitBuild/SDK/SDKLocator.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/SDKProblem.swift	Sources/AgentKitBuild/SDK/SDKProblem.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
-appwright	host/EditRunKit/Sources/EditRunKit/SDK/SDKSetupModel.swift	Sources/AgentKitBuild/SDK/SDKSetupModel.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost
+appwright	host/EditRunKit/Sources/EditRunKit/SDK/SDKSetupModel.swift	Sources/AgentKitBuild/SDK/SDKSetupModel.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	takes a BuildHost; a download asked for during a cancel waits for it
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Session/AppleSession.swift	Sources/AgentKitBuild/SDK/Session/AppleSession.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/SDK/Session/EnvironmentAppleSession.swift	Sources/AgentKitBuild/SDK/Session/EnvironmentAppleSession.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded
-appwright	host/EditRunKit/Sources/EditRunKit/SDK/ToolchainLayout.swift	Sources/AgentKitBuild/SDK/ToolchainLayout.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded
+appwright	host/EditRunKit/Sources/EditRunKit/SDK/ToolchainLayout.swift	Sources/AgentKitBuild/SDK/ToolchainLayout.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded; text names no settings screen
 appwright	host/EditRunKit/Sources/EditRunKit/SourcePosition.swift	Sources/AgentKitBuild/SourcePosition.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Support/Localized.swift	Sources/AgentKitBuild/Support/Localized.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/Support/ProjectRootFile.swift	Sources/AgentKitBuild/Support/ProjectRootFile.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
@@ -226,8 +226,8 @@ appwright	host/EditRunKit/Tests/EditRunKitTests/AppSymbolCatalogTests.swift	Test
 appwright	host/EditRunKit/Tests/EditRunKitTests/Attachments/FakeImageReencoder.swift	Tests/AgentKitBuildTests/Attachments/FakeImageReencoder.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
 appwright	host/EditRunKit/Tests/EditRunKitTests/Build/BuildCounterTests.swift	Tests/AgentKitBuildTests/Build/BuildCounterTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
 appwright	host/EditRunKit/Tests/EditRunKitTests/Build/BuildFailureMappingTests.swift	Tests/AgentKitBuildTests/Build/BuildFailureMappingTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
-appwright	host/EditRunKit/Tests/EditRunKitTests/Build/BuildInputsProjectTests.swift	Tests/AgentKitBuildTests/Build/BuildInputsProjectTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
-appwright	host/EditRunKit/Tests/EditRunKitTests/Build/BuildMessageTests.swift	Tests/AgentKitBuildTests/Build/BuildMessageTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	the LaunchBlockedModelText tests left out
+appwright	host/EditRunKit/Tests/EditRunKitTests/Build/BuildInputsProjectTests.swift	Tests/AgentKitBuildTests/Build/BuildInputsProjectTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild; a test that the error names the app
+appwright	host/EditRunKit/Tests/EditRunKitTests/Build/BuildMessageTests.swift	Tests/AgentKitBuildTests/Build/BuildMessageTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	the LaunchBlockedModelText tests left out; text names no settings screen
 appwright	host/EditRunKit/Tests/EditRunKitTests/Build/BuildMessageTests.swift::LaunchBlockedModelTextTests		stays		tests LaunchBlockedModelText
 appwright	host/EditRunKit/Tests/EditRunKitTests/Build/BuildModeSlotTests.swift	Tests/AgentKitBuildTests/Build/BuildModeSlotTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
 appwright	host/EditRunKit/Tests/EditRunKitTests/Build/BuildReuseTests.swift	Tests/AgentKitBuildTests/Build/BuildReuseTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
@@ -324,7 +324,7 @@ appwright	host/EditRunKit/Tests/EditRunKitTests/Import/ImportMapperRootFilesTest
 appwright	host/EditRunKit/Tests/EditRunKitTests/Import/ImportMapperShareSourceTests.swift	Tests/AgentKitBuildTests/Import/ImportMapperShareSourceTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
 appwright	host/EditRunKit/Tests/EditRunKitTests/Import/ImportMapperTestSupport.swift	Tests/AgentKitBuildTests/Import/ImportMapperTestSupport.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
 appwright	host/EditRunKit/Tests/EditRunKitTests/Import/ImportOrderingTests.swift	Tests/AgentKitBuildTests/Import/ImportOrderingTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
-appwright	host/EditRunKit/Tests/EditRunKitTests/Import/ImportPackageResolutionTests.swift	Tests/AgentKitBuildTests/Import/ImportPackageResolutionTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
+appwright	host/EditRunKit/Tests/EditRunKitTests/Import/ImportPackageResolutionTests.swift	Tests/AgentKitBuildTests/Import/ImportPackageResolutionTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild; passes a BuildHost
 appwright	host/EditRunKit/Tests/EditRunKitTests/Import/ImportRoundTripTests.swift	Tests/AgentKitBuildTests/Import/ImportRoundTripTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
 appwright	host/EditRunKit/Tests/EditRunKitTests/Import/ImportTestsFolderTests.swift	Tests/AgentKitBuildTests/Import/ImportTestsFolderTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
 appwright	host/EditRunKit/Tests/EditRunKitTests/Import/ImportUntrustedTextTests.swift	Tests/AgentKitBuildTests/Import/ImportUntrustedTextTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
@@ -336,7 +336,7 @@ appwright	host/EditRunKit/Tests/EditRunKitTests/Import/SharedProjectManifestTest
 appwright	host/EditRunKit/Tests/EditRunKitTests/InstalledAppsCatalogTests.swift	Tests/AgentKitBuildTests/InstalledAppsCatalogTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
 appwright	host/EditRunKit/Tests/EditRunKitTests/Localization/AudienceTextTests.swift	Tests/AgentKitBuildTests/Localization/AudienceTextTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	two assertions about runtimeMissingHint left out
 appwright	host/EditRunKit/Tests/EditRunKitTests/Localization/CatalogBudgetTests.swift	Tests/AgentKitBuildTests/Localization/CatalogBudgetTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
-appwright	host/EditRunKit/Tests/EditRunKitTests/Localization/EndpointFailureTests.swift	Tests/AgentKitBuildTests/Localization/EndpointFailureTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
+appwright	host/EditRunKit/Tests/EditRunKitTests/Localization/EndpointFailureTests.swift	Tests/AgentKitBuildTests/Localization/EndpointFailureTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild; text names no settings screen
 appwright	host/EditRunKit/Tests/EditRunKitTests/Localization/PluralTextTests.swift	Tests/AgentKitBuildTests/Localization/PluralTextTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
 appwright	host/EditRunKit/Tests/EditRunKitTests/Localization/StringsCatalogCompilerTests.swift	Tests/AgentKitBuildTests/Localization/StringsCatalogCompilerTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded
 appwright	host/EditRunKit/Tests/EditRunKitTests/MachOHashTests.swift	Tests/AgentKitBuildTests/MachOHashTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild

@@ -5,8 +5,8 @@ import Testing
 
 /// A custom model with no usable endpoint fails the run: the person reads why, the run's record keeps English.
 @Suite struct EndpointFailureTests {
-    @Test(arguments: [(CustomEndpointFailure.notSetUp, "Invalid response: No custom endpoint is set up. Add one in Settings → Providers."),
-                      (.notAllowed, "Invalid response: The custom endpoint's URL isn't allowed. Fix it in Settings → Providers.")])
+    @Test(arguments: [(CustomEndpointFailure.notSetUp, "Invalid response: No custom endpoint is set up. Add one in Settings."),
+                      (.notAllowed, "Invalid response: The custom endpoint's URL isn't allowed. Fix it in Settings.")])
     func readsAsBeforeInEnglishAndStaysEnglishForTheRecord(failure: CustomEndpointFailure, english: String) {
         #expect(failure.localizedDescription == english)
         TextAudience.$userTransform.withValue({ "⟦\($0)⟧" }) {
