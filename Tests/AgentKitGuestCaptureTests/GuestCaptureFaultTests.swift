@@ -29,6 +29,28 @@ import Testing
     @Test func aStackOverflowOnAnyOtherThreadStillEndsTheProcess() throws {
         #expect(try ProbeRun("overflow-on-thread").signal != nil)
     }
+
+    @Test(arguments: ["crash-during-crash", "signal-during-crash", "crash-in-parallel-loop"])
+    func theFirstCrashIsRecordedWholeWhenAnotherSignalFollows(mode: String) throws {
+        let run = try ProbeRun(mode)
+        let signal = try #require(run.signal)
+        #expect(run.records.count == 1, "\(run.crash)")
+        let record = try #require(run.records.first)
+        #expect(record.contains("\nsignal \(signal) "), "died from \(signal): \(record)")
+        #expect(record.contains("\nframes\n0"), "\(record)")
+        #expect(record.hasSuffix("\nend\n"), "\(record)")
+    }
+
+    @Test func anExceptionIsRecordedWholeWhenAnotherThreadCrashes() throws {
+        let run = try ProbeRun("crash-during-exception")
+        let signal = try #require(run.signal)
+        #expect(run.records.count == 2)
+        let exception = try #require(run.records.first), crash = try #require(run.records.last)
+        #expect(exception.hasPrefix("osw-crash 1\nkind exception\nname LongException\nreason rrr"))
+        #expect(exception.hasSuffix("rrr\nframes\n0 probe 0x1 main + 4\nend\n"))
+        #expect(crash.contains("\nsignal \(signal) "), "died from \(signal): \(crash)")
+        #expect(crash.hasSuffix("\nend\n"))
+    }
 }
 
 /// One run of the probe, ended after a limit so that a handler that never returns fails a test instead of hanging it.
@@ -65,6 +87,11 @@ private final class ProbeRun {
         })
         crash = files["crash.txt"] ?? ""
         log = files["output.log"] ?? ""
+    }
+
+    /// `crash.txt` split before each record's first line.
+    var records: [String] {
+        crash.components(separatedBy: "osw-crash 1\n").dropFirst().map { "osw-crash 1\n" + $0 }
     }
 
     func text(_ name: String) -> String? { files[name] }

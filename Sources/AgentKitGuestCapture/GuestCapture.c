@@ -20,6 +20,11 @@
 // The most a pipe holds on macOS and iOS, so one drain copies everything that was printed before it.
 #define DRAIN_LIMIT (64 * 1024)
 #define PATH_BUFFER_SIZE 1024
+// How long a crash waits for another thread's record. A record takes milliseconds; the limit is for one that is stuck.
+#define RECORD_WAIT_MS 3000
+#define RECORD_POLL_MS 10
+// How many further signals the thread writing a record takes before it gives up on the record.
+#define MAX_INTERRUPTIONS 100
 
 static const int kFatalSignals[] = {SIGSEGV, SIGBUS, SIGILL, SIGTRAP, SIGABRT, SIGFPE};
 #define FATAL_SIGNAL_COUNT ((int)(sizeof(kFatalSignals) / sizeof(kFatalSignals[0])))
@@ -28,7 +33,11 @@ static int g_log_fd = -1;
 static int g_crash_fd = -1;
 static int g_pipe_read = -1;
 static int g_installed = 0;
-static volatile sig_atomic_t g_in_handler = 0;
+// The first fatal signal handled, which the process dies from. Set once.
+static int g_fatal_signal = 0;
+// The thread writing crash.txt.
+static pthread_t g_record_owner = NULL;
+static volatile sig_atomic_t g_interruptions = 0;
 // Reserved by atomic add so the reader thread and the crash handler can both append without a lock.
 static size_t g_log_bytes = 0;
 static int g_marker_written = 0;
@@ -128,6 +137,34 @@ static void *reader_main(void *unused) {
 
 // MARK: - Crash records
 
+/// Makes the calling thread the only one writing crash.txt. While another thread is writing, waits up to
+/// `RECORD_WAIT_MS` for it. Returns 1 when crash.txt is this thread's, 0 when the wait ran out. Async-signal-safe.
+static int claim_record(void) {
+    pthread_t self = pthread_self();
+    for (int waited = 0; waited < RECORD_WAIT_MS; waited += RECORD_POLL_MS) {
+        pthread_t owner = NULL;
+        if (__atomic_compare_exchange_n(&g_record_owner, &owner, self, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) return 1;
+        if (owner == self) return 1;
+        poll(NULL, 0, RECORD_POLL_MS);
+    }
+    return 0;
+}
+
+static void release_record(void) {
+    pthread_t owner = pthread_self();
+    __atomic_compare_exchange_n(&g_record_owner, &owner, NULL, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
+}
+
+/// Dies from `sig`, which this thread may have blocked.
+static void die_from(int sig) {
+    sigset_t mask;
+    sigemptyset(&mask);
+    sigaddset(&mask, sig);
+    signal(sig, SIG_DFL);
+    sigprocmask(SIG_UNBLOCK, &mask, NULL);
+    raise(sig);
+}
+
 static void write_frames_and_end(int fd, void *const *frames, int count) {
     write_string(fd, "frames\n");
     if (count > 0) backtrace_symbols_fd(frames, count, fd);
@@ -174,12 +211,16 @@ static int merge_frames(void *context, void *const *walked, int walked_count, vo
 }
 
 static void fatal_handler(int sig, siginfo_t *info, void *context) {
-    if (g_in_handler) {
-        signal(sig, SIG_DFL);
-        raise(sig);
+    // The first thread here never releases the record. The process dies once it is written, while the others wait.
+    int is_owner = claim_record();
+    int first = 0;
+    if (!__atomic_compare_exchange_n(&g_fatal_signal, &first, sig, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) {
+        // On the thread writing the record, this is either a signal sent to the whole process (`raise` on a dispatch
+        // worker does that), which mustn't stop the record, or a fault, which comes back until the limit.
+        if (is_owner && g_interruptions++ < MAX_INTERRUPTIONS) return;
+        die_from(first);
         return;
     }
-    g_in_handler = 1;
     drain_pipe();
     void *walked[OSW_CAPTURE_MAX_FRAMES];
     int walked_count = backtrace(walked, OSW_CAPTURE_MAX_FRAMES);
@@ -211,6 +252,7 @@ static void write_escaped(int fd, const char *text) {
 void osw_capture_record_exception(const char *name, const char *reason, const char *const *frames, int frame_count) {
     if (g_crash_fd < 0) return;
     drain_pipe();
+    claim_record();
     write_string(g_crash_fd, "osw-crash 1\nkind exception\nname ");
     write_escaped(g_crash_fd, name ? name : "NSException");
     write_string(g_crash_fd, "\nreason ");
@@ -223,6 +265,7 @@ void osw_capture_record_exception(const char *name, const char *reason, const ch
         write_string(g_crash_fd, "\n");
     }
     write_string(g_crash_fd, "end\n");
+    release_record();
 }
 
 // MARK: - Install

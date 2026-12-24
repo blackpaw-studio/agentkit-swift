@@ -18,6 +18,7 @@
 - A resumed SDK download now checks its finished files against the current index, and downloads again what differs.
 - The sweep of abandoned app snapshots no longer removes one that is still being made.
 - A built app's crash record no longer waits for its other threads to stop printing, and much less of what they print after the crash gets into the log.
+- When several threads of a built app crash at once, the first crash is recorded whole, and the app ends with that crash's signal. Its record used to be cut short.
 
 ### Faster
 

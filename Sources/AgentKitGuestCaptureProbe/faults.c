@@ -1,5 +1,7 @@
 // See faults.h. A step that waits gives up after WAIT_LIMIT_MS and exits with STUCK_EXIT.
 #include "faults.h"
+#include "GuestCapture.h"
+#include <dispatch/dispatch.h>
 #include <fcntl.h>
 #include <mach/mach.h>
 #include <pthread.h>
@@ -8,6 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #define WAIT_LIMIT_MS 20000
@@ -24,10 +27,10 @@ static void wait_until(int (*is_done)(void *), void *context) {
     _exit(STUCK_EXIT);
 }
 
-static void start_thread(void *(*body)(void *), void *argument) {
+static pthread_t start_thread(void *(*body)(void *), void *argument) {
     pthread_t thread;
     if (pthread_create(&thread, NULL, body, argument) != 0) _exit(STUCK_EXIT);
-    pthread_detach(thread);
+    return thread;
 }
 
 static void write_null(void) {
@@ -124,9 +127,68 @@ static void overflow_on(void *(*body)(void *)) {
     _exit(STUCK_EXIT);
 }
 
+// MARK: - Crashes on two threads
+
+/// Whether the crash record named by the context has been started.
+static int record_started(void *path) {
+    struct stat info;
+    return stat(path, &info) == 0 && info.st_size > 0;
+}
+
+__attribute__((noinline, disable_tail_calls)) static void *crash_deep(void *depth) {
+    // Many frames to write out, so the second crash comes while this one's record is unfinished.
+    if ((intptr_t)depth > 0) crash_deep((void *)((intptr_t)depth - 1));
+    write_null();
+    return NULL;
+}
+
+/// The reason is written a byte at a time, so this record takes thousands of writes.
+static void *record_long_exception(void *unused) {
+    static char reason[8 * 1024];
+    memset(reason, 'r', sizeof(reason) - 1);
+    const char *frames[] = {"0 probe 0x1 main + 4"};
+    osw_capture_record_exception("LongException", reason, frames, 1);
+    abort();
+    return unused;
+}
+
+/// Runs `first` on another thread and returns that thread once it has started its record.
+static pthread_t start_record(const char *dir, void *(*first)(void *), void *argument) {
+    char path[1024];
+    snprintf(path, sizeof(path), "%s/crash.txt", dir);
+    pthread_t thread = start_thread(first, argument);
+    // Spins: the rest of the record takes less than a millisecond.
+    for (long spins = 0; !record_started(path); spins++) if (spins > 50000000) _exit(STUCK_EXIT);
+    return thread;
+}
+
+/// Crashes on this thread during the other's record. Raised, because a debugger stops for good at a trap instruction.
+static void crash_during_record(const char *dir, void *(*first)(void *), void *argument) {
+    start_record(dir, first, argument);
+    raise(SIGTRAP);
+}
+
+/// Sends the thread writing its record another signal, as `raise` on a dispatch worker can.
+static void signal_during_record(const char *dir) {
+    pthread_kill(start_record(dir, crash_deep, (void *)(intptr_t)50), SIGTRAP);
+    usleep(WAIT_LIMIT_MS * 1000);
+    _exit(STUCK_EXIT);
+}
+
+/// What a parallel loop with a bug in its body does: every thread crashes at the same time, here from two signals.
+static void crash_iteration(void *unused, size_t index) {
+    (void)unused;
+    if (index % 2) raise(SIGTRAP);
+    write_null();
+}
+
 void osw_probe_run_fault(const char *dir, const char *mode) {
     if (strcmp(mode, "crash-while-printing") == 0) crash_while_printing(dir);
     if (strcmp(mode, "overflow") == 0) overflow(NULL);
     if (strcmp(mode, "overflow-on-thread") == 0) overflow_on(overflow);
     if (strcmp(mode, "overflow-on-thread-with-signal-stack") == 0) overflow_on(overflow_with_signal_stack);
+    if (strcmp(mode, "crash-during-crash") == 0) crash_during_record(dir, crash_deep, (void *)(intptr_t)50);
+    if (strcmp(mode, "signal-during-crash") == 0) signal_during_record(dir);
+    if (strcmp(mode, "crash-during-exception") == 0) crash_during_record(dir, record_long_exception, NULL);
+    if (strcmp(mode, "crash-in-parallel-loop") == 0) dispatch_apply_f(8, DISPATCH_APPLY_AUTO, NULL, crash_iteration);
 }
