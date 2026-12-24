@@ -640,19 +640,19 @@ public final class AgentChat {
     // MARK: Undo and reset
 
     /// Restores the files from before the last request, `Tests/` included, and tells the model. Files the agent can't
-    /// change (see `AgentSnapshotStore.restoreLatest`, and `policy`'s read-only paths) stay as they are. Returns false, doing nothing,
-    /// while a request runs. Throws `AgentSnapshotError.nothingToUndo` when no snapshot is left.
+    /// change (see `AgentSnapshotStore.restoreLatest`, and `policy`'s read-only paths) stay as they are, and the next message
+    /// tells of the user's changes to them. Returns false, doing nothing, while a request runs. Throws `AgentSnapshotError.nothingToUndo` when no snapshot is left.
     @discardableResult
     public func undo() throws -> Bool {
         guard !isBusy, pendingAsk == nil, pendingPause == nil else { return false }
         try load()
         guard pendingAsk == nil, pendingPause == nil else { return false }
-        try snapshots.restoreLatest(policy: policy)
+        let undone = try snapshots.restoreLatest(policy: policy)
         hasSnapshot = snapshots.latestAgent() != nil
         guard var current = thread else { return true }
         current = current.appendingUserText(Self.undoNote)
         current.failedRequest = nil
-        current.setBaseline(try? currentFiles())
+        current.setBaseline(try? currentFiles(), keeping: undone.leftAlone)
         thread = current
         save(current)
         return true

@@ -21,6 +21,7 @@
 
 - The agent's own edits are no longer reported as the user's after the app is killed.
 - Undo leaves the source files that `ToolPolicy.readOnlyPathPrefixes` protects as they are, as it did for tests and root files. It used to put them back too, and the user's edits to them were lost. The rules in force at the time of the Undo decide, so a file that is no longer protected is restored like any other. A protected source that is gone comes back only if the Undo removes a source the checkpoint doesn't list, since that may be the same file renamed.
+- After an Undo, the agent is told what the user changed in the files it left alone.
 - A cancelled run no longer starts a file search.
 - The text about Undo says that it only takes back files the agent can change.
 - A cancelled SDK download could wait forever.
