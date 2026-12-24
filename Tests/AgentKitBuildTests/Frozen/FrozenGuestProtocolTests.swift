@@ -61,6 +61,22 @@ import Testing
         #expect(await run(.shot, answers: ["req-\(token)-0.json": done, "req-\(token)-0.png": "png"]).result?.shot != nil)
     }
 
+    /// What the guest says inside an answer. A step whose answer can't be read counts as unanswered.
+    @Test(arguments: [("ok", AgentStepStatus.ok), ("stale", .stale), ("notFound", .notFound), ("noEffect", .noEffect)])
+    func anAnswerHasAStatusAndATree(name: String, status: AgentStepStatus) async {
+        let answer = #"{"status":"\#(name)","tree":"screen 1x1"}"#
+        let result = await run(.back, answers: ["req-\(token)-0.json": answer]).result
+        #expect(result?.status == status)
+        #expect(result?.tree == "screen 1x1")
+    }
+
+    /// Without `noShot` the host would wait for a picture until the step times out.
+    @Test func anAnswerCanSayThereIsNoPicture() async {
+        let result = await run(.shot, answers: ["req-\(token)-0.json": #"{"status":"ok","noShot":true}"#]).result
+        #expect(result?.status == .ok)
+        #expect(result?.shot == nil)
+    }
+
     // MARK: Notifications
 
     private let center = FakeGuestNotificationCenter()
@@ -90,6 +106,45 @@ import Testing
 
     @Test func theRequestFormatIsVersion1() {
         #expect(GuestNotifyRequest.decode(Data(#"{"v":1,"op":"settings"}"#.utf8)) == .success(.settings))
+    }
+
+    private func decode(_ request: String) -> Result<GuestNotifyRequest, GuestNotifyError> {
+        GuestNotifyRequest.decode(Data(request.utf8))
+    }
+
+    @Test func aRequestToAddANotification() {
+        let content = { (trigger: GuestTriggerRequest) in
+            GuestNotificationContent(id: "a", title: "T", subtitle: "S", body: "B", hasSound: true, badge: 1, trigger: trigger)
+        }
+        #expect(decode("""
+            {"v":1,"op":"add","id":"a","title":"T","subtitle":"S","body":"B","sound":"default","badge":1,
+             "trigger":{"interval":90,"repeats":true}}
+            """) == .success(.add(content(.interval(90, repeats: true)))))
+        #expect(decode("""
+            {"v":1,"op":"add","id":"a","title":"T","subtitle":"S","body":"B","sound":"default","badge":1,
+             "trigger":{"calendar":{"year":2030,"month":2,"day":3,"weekday":4,"hour":5,"minute":6,"second":7}}}
+            """) == .success(.add(content(.calendar(
+                GuestCalendarFields(year: 2030, month: 2, day: 3, weekday: 4, hour: 5, minute: 6, second: 7), repeats: false)))))
+        #expect(decode(#"{"v":1,"op":"add","unsupported":["attachments"]}"#) == .failure(.unsupported("attachments")))
+    }
+
+    @Test func theOtherRequests() {
+        #expect(decode(#"{"v":1,"op":"authorize"}"#) == .success(.authorize))
+        #expect(decode(#"{"v":1,"op":"remove","ids":["a"]}"#) == .success(.remove(ids: ["a"])))
+        #expect(decode(#"{"v":1,"op":"removeAll"}"#) == .success(.removeAll))
+        #expect(GuestNotifyRequest.sequence(of: Data(#"{"v":1,"op":"settings","seq":3}"#.utf8)) == 3)
+    }
+
+    @Test(arguments: [
+        (GuestNotifyReply.ok(status: nil), #"{"ok":true}"#),
+        (.ok(status: .authorized), #"{"ok":true,"status":"authorized"}"#),
+        (.ok(status: .denied), #"{"ok":true,"status":"denied"}"#),
+        (.ok(status: .notDetermined), #"{"ok":true,"status":"notDetermined"}"#),
+        (.ok(status: .provisional), #"{"ok":true,"status":"provisional"}"#),
+        (.failure(.noContent), #"{"error":"A notification needs a title or a body.","ok":false}"#),
+    ])
+    func aReply(_ reply: GuestNotifyReply, json: String) {
+        #expect(String(decoding: reply.encoded(), as: UTF8.self) == json)
     }
 
     /// Scheduled notifications outlive the app version that scheduled them, so a tap is read by a later one.

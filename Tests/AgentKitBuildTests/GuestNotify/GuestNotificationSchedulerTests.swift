@@ -126,14 +126,13 @@ final class FakeGuestNotificationCenter: GuestNotificationCenter {
     @Test func concurrentAuthorizeAsksOnce() async {
         let scheduler = scheduler
         center.holdsPrompt = true
-        async let first = scheduler.authorize()
-        async let second = scheduler.authorize()
-        async let third = scheduler.authorize()
-        // Let all three reach the prompt (bounded: a broken scheduler fails the count below rather than hanging).
-        for _ in 0..<100 where center.prompts == 0 { await Task.yield() }
-        for _ in 0..<20 { await Task.yield() }
+        var asked = 0
+        let asks = (0..<3).map { _ in Task { @MainActor in asked += 1; return await scheduler.authorize() } }
+        // Once they have all asked, each has either started a prompt of its own or joined the first one's.
+        #expect(await eventually { asked == 3 && center.prompts > 0 })
         center.releasePrompt()
-        let results = await [first, second, third]
+        var results: [GuestAuthorizationStatus] = []
+        for ask in asks { results.append(await ask.value) }
         #expect(results == [.authorized, .authorized, .authorized])
         #expect(center.prompts == 1)
         center.promptAnswer = .denied
@@ -161,11 +160,11 @@ final class FakeGuestNotificationCenter: GuestNotificationCenter {
         let scheduler = scheduler
         center.holdsPrompt = true
         async let asked = scheduler.authorize()
-        for _ in 0..<100 where center.prompts == 0 { await Task.yield() }
+        #expect(await eventually { center.prompts > 0 })
         var reply: GuestNotifyReply?
         let adding = Task { @MainActor in reply = await scheduler.handle(.add(content("a")), projectID: projectA) }
         // Bounded: a scheduler that waits on the prompt fails the expectation instead of hanging.
-        for _ in 0..<200 where reply == nil { await Task.yield() }
+        _ = await eventually { reply != nil }
         #expect(reply == .ok(status: nil))
         center.releasePrompt()
         _ = await asked
