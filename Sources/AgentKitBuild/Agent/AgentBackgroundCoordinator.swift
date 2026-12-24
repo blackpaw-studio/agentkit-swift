@@ -87,7 +87,7 @@ public final class AgentBackgroundCoordinator: AgentForegroundGate {
     /// `cancelRequest` is how an expiry cancels the running request (the chat's `cancel(reason:)`); `log` takes the
     /// notes the user never sees but a bug report needs, such as "Background not available"; `availabilityChanged`
     /// hears when a submission finds out whether background runs work on this install.
-    public init(projectID: UUID, projectName: String, symbol: String, tintHex: String,
+    public init(projectID: UUID, projectName: String, symbol: String, tintHex: String, host: BuildHost,
                 scheduler: any ContinuedProcessingScheduling, presenter: any AgentActivityPresenting,
                 notifier: any AgentNotifying, lifecycle: any AppLifecycleObserving,
                 defaults: UserDefaults = .standard, submissionCounter: AgentSubmissionCounter = .shared,
@@ -103,10 +103,10 @@ public final class AgentBackgroundCoordinator: AgentForegroundGate {
         self.work = work
         self.attributes = AgentActivityAttributes(projectID: projectID.uuidString, projectName: Self.shortened(projectName),
                                                   symbol: symbol, tintHex: tintHex)
-        self.policy = AgentNotificationPolicy(projectID: projectID, projectName: projectName)
+        self.policy = AgentNotificationPolicy(projectID: projectID, projectName: projectName, identity: host.agentIdentity)
         self.scheduler = scheduler; self.presenter = presenter; self.notifier = notifier; self.lifecycle = lifecycle
         self.defaults = defaults; self.counter = submissionCounter; self.now = now; self.schedule = schedule; self.bundleIdentifier = bundleIdentifier
-        self.identifierPrefix = BackgroundIdentifiers.prefix(bundleID: bundleIdentifier)
+        self.identifierPrefix = BackgroundIdentifiers.prefix(bundleID: bundleIdentifier, identity: host.agentIdentity)
         self.turnCap = turnCap; self.indeterminateDuringBuilds = indeterminateDuringBuilds
         self.cancelRequest = cancelRequest; self.log = log; self.availabilityChanged = availabilityChanged
         self.progress = BackgroundProgressModel(turnCap: turnCap, indeterminateDuringBuilds: indeterminateDuringBuilds)

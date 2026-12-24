@@ -12,7 +12,7 @@ import Foundation
 
     func router(owned: [URL] = [], removed: Removed = Removed(),
                 read: @escaping IncomingP12Router.Read = { _ in Data("pfx".utf8) }) -> IncomingP12Router {
-        IncomingP12Router(ownedFolders: owned, read: read, remove: { removed.urls.append($0) })
+        IncomingP12Router(ownedFolders: owned, host: .appwright, read: read, remove: { removed.urls.append($0) })
     }
 
     func file(_ name: String, in folder: String = "/var/mobile/Documents") -> URL {

@@ -23,16 +23,16 @@ public final class IncomingP12Router {
     public private(set) var notice: String?
 
     /// Counts opens; only the latest one may publish, so a slow (iCloud) read can't replace a newer file.
-    private static let log = Logger(subsystem: "studio.blackpaw.appwright", category: "p12-import")
-
     @ObservationIgnored private var latestOpen = 0
+    @ObservationIgnored private let log: Logger
     @ObservationIgnored private let ownedFolders: [URL]
     @ObservationIgnored private let read: Read
     @ObservationIgnored private let remove: @Sendable (URL) -> Void
 
-    public init(ownedFolders: [URL], read: @escaping Read = { try await P12FileReader.read($0) },
+    public init(ownedFolders: [URL], host: BuildHost, read: @escaping Read = { try await P12FileReader.read($0) },
                 remove: @escaping @Sendable (URL) -> Void = { try? FileManager.default.removeItem(at: $0) }) {
         self.ownedFolders = ownedFolders
+        log = host.logger("p12-import")
         self.read = read
         self.remove = remove
     }
@@ -74,7 +74,7 @@ public final class IncomingP12Router {
             notice = rejection.localizedDescription
         case .failure(let failure):
             incoming = nil
-            Self.log.error("p12 read failed for \(url.lastPathComponent, privacy: .public): \(String(describing: failure), privacy: .public)")
+            log.error("p12 read failed for \(url.lastPathComponent, privacy: .public): \(String(describing: failure), privacy: .public)")
             notice = String(localized: "Couldn't read that file: \(failure.localizedDescription)", bundle: .module)
         }
     }

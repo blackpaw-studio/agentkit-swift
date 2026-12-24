@@ -6,6 +6,7 @@
 # - AgentActivityModel, AgentKit and AgentKitUI never depend on or import AgentKitBuild or AgentKitGuestCapture.
 # - AgentActivityModel and AgentKit never depend on or import AgentKitUI, which sits on top of them.
 # - AgentKitBuild never depends on or imports AgentKitUI or AgentKitGuestCapture.
+# - AgentKitBuild has no names of its own: they come from the app, as a BuildHost without a default.
 #
 # A dependency counts however many targets it passes through. The rules for a target that doesn't exist yet apply as
 # soon as it does. Also asserts that Package.swift declares an AgentKitUI library.
@@ -88,5 +89,15 @@ forbid AgentActivityModel AgentKitUI AgentKitBuild AgentKitGuestCapture
 forbid AgentKit AgentKitUI AgentKitBuild AgentKitGuestCapture
 forbid AgentKitUI AgentKitBuild AgentKitGuestCapture
 forbid AgentKitBuild AgentKitUI AgentKitGuestCapture
+
+# AgentIdentity's defaults are one app's names, so an identity made here could give another app that app's links and
+# Keychain items. Only BuildHost makes one, from names the app has to give.
+build_sources="$(sources_of AgentKitBuild)"
+if [[ -d "$build_sources" ]]; then
+  names='AgentIdentity(\.init)?\(|:[[:space:]]*BuildHost\??[[:space:]]*=[^=]|subsystem:'
+  if grep -rnE --include='*.swift' --exclude=BuildHost.swift "^([^/]|/[^/])*(${names})" "$build_sources"; then
+    say "AgentKitBuild sources have names of its own; take a BuildHost, without a default, and use its names"
+  fi
+fi
 
 exit "$fail"

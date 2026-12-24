@@ -36,7 +36,7 @@ private final class CountingDictionary: NSDictionary, @unchecked Sendable {
         sandbox = fm.temporaryDirectory.appendingPathComponent("UninstallTests-\(UUID().uuidString)")
         docs = sandbox.appendingPathComponent("Documents")
         try fm.createDirectory(at: docs, withIntermediateDirectories: true)
-        installer = GuestInstaller(root: docs)
+        installer = GuestInstaller(root: docs, host: .appwright)
     }
 
     // MARK: Names in LCAppInfo

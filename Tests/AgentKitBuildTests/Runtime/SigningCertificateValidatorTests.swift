@@ -21,7 +21,7 @@ import Foundation
     @MainActor @Test func sideStoreExportIsImported() async {
         let store = MemoryStore()
         let validator = SigningCertificateValidator(read: Self.signerReader)
-        let coordinator = CertificateImportCoordinator(gate: CertificateImportGate(store: store),
+        let coordinator = CertificateImportCoordinator(gate: CertificateImportGate(store: store, host: .appwright),
                                                        validate: { validator.validate($0) })
         coordinator.arm()
 

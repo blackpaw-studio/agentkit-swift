@@ -92,7 +92,7 @@ import AgentKit
         f.driver.open(f.file("One"))
         try await f.until("the build") { f.builder.isBuilding }
         #expect(f.isMarked)
-        #expect(PreviewCrashMarker(file: f.markerFile).needsResume, "what a relaunch after a crash would find")
+        #expect(PreviewCrashMarker(file: f.markerFile, host: .appwright).needsResume, "what a relaunch after a crash would find")
 
         f.builder.finish(attempt)
         try await f.until("the marker to go") { !f.isMarked }

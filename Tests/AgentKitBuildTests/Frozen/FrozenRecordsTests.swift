@@ -105,7 +105,7 @@ import Testing
             <plist version="1.0"><dict><key>CFBundleExecutable</key><string>App</string>
             <key>CFBundleVersion</key><string>7</string></dict></plist>
             """, at: "Built.app/Info.plist")
-        let installer = GuestInstaller(root: dir.url.appendingPathComponent("Documents"))
+        let installer = GuestInstaller(root: dir.url.appendingPathComponent("Documents"), host: .appwright)
         try installer.install(app: dir.url.appendingPathComponent("Built.app"), bundleId: bundleID, stamp: stamp)
         return installer
     }

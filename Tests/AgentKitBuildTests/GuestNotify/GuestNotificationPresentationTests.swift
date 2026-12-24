@@ -7,7 +7,7 @@ import Testing
         let plan = try GuestNotificationPlan.make(
             content: GuestNotificationContent(id: "a", title: "t", subtitle: "", body: "", hasSound: true, badge: nil,
                                               trigger: .interval(5, repeats: false)),
-            projectID: UUID()).get()
+            projectID: UUID(), host: .appwright).get()
         let userInfo: [AnyHashable: Any] = plan.userInfo
         #expect(GuestNotificationPresentation.foreground(userInfo: userInfo) == [.banner, .list, .sound])
     }

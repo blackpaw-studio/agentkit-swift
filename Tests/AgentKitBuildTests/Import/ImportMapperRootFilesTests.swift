@@ -143,7 +143,7 @@ import AgentKit
         #expect(dropped.allSatisfy { $0.file == .infoPlist })
         let protected = ["CFBundleExecutable", "CFBundleIconFiles", "CFBundleIcons", "CFBundleIcons~ipad", "CFBundleIdentifier",
                          "CFBundlePackageType", "CFBundleSupportedPlatforms", "CFBundleVersion", "MinimumOSVersion"]
-        #expect(dropped.filter { $0.reason == .setByAppwright }.map(\.key) == protected)
+        #expect(dropped.filter { $0.reason == .setByHost }.map(\.key) == protected)
         #expect(dropped.filter { $0.reason == .buildSetting }.map(\.key) == [
             "CFBundleName", "CFBundleURLTypes[0].CFBundleURLName", "CFBundleURLTypes[0].CFBundleURLSchemes[1]", "Onlyrefs.a",
         ])
@@ -157,7 +157,7 @@ import AgentKit
     @Test func aPlistWithNothingLeftIsNotBroughtInButItsKeysAreReported() throws {
         let mapping = try map(["MyApp/Info.plist": plist("<key>CFBundleIdentifier</key><string>a.b</string>")])
         #expect(mapping.plan.rootFiles.isEmpty && mapping.report.carried.isEmpty)
-        #expect(mapping.report.droppedKeys == [.init(file: .infoPlist, key: "CFBundleIdentifier", reason: .setByAppwright)])
+        #expect(mapping.report.droppedKeys == [.init(file: .infoPlist, key: "CFBundleIdentifier", reason: .setByHost)])
         #expect(mapping.report.skippedByKind.isEmpty)
     }
 
@@ -167,7 +167,7 @@ import AgentKit
     func everyKeyTheBuildProtectsIsDropped(key: String) throws {
         let mapping = try map(["MyApp/Info.plist": plist("<key>\(key)</key><string>x</string>")])
         #expect(mapping.plan.rootFiles.isEmpty)
-        #expect(mapping.report.droppedKeys == [.init(file: .infoPlist, key: key, reason: .setByAppwright)])
+        #expect(mapping.report.droppedKeys == [.init(file: .infoPlist, key: key, reason: .setByHost)])
     }
 
     static let unusablePlists: [Data] = [

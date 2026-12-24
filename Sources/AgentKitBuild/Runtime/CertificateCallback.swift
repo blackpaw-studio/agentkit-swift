@@ -35,24 +35,22 @@ public enum CertificateCallbackError: Error, Equatable, Sendable, LocalizedError
 /// The request carries a template of the app's own URL. Once the user agrees, the store replaces the template's two
 /// placeholders with the certificate, as base64, and its password, and opens the result.
 public enum CertificateCallback {
-    public static let defaultScheme = "appwright"
-
-    private static let host = "certificate"
+    static let host = "certificate"
     private static let certificateKey = "cert"
     private static let passwordKey = "password"
 
-    public static func importURL(for store: SigningStore = .sideStore, callbackScheme: String = defaultScheme) -> URL {
-        let template = "\(callbackScheme)://\(host)?\(certificateKey)=$(BASE64_CERT)&\(passwordKey)=$(PASSWORD)"
+    public static func importURL(for store: SigningStore = .sideStore, host: BuildHost) -> URL {
+        let template = "\(host.agentIdentity.linkScheme)://\(Self.host)?\(certificateKey)=$(BASE64_CERT)&\(passwordKey)=$(PASSWORD)"
         // Everything but letters and digits is escaped, so the template's own "&" and "=" don't end the parameter.
         guard let value = template.addingPercentEncoding(withAllowedCharacters: .alphanumerics),
-              let url = URL(string: "\(store.certificateScheme)://\(host)?callback_template=\(value)")
+              let url = URL(string: "\(store.certificateScheme)://\(Self.host)?callback_template=\(value)")
         else { preconditionFailure("an escaped template always makes a URL") }
         return url
     }
 
-    public static func parse(_ url: URL, callbackScheme: String = defaultScheme) -> Result<ImportedCertificate, CertificateCallbackError> {
-        guard url.scheme?.lowercased() == callbackScheme.lowercased() else { return .failure(.wrongScheme) }
-        guard url.host?.lowercased() == host else { return .failure(.wrongHost) }
+    public static func parse(_ url: URL, host: BuildHost) -> Result<ImportedCertificate, CertificateCallbackError> {
+        guard url.scheme?.lowercased() == host.agentIdentity.linkScheme.lowercased() else { return .failure(.wrongScheme) }
+        guard url.host?.lowercased() == Self.host else { return .failure(.wrongHost) }
 
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         guard let base64 = items.first(where: { $0.name.lowercased() == certificateKey })?.value else { return .failure(.missingCertificate) }

@@ -7,7 +7,7 @@ import Testing
     private let file = FileManager.default.temporaryDirectory
         .appendingPathComponent("preview-marker-\(UUID().uuidString)").appendingPathComponent("preview-build")
 
-    private func relaunched() -> PreviewCrashMarker { PreviewCrashMarker(file: file) }
+    private func relaunched() -> PreviewCrashMarker { PreviewCrashMarker(file: file, host: .appwright) }
 
     private func cleanUp() { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
 

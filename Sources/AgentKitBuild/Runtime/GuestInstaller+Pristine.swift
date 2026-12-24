@@ -74,11 +74,9 @@ extension GuestInstaller {
         do {
             try JSONEncoder().encode(stamp).write(to: stampURL(bundleId: bundleId), options: .atomic)
         } catch {
-            Self.stampLog.error("couldn't write the snapshot stamp: \(error.localizedDescription, privacy: .public)")
+            host.logger("snapshot-stamp").error("couldn't write the snapshot stamp: \(error.localizedDescription, privacy: .public)")
         }
     }
-
-    private static let stampLog = Logger(subsystem: "studio.blackpaw.appwright", category: "snapshot-stamp")
 
     private static let snapshotTempPrefix = "."
     private static let snapshotTempSuffix = ".tmp"

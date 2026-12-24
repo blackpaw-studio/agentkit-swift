@@ -13,7 +13,7 @@ import AgentKit
         sandbox = fm.temporaryDirectory.appendingPathComponent("OrphanSweepTests-\(UUID().uuidString)")
         docs = sandbox.appendingPathComponent("Documents")
         try fm.createDirectory(at: docs, withIntermediateDirectories: true)
-        installer = GuestInstaller(root: docs)
+        installer = GuestInstaller(root: docs, host: .appwright)
     }
 
     @discardableResult

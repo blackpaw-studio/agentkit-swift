@@ -66,7 +66,7 @@ enum ImportPlistFilter {
         func entries(of dictionary: [String: Any], at parent: String, _ keys: [String?]) -> [String: Any] {
             dictionary.keys.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }.reduce(into: [:]) { result, key in
                 let child = path(keys.isEmpty ? "" : parent + ".", cut(key))
-                if file == .infoPlist, keys.isEmpty, InfoPlistMerge.isProtected(key) { return drop(child, .setByAppwright) }
+                if file == .infoPlist, keys.isEmpty, InfoPlistMerge.isProtected(key) { return drop(child, .setByHost) }
                 if file == .infoPlist, storyboardKeys.contains(key) { return drop(child, .storyboard) }
                 if isReference(key) { return drop(child, .buildSetting) }
                 if let value = dictionary[key].flatMap({ kept($0, at: child, keys + [key]) }) { result[key] = value }

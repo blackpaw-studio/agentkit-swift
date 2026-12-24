@@ -12,7 +12,7 @@ import Testing
     }
 
     func parse(_ raw: String, scheme: String = "appwright") throws -> Result<ImportedCertificate, CertificateCallbackError> {
-        CertificateCallback.parse(try #require(URL(string: raw)), callbackScheme: scheme)
+        CertificateCallback.parse(try #require(URL(string: raw)), host: .make(linkScheme: scheme))
     }
 
     // MARK: Values encoded twice

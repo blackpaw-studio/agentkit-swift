@@ -81,7 +81,7 @@ final class PreviewDriverFixture {
         let saving = Saving()
         self.saving = saving
         driver = PreviewDriver(clock: clock, builder: builder, launcher: launcher,
-                               crashMarker: PreviewCrashMarker(file: markerFile),
+                               crashMarker: PreviewCrashMarker(file: markerFile, host: .appwright),
                                save: {
                                    saving.log.append("save")
                                    return saving.succeeds

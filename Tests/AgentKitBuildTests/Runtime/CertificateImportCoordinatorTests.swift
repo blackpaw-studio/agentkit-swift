@@ -24,7 +24,7 @@ import Foundation
     func coordinator(store: MemoryStore = MemoryStore(),
                      validate: @escaping @Sendable (ImportedCertificate) async -> Result<String, CertificateImportRejection>)
         -> CertificateImportCoordinator {
-        CertificateImportCoordinator(gate: CertificateImportGate(store: store), validate: validate)
+        CertificateImportCoordinator(gate: CertificateImportGate(store: store, host: .appwright), validate: validate)
     }
 
     /// Waits for the validator to start, so a callback that never gets that far fails the test instead of hanging the run.

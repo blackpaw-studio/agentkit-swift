@@ -12,7 +12,7 @@ import Testing
     }
 
     private func plan(_ content: GuestNotificationContent) -> Result<GuestNotificationPlan, GuestNotifyError> {
-        GuestNotificationPlan.make(content: content, projectID: project)
+        GuestNotificationPlan.make(content: content, projectID: project, host: .appwright)
     }
 
     @Test func identifiersRoundTripInsideTheirOwnProjectOnly() {
@@ -53,7 +53,7 @@ import Testing
     @Test func userInfoDeepLinksBackToTheProject() throws {
         let made = try plan(content()).get()
         let link = try #require(made.userInfo[GuestNotificationPlan.deepLinkKey]).flatMap(URL.init(string:))
-        #expect(RunLink.projectID(from: try #require(link)) == project)
+        #expect(RunLink.projectID(from: try #require(link), host: .appwright) == project)
         #expect(made.userInfo[GuestNotificationPlan.guestProjectKey] == project.uuidString)
         #expect(made.identifier == GuestNotificationID.make(projectID: project, id: "a"))
     }

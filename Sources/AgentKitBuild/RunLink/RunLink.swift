@@ -1,19 +1,19 @@
 import Foundation
 import AgentKit
 
-/// `<scheme>://run/<projectID>` (`appwright://run/<projectID>` by default, the scheme from `AgentIdentity`): opens a project's last build without rebuilding. Everything else returns nil so it can
-/// fall through to the other link handlers.
+/// `<scheme>://run/<projectID>`, with the host's scheme: opens a project's last build without rebuilding. Everything else
+/// returns nil so it can fall through to the other link handlers.
 public enum RunLink {
     public static let host = "run"
 
-    public static func url(projectID: UUID, identity: AgentIdentity = AgentIdentity()) -> URL {
+    public static func url(projectID: UUID, host: BuildHost) -> URL {
         var parts = URLComponents()
-        parts.scheme = identity.linkScheme; parts.host = host; parts.path = "/" + projectID.uuidString
+        parts.scheme = host.agentIdentity.linkScheme; parts.host = Self.host; parts.path = "/" + projectID.uuidString
         return parts.url!
     }
 
-    public static func projectID(from url: URL, identity: AgentIdentity = AgentIdentity()) -> UUID? {
-        guard url.scheme?.lowercased() == identity.linkScheme.lowercased(), url.host()?.lowercased() == host else { return nil }
+    public static func projectID(from url: URL, host: BuildHost) -> UUID? {
+        guard url.scheme?.lowercased() == host.agentIdentity.linkScheme.lowercased(), url.host()?.lowercased() == Self.host else { return nil }
         let components = url.pathComponents.filter { $0 != "/" }
         guard components.count == 1, url.pathComponents.first == "/" else { return nil }
         return UUID(uuidString: components[0])
