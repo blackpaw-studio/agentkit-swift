@@ -752,6 +752,16 @@
     "The asset path \"%@\" is not valid inside an app bundle." : {
 
     },
+    "The build planned the wrong number of object files: %lld, not %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The build planned the wrong number of object files: %1$lld, not %2$lld."
+          }
+        }
+      }
+    },
     "The callback couldn't be read." : {
 
     },
