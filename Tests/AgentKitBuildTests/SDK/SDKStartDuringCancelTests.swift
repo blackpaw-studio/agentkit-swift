@@ -78,13 +78,19 @@ import Testing
         #expect(isInstalled, "ended as \(model.phase)")
     }
 
-    /// Cancelled while it ran, so the old transfer is still unwinding when the new start is asked for.
+    /// Cancelled while it ran, so the old transfer hasn't stopped yet when the new start is asked for. The transport stays
+    /// shut until the cancel is deleting files, so the old download can't be the one that finishes.
     @Test func startingAgainWhileACancelledDownloadUnwindsFinishesTheInstall() async throws {
         model.startDownload()
         await transport.waitForFirstCall()
 
+        files.hold()
         model.cancel()
         model.startDownload()
+        await files.waitUntilHeld()
+        #expect(isDownloading, "the old transfer has ended, and the row says \(model.phase)")
+
+        files.release()
         await transport.open()
         await model.settle()
         #expect(isInstalled, "ended as \(model.phase)")
