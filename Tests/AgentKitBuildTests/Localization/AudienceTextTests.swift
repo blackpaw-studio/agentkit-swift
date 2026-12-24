@@ -20,6 +20,8 @@ import Testing
     @Test func buildArgsErrors() {
         expectSplit(BuildArgsError.noSources, english: "The project has no .swift files to build.")
         expectSplit(BuildArgsError.testingUnavailable, english: "Tests are unavailable: Swift Testing isn't installed.")
+        expectSplit(BuildArgsError.outputCount(expected: 2, got: 1),
+                    english: "The build planned the wrong number of object files: 1, not 2.")
     }
 
     @Test func linkerRuntimeErrors() {
