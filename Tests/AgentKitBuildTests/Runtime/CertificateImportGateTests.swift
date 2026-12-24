@@ -117,7 +117,7 @@ import Foundation
 
     @Test func rejectionMessagesCarryNoCertificateMaterial() throws {
         let rejections: [CertificateImportRejection] = [
-            .openP12, .wrongPassword, .signerUnavailable, .teamId, .decode(.invalidBase64), .saveFailed, .notP12, .fileTooLarge,
+            .openP12, .wrongPassword, .signerUnavailable(appName: "Appwright"), .teamId, .decode(.invalidBase64), .saveFailed, .notP12, .fileTooLarge,
         ]
         for rejection in rejections {
             let message = try #require(rejection.errorDescription)

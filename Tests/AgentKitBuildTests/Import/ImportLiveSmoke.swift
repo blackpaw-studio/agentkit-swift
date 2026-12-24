@@ -16,7 +16,7 @@ struct ImportLiveSmoke {
         defer { fx.cleanUp() }
         let source = GitHubRepoSource(fetch: GuardedFetch(fetcher: URLSessionAssetFetcher(), resolver: SystemHostResolver()),
                                       token: nil)
-        let model = ProjectImportModel(importer: fx.importer, fetchGitHub: { try await source.fetch($0, into: $1) },
+        let model = ProjectImportModel(importer: fx.importer, host: .appwright, fetchGitHub: { try await source.fetch($0, into: $1) },
                                        resolvePackages: { $0 }, isAgentBusy: { _ in false })
         model.importGitHub(Self.repo)
         await model.settle()
@@ -28,6 +28,6 @@ struct ImportLiveSmoke {
         #expect(try fx.store.load(project.id).fileOrder == project.fileOrder)
         #expect(fx.stagingContents().isEmpty)
         print("live import \(Self.repo)@\(origin.ref) \(origin.sha.prefix(7)): \(project.fileOrder) "
-              + "report: \(report?.plainText.replacingOccurrences(of: "\n", with: " | ") ?? "clean")")
+              + "report: \(report?.plainText(host: .appwright).replacingOccurrences(of: "\n", with: " | ") ?? "clean")")
     }
 }

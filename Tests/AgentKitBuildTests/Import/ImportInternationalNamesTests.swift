@@ -19,9 +19,9 @@ import Foundation
         defer { try? FileManager.default.removeItem(at: dir) }
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let out = dir.appendingPathComponent("out")
-        try ProjectZipExtractor.extract(zip: try zip.write(in: dir), to: out)
+        try ProjectZipExtractor.extract(zip: try zip.write(in: dir), to: out, host: .appwright)
         let tree = try ImportTree.scan(directory: out)
-        var context = ImportContext(fallbackName: "x")
+        var context = ImportContext(fallbackName: "x", host: .appwright)
         context.normalizeIcon = { $0 }
         return (try ImportMapper.map(tree, context: context).get(), tree.files.map(\.path))
     }

@@ -26,7 +26,7 @@ import Testing
     private func layout() -> ToolchainLayout {
         ToolchainLayout(resources: resources, frameworks: resources.appendingPathComponent("Frameworks"),
                         sdks: SDKLocator(sdkRoot: sdkRoot, bundleResources: resources, catalog: SDKCatalog.Catalog(pins: [pin])),
-                        runtimeCache: runtimeCache)
+                        runtimeCache: runtimeCache, host: .appwright)
     }
 
     private func environment(_ platform: BuildPlatform) throws -> BuildEnvironment {
@@ -97,7 +97,7 @@ import Testing
         }
         let layout = ToolchainLayout(resources: resources, frameworks: resources.appendingPathComponent("Frameworks"),
                                      sdks: SDKLocator(sdkRoot: sdkRoot, bundleResources: resources, catalog: SDKCatalog.Catalog(pins: pins)),
-                                     runtimeCache: runtimeCache)
+                                     runtimeCache: runtimeCache, host: .appwright)
         return (layout, dirs[0], dirs[1])
     }
 
@@ -156,7 +156,7 @@ import Testing
         ToolchainLayout(resources: resources, frameworks: resources.appendingPathComponent("Frameworks"),
                         sdks: SDKLocator(sdkRoot: dir.url.appendingPathComponent("SDK"), bundleResources: resources,
                                          catalog: SDKCatalog.Catalog(pins: [])),
-                        runtimeCache: runtimeCache, testingPin: pin)
+                        runtimeCache: runtimeCache, host: .appwright, testingPin: pin)
     }
 
     private func testsEnvironment(_ layout: ToolchainLayout, projectSDK: String) throws -> BuildEnvironment {

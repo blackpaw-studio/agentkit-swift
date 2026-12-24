@@ -14,15 +14,17 @@ public struct ImportContext: Sendable {
     /// Entries of the archive that weren't unpacked because of their names (`ProjectZipExtractor.extract`), for the report.
     public var unusablePaths: [String] = []
     /// Turns a repo's icon image into what `AppIcon.png` stores. The image is a stranger's, so it gets the lower limit.
-    public var normalizeIcon: @Sendable (Data) throws -> Data = { try AppIconImage.normalize($0, limit: .stored).png }
+    public var normalizeIcon: @Sendable (Data) throws -> Data
 
-    public init(name: String? = nil, fallbackName: String, origin: ProjectOrigin? = nil, limits: ImportMapper.Limits = .standard,
+    public init(name: String? = nil, fallbackName: String, host: BuildHost, origin: ProjectOrigin? = nil,
+                limits: ImportMapper.Limits = .standard,
                 defaultSDKVersion: String = BuildSettings.legacySDKVersion) {
         self.defaultSDKVersion = defaultSDKVersion
         self.name = name
         self.fallbackName = fallbackName
         self.origin = origin
         self.limits = limits
+        normalizeIcon = { try AppIconImage.normalize($0, host: host, limit: .stored).png }
     }
 }
 

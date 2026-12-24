@@ -75,6 +75,6 @@ import Testing
     }
 
     @Test func aCallbackToAnotherHostIsRefused() throws {
-        #expect(try claim("appwright://certificate?cert=YWJj&password=pw") == .rejected(.decode(.wrongScheme)))
+        #expect(try claim("appwright://certificate?cert=YWJj&password=pw") == .rejected(.decode(.wrongScheme(appName: "Sample Host"))))
     }
 }

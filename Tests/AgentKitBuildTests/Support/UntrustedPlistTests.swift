@@ -139,7 +139,7 @@ private final class EndlessArray: NSArray, @unchecked Sendable {
     }
 
     @Test func theRefusalSaysWhy() {
-        for text in [InfoPlistError.unusableKey.diagnostic(for: .model).message, EntitlementsError.unusableKey.localizedDescription] {
+        for text in [InfoPlistError.unusableKey.diagnostic(for: .model, host: .appwright).message, EntitlementsError.unusableKey.localizedDescription] {
             #expect(text.contains("longer than 512 characters or has too many combining marks"))
         }
     }

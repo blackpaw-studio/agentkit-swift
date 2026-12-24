@@ -9,6 +9,7 @@ import Foundation
     static let layout = ToolchainLayout(resources: URL(fileURLWithPath: "/nonexistent"), frameworks: URL(fileURLWithPath: "/nonexistent"),
                                         sdks: SDKLocator(sdkRoot: URL(fileURLWithPath: "/nonexistent"), bundleResources: URL(fileURLWithPath: "/nonexistent")),
                                         runtimeCache: URL(fileURLWithPath: "/nonexistent"),
+                                        host: .appwright,
                                         testingPin: pin)
 
     @Test func aProjectWhoseSDKHasNoTestingIsUnavailableAndNamesBothSDKs() async throws {

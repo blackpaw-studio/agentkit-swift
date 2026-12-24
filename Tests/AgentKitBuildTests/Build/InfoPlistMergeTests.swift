@@ -134,19 +134,19 @@ import Foundation
         guard case .malformed(let line, let reason) = error else { Issue.record("\(error)"); return }
         #expect(line == 6)
         #expect(!reason.isEmpty)
-        #expect(error.diagnostic(for: .user).line == 6)
+        #expect(error.diagnostic(for: .user, host: .appwright).line == 6)
     }
 
     /// The parser quotes the file's text in its error, and that ends up on screen and in the model's context.
     @Test func aLongParserErrorIsCutShort() throws {
         let error = try #require(failure(xml("<dict><key>A</key><\(String(repeating: "x", count: 50_000))/></dict>")))
-        #expect(error.diagnostic(for: .model).message.count < 500)
+        #expect(error.diagnostic(for: .model, host: .appwright).message.count < 500)
     }
 
     @Test func aParserErrorMadeOfOneEndlessCharacterIsCutShortToo() throws {
         let marks = "e" + String(repeating: "\u{301}", count: 50_000)
         let error = try #require(failure(xml("<dict><key>A</key><\(marks)/></dict>")))
-        #expect(error.diagnostic(for: .model).message.utf8.count < 1_000)
+        #expect(error.diagnostic(for: .model, host: .appwright).message.utf8.count < 1_000)
     }
 
     @Test func aNonDictionaryRootFails() {
@@ -190,8 +190,8 @@ import Foundation
 
     @Test func diagnosticsNameTheFileAndLineForBothReaders() throws {
         let warning = try #require(try InfoPlistMerge.parse(xml("<dict>\n<key>CFBundleVersion</key><string>1</string></dict>")).warnings.first)
-        let translated = TextAudience.$userTransform.withValue({ "[t] " + $0 }) { warning.diagnostic(for: .user) }
-        let english = TextAudience.$userTransform.withValue({ "[t] " + $0 }) { warning.diagnostic(for: .model) }
+        let translated = TextAudience.$userTransform.withValue({ "[t] " + $0 }) { warning.diagnostic(for: .user, host: .appwright) }
+        let english = TextAudience.$userTransform.withValue({ "[t] " + $0 }) { warning.diagnostic(for: .model, host: .appwright) }
         #expect(translated.message.hasPrefix("[t] "))
         #expect(!english.message.hasPrefix("[t] "))
         for diagnostic in [translated, english] {
@@ -200,12 +200,12 @@ import Foundation
             #expect(diagnostic.severity == .warning)
             #expect(diagnostic.message.contains("CFBundleVersion"))
         }
-        #expect(InfoPlistError.notADictionary.diagnostic(for: .model).severity == .error)
+        #expect(InfoPlistError.notADictionary.diagnostic(for: .model, host: .appwright).severity == .error)
     }
 
     @Test func aFileThatCantBeReadIsADiagnosticInEnglishForTheModel() {
         let error = ProjectRootFileError.link(.infoPlist)
-        let message = TextAudience.$userTransform.withValue({ _ in "übersetzt" }) { InfoPlistError.unreadable(error).diagnostic(for: .model).message }
+        let message = TextAudience.$userTransform.withValue({ _ in "übersetzt" }) { InfoPlistError.unreadable(error).diagnostic(for: .model, host: .appwright).message }
         #expect(message.contains("Info.plist is a link"))
     }
 }

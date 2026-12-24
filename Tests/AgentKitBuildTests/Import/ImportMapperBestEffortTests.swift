@@ -152,7 +152,7 @@ import AgentKit
     @Test func theOriginComesFromTheContext() throws {
         let origin = ProjectOrigin(repo: "o/r", ref: "main", sha: "abc", subdir: nil)
         let mapping = try ImportMapper.map(TreeFixture.tree(["A.swift": app]),
-                                           context: ImportContext(name: "r", fallbackName: "x", origin: origin)).get()
+                                           context: ImportContext(name: "r", fallbackName: "x", host: .appwright, origin: origin)).get()
         #expect(mapping.plan.origin == origin)
     }
 }

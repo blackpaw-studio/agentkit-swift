@@ -131,7 +131,10 @@ public struct AgentProviderChoice: Equatable, Sendable, Identifiable {
 public enum AgentKeySetupCopy {
     public static let title = String(localized: "AI agent", bundle: .module)
     public static let addKeyTitle = String(localized: "Add an API key", bundle: .module)
-    public static let message = String(localized: "The agent uses your own API key from an AI provider. You pay the provider directly; Appwright never sees your key.", bundle: .module)
+    public static func message(host: BuildHost) -> String {
+        let appName = host.agentIdentity.appName
+        return String(localized: "The agent uses your own API key from an AI provider. You pay the provider directly; \(appName) never sees your key.", bundle: .module)
+    }
     public static let footer = String(localized: "You can still create, edit and run apps without the agent. Add a key any time in Settings.", bundle: .module)
     public static let modelFooter = String(localized: "Your key is saved. Choose one of that provider's models for the agent to use.", bundle: .module)
 }

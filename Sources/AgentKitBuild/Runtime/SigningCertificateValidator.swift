@@ -20,14 +20,17 @@ public enum SignerRead: Equatable, Sendable {
 public struct SigningCertificateValidator: Sendable {
     private let read: @Sendable (ImportedCertificate) -> SignerRead
 
+    private let appName: String
+
     /// `read` wraps LiveContainer's `getCertTeamIdWithKeyData`, whose bare nil hides why it failed.
-    public init(read: @escaping @Sendable (ImportedCertificate) -> SignerRead) {
+    public init(host: BuildHost, read: @escaping @Sendable (ImportedCertificate) -> SignerRead) {
+        appName = host.agentIdentity.appName
         self.read = read
     }
 
     public func validate(_ certificate: ImportedCertificate) -> Result<String, CertificateImportRejection> {
         switch read(certificate) {
-        case .signerUnavailable: .failure(.signerUnavailable)
+        case .signerUnavailable: .failure(.signerUnavailable(appName: appName))
         case .wrongPassword: .failure(.wrongPassword)
         case .unreadable: .failure(.openP12)
         case .teamId(let id) where id.isEmpty: .failure(.teamId)

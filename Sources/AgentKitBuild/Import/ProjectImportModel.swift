@@ -33,6 +33,8 @@ public final class ProjectImportModel {
     public private(set) var phase: Phase = .idle
 
     @ObservationIgnored private let importer: ProjectImporter
+    /// Whose name the import's text carries.
+    @ObservationIgnored private let host: BuildHost
     @ObservationIgnored private let fetchGitHub: FetchGitHub
     @ObservationIgnored private let resolvePackages: ResolvePackages
     @ObservationIgnored private let isAgentBusy: @MainActor (UUID) -> Bool
@@ -45,11 +47,12 @@ public final class ProjectImportModel {
     /// - Parameters:
     ///   - fetchGitHub: downloads a repo into the given work folder; the host builds it with the stored token.
     ///   - isAgentBusy: whether a project's agent has a request in flight. Replace is refused while it does.
-    public init(importer: ProjectImporter, fetchGitHub: @escaping FetchGitHub, resolvePackages: @escaping ResolvePackages,
+    public init(importer: ProjectImporter, host: BuildHost, fetchGitHub: @escaping FetchGitHub, resolvePackages: @escaping ResolvePackages,
                 isAgentBusy: @escaping @MainActor (UUID) -> Bool, limits: ImportLimits = .standard,
                 defaultSDKVersion: @escaping @Sendable () -> String = { BuildSettings.legacySDKVersion }) {
         self.defaultSDKVersion = defaultSDKVersion
         self.importer = importer
+        self.host = host
         self.fetchGitHub = fetchGitHub
         self.resolvePackages = resolvePackages
         self.isAgentBusy = isAgentBusy
@@ -77,15 +80,16 @@ public final class ProjectImportModel {
             phase = .failed(error.localizedDescription)
         case .success(let url):
             let limits = limits, defaultSDKVersion = defaultSDKVersion()
-            start { work in
+            start { [host] work in
                 let scoped = url.startAccessingSecurityScopedResource()
                 defer {
                     if scoped { url.stopAccessingSecurityScopedResource() }
                     PickedCopy.discard(url)
                 }
                 let root = work.appendingPathComponent("zip")
-                var context = ImportContext(fallbackName: url.deletingPathExtension().lastPathComponent, defaultSDKVersion: defaultSDKVersion)
-                context.unusablePaths = try ProjectZipExtractor.extract(zip: url, to: root, limits: limits)
+                var context = ImportContext(fallbackName: url.deletingPathExtension().lastPathComponent, host: host,
+                                            defaultSDKVersion: defaultSDKVersion)
+                context.unusablePaths = try ProjectZipExtractor.extract(zip: url, to: root, host: host, limits: limits)
                 return (root, context)
             }
         }
@@ -103,10 +107,11 @@ public final class ProjectImportModel {
         case .success(let parsed): input = parsed
         }
         let fetchGitHub = fetchGitHub, defaultSDKVersion = defaultSDKVersion()
-        start { work in
+        start { [host] work in
             let fetched = try await fetchGitHub(input, work)
             let fallback = fetched.origin.subdir.map { ($0 as NSString).lastPathComponent } ?? input.repo
-            return (fetched.root, ImportContext(fallbackName: fallback, origin: fetched.origin, defaultSDKVersion: defaultSDKVersion))
+            return (fetched.root, ImportContext(fallbackName: fallback, host: host, origin: fetched.origin,
+                                                defaultSDKVersion: defaultSDKVersion))
         }
     }
 

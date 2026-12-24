@@ -11,10 +11,10 @@ public enum ProjectAppIcon {
     /// There is a file, but it can't be an icon. The project uses its symbol and tint, and the build log says why.
     case unusable(any Error)
 
-    public static func load(in directory: URL) -> ProjectAppIcon {
+    public static func load(in directory: URL, host: BuildHost) -> ProjectAppIcon {
         do {
             guard let data = try ProjectRootFile.appIcon.read(in: directory) else { return .none }
-            return .image(try AppIconImage.icon(data))
+            return .image(try AppIconImage.icon(data, host: host))
         } catch {
             return .unusable(error)
         }
@@ -33,6 +33,6 @@ public enum ProjectAppIcon {
 
     /// The image for the screen; nil when the symbol should be drawn.
     public func scaled(pixels: Int) -> CGImage? {
-        image.flatMap { try? AppIconImage.scaled($0, pixels: pixels) }
+        image.flatMap { AppIconImage.square(of: $0, pixels: pixels) }
     }
 }

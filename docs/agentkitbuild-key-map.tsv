@@ -1,4 +1,18 @@
 old_key	new_key	app_arg	arg_map	status
+Apple's server answered in a way Appwright didn't expect. Try again.	Apple's server answered in a way %@ didn't expect. Try again.	1		parameterized
+Appwright couldn't read its list of SDK files. Update Appwright, then try again.	%@ couldn't read its list of SDK files. Update %@, then try again.	1,2		parameterized
+Appwright manages %@, so the value here is ignored	%@ manages %@, so the value here is ignored	1	1>2	parameterized
+Appwright sets it	%@ sets it	1		parameterized
+Signing support couldn't load, so the certificate can't be checked. Reinstall Appwright and try again.	Signing support couldn't load, so the certificate can't be checked. Reinstall %@ and try again.	1		parameterized
+The agent uses your own API key from an AI provider. You pay the provider directly; Appwright never sees your key.	The agent uses your own API key from an AI provider. You pay the provider directly; %@ never sees your key.	1		parameterized
+The certificate link was not meant for Appwright.	The certificate link was not meant for %@.	1		parameterized
+The file is damaged or isn't an image Appwright can read. Try a PNG or JPEG.	The file is damaged or isn't an image %@ can read. Try a PNG or JPEG.	1		parameterized
+The zip uses a feature Appwright can't read (%@).	The zip uses a feature %@ can't read (%@).	1	1>2	parameterized
+This iOS SDK needs a newer version of Appwright.	This iOS SDK needs a newer version of %@.	1		parameterized
+This version of Appwright can't download that SDK.	This version of %@ can't download that SDK.	1		parameterized
+This version of Appwright can't use the iOS %@ SDK.	This version of %@ can't use the iOS %@ SDK.	1	1>2	parameterized
+Update Appwright	Update %@	1		parameterized
+this build of Appwright is missing its linker runtime (%@)	this build of %@ is missing its linker runtime (%@)	1	1>2	parameterized
 An SDK per project				stays
 Appwright's runtime extension is missing. Use an installer or signer that keeps app extensions, then reinstall Appwright. Appwright can't run inside LiveContainer.				stays
 Each project keeps its SDK. Change it in the project's Build Settings.				stays

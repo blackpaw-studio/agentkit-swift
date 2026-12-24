@@ -96,7 +96,7 @@ import Foundation
     }
 
     func fileCoordinator(store: MemoryStore = MemoryStore(), log: CallLog = CallLog()) -> CertificateImportCoordinator {
-        let validator = SigningCertificateValidator { certificate in
+        let validator = SigningCertificateValidator(host: .appwright) { certificate in
             log.hit()
             return SigningCertificateValidatorTests.signerReader(certificate)
         }

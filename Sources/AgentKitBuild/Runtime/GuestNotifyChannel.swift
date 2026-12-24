@@ -124,7 +124,7 @@ public final class GuestNotifyChannel {
 
     private func answer(_ token: String, _ location: Location, _ reply: Task<GuestNotifyReply, Never>) -> Task<Void, Never> {
         Task { @MainActor in
-            let encoded = await reply.value.encoded()
+            let encoded = await reply.value.encoded(host: scheduler.host)
             _ = ConfinedFile.createAtomically(under: location.container, path: location.path + ["notify-\(token).reply"],
                                               contents: encoded)
             removeRequest(token, location)

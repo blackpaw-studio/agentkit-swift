@@ -23,7 +23,7 @@ import Testing
             let (root, decodes) = (root, decodes)
             loader = ProjectIconLoader(directory: { root.appendingPathComponent($0.uuidString) }) { folder in
                 decodes.record(folder)
-                return ProjectAppIcon.load(in: folder).scaled(pixels: 32)
+                return ProjectAppIcon.load(in: folder, host: .appwright).scaled(pixels: 32)
             }
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         }
@@ -106,7 +106,7 @@ import Testing
         let side = AppIconImage.Limit.stored.maxDimension
         try fx.write(IconFixtures.blackPNG(width: side + 1, height: side + 1))
         #expect(await fx.refreshed() == .symbol)
-        #expect(ProjectAppIcon.load(in: fx.folder).buildWarning?.contains("too large") == true)
+        #expect(ProjectAppIcon.load(in: fx.folder, host: .appwright).buildWarning?.contains("too large") == true)
 
         try fx.write(IconFixtures.blackPNG(width: side, height: side))
         #expect(color(await fx.refreshed()) != nil)
@@ -117,16 +117,16 @@ import Testing
     @Test func loadTellsAMissingImageFromAUsableAndABadOne() throws {
         let fx = try Fixture()
         defer { fx.cleanUp() }
-        #expect(ProjectAppIcon.load(in: fx.folder).image == nil)
-        #expect(ProjectAppIcon.load(in: fx.folder).buildWarning == nil)
+        #expect(ProjectAppIcon.load(in: fx.folder, host: .appwright).image == nil)
+        #expect(ProjectAppIcon.load(in: fx.folder, host: .appwright).buildWarning == nil)
 
         try fx.write(red)
-        #expect(ProjectAppIcon.load(in: fx.folder).image != nil)
-        #expect(ProjectAppIcon.load(in: fx.folder).buildWarning == nil)
+        #expect(ProjectAppIcon.load(in: fx.folder, host: .appwright).image != nil)
+        #expect(ProjectAppIcon.load(in: fx.folder, host: .appwright).buildWarning == nil)
 
         try fx.write(IconFixtures.stripes([.red], width: 200, height: 100))
-        #expect(ProjectAppIcon.load(in: fx.folder).image == nil)
-        let warning = try #require(ProjectAppIcon.load(in: fx.folder).buildWarning)
+        #expect(ProjectAppIcon.load(in: fx.folder, host: .appwright).image == nil)
+        let warning = try #require(ProjectAppIcon.load(in: fx.folder, host: .appwright).buildWarning)
         #expect(warning.contains("AppIcon.png") && warning.contains("200 × 100"))
     }
 
@@ -136,7 +136,7 @@ import Testing
         let outside = fx.root.appendingPathComponent("outside.png")
         try red.write(to: outside)
         try FileManager.default.createSymbolicLink(at: fx.folder.appendingPathComponent("AppIcon.png"), withDestinationURL: outside)
-        #expect(ProjectAppIcon.load(in: fx.folder).image == nil)
-        #expect(ProjectAppIcon.load(in: fx.folder).buildWarning != nil)
+        #expect(ProjectAppIcon.load(in: fx.folder, host: .appwright).image == nil)
+        #expect(ProjectAppIcon.load(in: fx.folder, host: .appwright).buildWarning != nil)
     }
 }

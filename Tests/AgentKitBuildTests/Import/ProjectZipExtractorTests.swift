@@ -18,7 +18,7 @@ import Foundation
     private func expectRefused(_ zip: HostileZip, _ error: ProjectZipError, limits: ImportLimits? = nil) throws {
         defer { cleanUp() }
         let url = try zip.write(in: dir)
-        #expect(throws: error) { try ProjectZipExtractor.extract(zip: url, to: destination, limits: limits ?? small) }
+        #expect(throws: error) { try ProjectZipExtractor.extract(zip: url, to: destination, host: .appwright, limits: limits ?? small) }
         #expect(!FileManager.default.fileExists(atPath: destination.path))
         #expect(try FileManager.default.contentsOfDirectory(atPath: dir.path) == ["in.zip"])
     }
@@ -30,7 +30,7 @@ import Foundation
         zip.file("App/App.swift", "@main struct A {}")
         zip.add(.init(name: "App/Assets/big.bin", data: Array(repeating: 7, count: 20_000), deflate: true))
         let url = try zip.write(in: dir)
-        try ProjectZipExtractor.extract(zip: url, to: destination, limits: small)
+        try ProjectZipExtractor.extract(zip: url, to: destination, host: .appwright, limits: small)
         #expect(try Data(contentsOf: destination.appendingPathComponent("App/App.swift")) == Data("@main struct A {}".utf8))
         #expect(try Data(contentsOf: destination.appendingPathComponent("App/Assets/big.bin")) == Data(repeating: 7, count: 20_000))
     }
@@ -42,7 +42,7 @@ import Foundation
         zip.file("__MACOSX/App/._A.swift")
         zip.file("App/._A.swift")
         zip.file("App/.DS_Store")
-        try ProjectZipExtractor.extract(zip: try zip.write(in: dir), to: destination, limits: small)
+        try ProjectZipExtractor.extract(zip: try zip.write(in: dir), to: destination, host: .appwright, limits: small)
         #expect(try FileManager.default.contentsOfDirectory(atPath: destination.path) == ["App"])
         #expect(try FileManager.default.contentsOfDirectory(atPath: destination.appendingPathComponent("App").path) == ["A.swift"])
     }
@@ -121,7 +121,7 @@ import Foundation
         defer { cleanUp() }
         let url = dir.appendingPathComponent("in.zip")
         try Data("hello".utf8).write(to: url)
-        #expect(throws: ProjectZipError.notAZip) { try ProjectZipExtractor.extract(zip: url, to: destination, limits: small) }
+        #expect(throws: ProjectZipError.notAZip) { try ProjectZipExtractor.extract(zip: url, to: destination, host: .appwright, limits: small) }
         #expect(!FileManager.default.fileExists(atPath: destination.path))
     }
 
@@ -141,7 +141,7 @@ import Foundation
         for name in ["App/ok.swift", "App/a\(marks).swift", "App/b\(marks)\u{301}.swift", long, "App/c\(marks)\u{301}/", "__MACOSX/\(long)"] {
             zip.file(name, name.hasSuffix("/") ? "" : "x")
         }
-        let left = try ProjectZipExtractor.extract(zip: try zip.write(in: dir), to: destination, limits: small)
+        let left = try ProjectZipExtractor.extract(zip: try zip.write(in: dir), to: destination, host: .appwright, limits: small)
         #expect(left == ["App/b\(marks)\u{301}.swift", String(repeating: "a", count: UntrustedText.maxReported) + "…"])
         #expect(try FileManager.default.contentsOfDirectory(atPath: destination.path) == ["App"])
         #expect(try FileManager.default.contentsOfDirectory(atPath: destination.appendingPathComponent("App").path).count == 2)

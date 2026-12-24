@@ -29,6 +29,7 @@ import Testing
         let prompts = prompts
         return SDKSetupModel(
             pin: pin, locator: locator, session: session,
+            host: .appwright,
             requests: SDKSetupModel.Requests(signIn: { prompts.signIns += 1 }, chooseFile: { prompts.fileChoices += 1 }),
             makeInstaller: { session in
                 SDKInstaller(loader: loader, session: session, transport: transport, sdkRoot: sdkRoot, freeSpace: Space(),
@@ -105,8 +106,8 @@ import Testing
         let model = try model(transport)
         signedIn(model)
         await model.settle()
-        #expect(model.phase == .failed(.download(.sessionExpired)))
-        #expect(SDKProblem.download(.sessionExpired).action == .signIn)
+        #expect(model.phase == .failed(.download(.sessionExpired, host: .appwright)))
+        #expect(SDKProblem.download(.sessionExpired, host: .appwright).action == .signIn)
 
         model.perform(.retry)
         await model.settle()
@@ -117,7 +118,7 @@ import Testing
         let model = try model(FixtureTransport(data: xip, failure: .notConnectedToInternet))
         signedIn(model)
         await model.settle()
-        #expect(model.phase == .failed(.download(.offline)))
+        #expect(model.phase == .failed(.download(.offline, host: .appwright)))
         #expect(!model.isInstalled)
     }
 

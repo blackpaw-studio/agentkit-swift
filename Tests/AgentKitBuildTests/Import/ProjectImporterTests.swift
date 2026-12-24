@@ -41,7 +41,7 @@ struct ImportFixture {
     }
 
     func mapping(_ tree: ImportTree) throws -> ImportMapping {
-        try ImportMapper.map(tree, context: ImportContext(fallbackName: "zip")).get()
+        try ImportMapper.map(tree, context: ImportContext(fallbackName: "zip", host: .appwright)).get()
     }
 }
 
