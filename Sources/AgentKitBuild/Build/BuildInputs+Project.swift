@@ -17,12 +17,11 @@ extension ProjectStore {
     /// `pins` are the package pins the build actually linked; nil reads `Packages.resolved` now. A build passes its own,
     /// because an update that lands mid-build would otherwise be recorded for a binary that doesn't contain it.
     /// `infoPlist` is the same idea: a build passes the bytes it read.
-    /// The error for a `Packages.resolved` from a newer version names `identity`'s app.
+    /// The error for a `Packages.resolved` from a newer version names `host`'s app.
     /// Files are read lazily by `InputsDigest.compute`, memory-mapped so a large asset isn't copied into the heap.
-    public func buildInputs(for project: Project, sources: [URL]? = nil,
+    public func buildInputs(for project: Project, host: BuildHost, sources: [URL]? = nil,
                             pins: [PackagesResolved.Pin]? = nil,
-                            infoPlist: BuildInputs.InfoPlistSource = .live,
-                            identity: AgentIdentity = AgentIdentity()) throws -> BuildInputs {
+                            infoPlist: BuildInputs.InfoPlistSource = .live) throws -> BuildInputs {
         let dir = directory(project.id)
         func file(_ name: String, at url: URL) -> BuildInputs.File {
             BuildInputs.File(name: name, load: { try Data(contentsOf: url, options: .mappedIfSafe) })
@@ -36,6 +35,6 @@ extension ProjectStore {
         case .built(let data): data
         }
         return BuildInputs(bundleID: project.bundleID, settings: project.build, sources: sourceFiles, assets: assetFiles,
-                           pins: try pins ?? PackagesResolved.load(from: dir, identity: identity).pins, infoPlist: plist)
+                           pins: try pins ?? PackagesResolved.load(from: dir, identity: host.agentIdentity).pins, infoPlist: plist)
     }
 }
