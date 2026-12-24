@@ -107,15 +107,11 @@ final class PreviewDriverFixture {
         try await until("the first launch") { log.last == "launch first" }
     }
 
-    /// Lets the driver's tasks run until `condition` holds. The limit only ends a test that has already failed.
-    func until(_ what: String, _ condition: () -> Bool) async throws {
-        let limit = ContinuousClock.now + .seconds(5)
-        while !condition() {
-            guard ContinuousClock.now < limit else {
-                Issue.record("Never happened: \(what). Log: \(log)")
-                throw TimedOut()
-            }
-            await Task.yield()
+    /// Lets the driver's tasks run until `condition` holds.
+    func until(_ what: String, _ condition: @MainActor () -> Bool) async throws {
+        guard await eventually(condition) else {
+            Issue.record("Never happened: \(what). Log: \(log)")
+            throw TimedOut()
         }
     }
 }
