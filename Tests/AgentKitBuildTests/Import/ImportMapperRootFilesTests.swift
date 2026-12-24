@@ -11,7 +11,7 @@ import AgentKit
     private func map(_ files: [String: Data], normalizeIcon: (@Sendable (Data) throws -> Data)? = nil) throws -> ImportMapping {
         var all = files
         all["MyApp/App.swift"] = app
-        var context = ImportContext(name: "MyApp", fallbackName: "x")
+        var context = ImportContext(name: "MyApp", fallbackName: "x", host: .appwright)
         // Copying unless a test says otherwise: these are about which image is chosen, not what normalizing does to it.
         context.normalizeIcon = normalizeIcon ?? { $0 }
         return try ImportMapper.map(.memory(all), context: context).get()
@@ -150,8 +150,8 @@ import AgentKit
         #expect(dropped.filter { $0.reason == .storyboard }.map(\.key) == ["UIMainStoryboardFile"])
         #expect(mapping.report.skips.isEmpty && mapping.report.skippedByKind.isEmpty)
         #expect(!mapping.report.isClean)
-        #expect(mapping.report.plainText.contains("MyApp/Info.plist"))
-        #expect(mapping.report.plainText.contains("CFBundleURLTypes[0].CFBundleURLName"))
+        #expect(mapping.report.plainText(host: .appwright).contains("MyApp/Info.plist"))
+        #expect(mapping.report.plainText(host: .appwright).contains("CFBundleURLTypes[0].CFBundleURLName"))
     }
 
     @Test func aPlistWithNothingLeftIsNotBroughtInButItsKeysAreReported() throws {
@@ -469,12 +469,12 @@ import AgentKit
 
     private func mapByDefault(icon: Data) throws -> ImportMapping {
         let files = ["MyApp/App.swift": app, "\(set)/icon.png": icon]
-        return try ImportMapper.map(.memory(files), context: ImportContext(name: "MyApp", fallbackName: "x")).get()
+        return try ImportMapper.map(.memory(files), context: ImportContext(name: "MyApp", fallbackName: "x", host: .appwright)).get()
     }
 
     @Test func byDefaultAWideIconComesOutSquareAtFullSizeAndKeepsItsCentre() throws {
         let mapping = try mapByDefault(icon: IconFixtures.stripes([.red, .green, .blue], width: 600, height: 200))
-        let icon = try AppIconImage.icon(#require(mapping.plan.rootFiles[.appIcon]))
+        let icon = try AppIconImage.icon(#require(mapping.plan.rootFiles[.appIcon]), host: .appwright)
         #expect(icon.width == AppIconImage.side && icon.height == AppIconImage.side)
         for x in [0.02, 0.98] { #expect(IconFixtures.color(in: icon, x: x, y: 0.5).isClose(to: .green)) }
         #expect(mapping.report.warnings.contains(.iconEnlarged))

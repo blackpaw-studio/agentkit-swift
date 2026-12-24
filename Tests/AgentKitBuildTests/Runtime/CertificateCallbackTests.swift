@@ -51,7 +51,7 @@ import Foundation
     }
 
     @Test(arguments: [
-        ("other://certificate?cert=AAAA&password=x", CertificateCallbackError.wrongScheme),
+        ("other://certificate?cert=AAAA&password=x", CertificateCallbackError.wrongScheme(appName: "Appwright")),
         ("appwright://open?cert=AAAA&password=x", .wrongHost),
         ("appwright://certificate?password=x", .missingCertificate),
         ("appwright://certificate?cert=AAAA", .missingPassword),

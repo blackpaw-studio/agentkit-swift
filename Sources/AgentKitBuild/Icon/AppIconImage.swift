@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 
 public enum AppIconImageError: Error, Equatable, AudienceDescribing {
     /// Not an image, damaged, or a kind that isn't accepted.
-    case unreadable
+    case unreadable(appName: String)
     /// More pixels, or more bytes, than it is safe to decode.
     case tooLarge
     case notSquare(width: Int, height: Int)
@@ -14,8 +14,8 @@ public enum AppIconImageError: Error, Equatable, AudienceDescribing {
     /// Whole sentences: the Edit Icon sheet shows them in an alert, the build log after a colon.
     public func description(for audience: TextAudience) -> String {
         let text = switch self {
-        case .unreadable:
-            LocalizedStringResource("The file is damaged or isn't an image Appwright can read. Try a PNG or JPEG.", bundle: .module)
+        case .unreadable(let appName):
+            LocalizedStringResource("The file is damaged or isn't an image \(appName) can read. Try a PNG or JPEG.", bundle: .module)
         case .tooLarge:
             LocalizedStringResource("The image is too large. Try a smaller copy.", bundle: .module)
         case .notSquare(let width, let height):
@@ -68,11 +68,11 @@ public enum AppIconImage {
 
     /// The centre square of a picture, upright, on white, at the size icons are stored in.
     /// Pass `.stored` for an image nobody looked at first, such as one an import found.
-    public static func normalize(_ data: Data, limit: Limit = .picked) throws(AppIconImageError) -> Normalized {
-        let source = try Source(data, types: pictureTypes, limit: limit)
+    public static func normalize(_ data: Data, host: BuildHost, limit: Limit = .picked) throws(AppIconImageError) -> Normalized {
+        let source = try Source(data, types: pictureTypes, limit: limit, appName: host.agentIdentity.appName)
         let (long, short) = (max(source.width, source.height), min(source.width, source.height))
         // Large enough that the short side still covers the icon.
-        let png = try png(source.thumbnail(maxPixels: min(long, side * long / short + 1)), pixels: side)
+        let png = try png(source.thumbnail(maxPixels: min(long, side * long / short + 1)), pixels: side, host: host)
         let warnings: [Warning] = (long == short ? [] : [.cropped]) + (short < side ? [.upscaled(from: short)] : [])
         return Normalized(png: png, warnings: warnings)
     }
@@ -80,15 +80,16 @@ public enum AppIconImage {
     /// The image in an icon file, no larger than `side`: `data` has to be a square PNG or JPEG within `Limit.stored`.
     /// ImageIO fills in what a cut-off file is missing, so one with a good header passes. Decode once, then make every
     /// size with `png(_:pixels:)` and `scaled(_:pixels:)`.
-    public static func icon(_ data: Data) throws(AppIconImageError) -> CGImage {
-        let source = try Source(data, types: iconTypes, limit: .stored)
+    public static func icon(_ data: Data, host: BuildHost) throws(AppIconImageError) -> CGImage {
+        let source = try Source(data, types: iconTypes, limit: .stored, appName: host.agentIdentity.appName)
         guard source.width == source.height else { throw .notSquare(width: source.width, height: source.height) }
         return try source.thumbnail(maxPixels: side)
     }
 
     /// The whole picture, upright and in its own shape, with no side longer than `maxPixels`. Never scaled up.
-    public static func thumbnail(_ data: Data, maxPixels: Int) throws(AppIconImageError) -> CGImage {
-        try Source(data, types: pictureTypes, limit: .picked).thumbnail(maxPixels: maxPixels)
+    public static func thumbnail(_ data: Data, maxPixels: Int, host: BuildHost) throws(AppIconImageError) -> CGImage {
+        try Source(data, types: pictureTypes, limit: .picked, appName: host.agentIdentity.appName)
+            .thumbnail(maxPixels: maxPixels)
     }
 
     // MARK: Decoding
@@ -103,17 +104,19 @@ public enum AppIconImage {
         let index: Int
         let width: Int
         let height: Int
+        private let appName: String
 
-        init(_ data: Data, types: Set<UTType>, limit: Limit) throws(AppIconImageError) {
+        init(_ data: Data, types: Set<UTType>, limit: Limit, appName: String) throws(AppIconImageError) {
             let options = [kCGImageSourceShouldCache: false] as CFDictionary
             guard data.count <= maxSourceBytes else { throw .tooLarge }
+            self.appName = appName
             guard !data.isEmpty, let image = CGImageSourceCreateWithData(data as CFData, options),
                   let type = (CGImageSourceGetType(image) as String?).flatMap({ UTType($0) }), types.contains(type),
-                  CGImageSourceGetCount(image) > 0 else { throw .unreadable }
+                  CGImageSourceGetCount(image) > 0 else { throw .unreadable(appName: appName) }
             let index = CGImageSourceGetPrimaryImageIndex(image)
             guard let properties = CGImageSourceCopyPropertiesAtIndex(image, index, options) as? [CFString: Any],
                   let width = properties[kCGImagePropertyPixelWidth] as? Int, width > 0,
-                  let height = properties[kCGImagePropertyPixelHeight] as? Int, height > 0 else { throw .unreadable }
+                  let height = properties[kCGImagePropertyPixelHeight] as? Int, height > 0 else { throw .unreadable(appName: appName) }
             // ImageIO holds all of an interlaced PNG in memory, whatever size it is asked for.
             let png = properties[kCGImagePropertyPNGDictionary] as? [CFString: Any]
             let isInterlaced = png?[kCGImagePropertyPNGInterlaceType] as? Int ?? 0 != 0
@@ -131,7 +134,7 @@ public enum AppIconImage {
                 kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
                 kCGImageSourceThumbnailMaxPixelSize: maxPixels, kCGImageSourceShouldCacheImmediately: true,
             ]
-            guard let decoded = CGImageSourceCreateThumbnailAtIndex(image, index, options as CFDictionary) else { throw .unreadable }
+            guard let decoded = CGImageSourceCreateThumbnailAtIndex(image, index, options as CFDictionary) else { throw .unreadable(appName: appName) }
             return decoded
         }
     }
@@ -139,28 +142,34 @@ public enum AppIconImage {
     // MARK: Drawing
 
     /// The centre square of `image` as an opaque PNG of exactly `pixels` × `pixels`.
-    public static func png(_ image: CGImage, pixels: Int) throws(AppIconImageError) -> Data {
-        let square = try scaled(image, pixels: pixels)
+    public static func png(_ image: CGImage, pixels: Int, host: BuildHost) throws(AppIconImageError) -> Data {
+        let square = try scaled(image, pixels: pixels, host: host)
+        let appName = host.agentIdentity.appName
         let data = NSMutableData()
-        guard let destination = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil) else { throw .unreadable }
+        guard let destination = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil) else { throw .unreadable(appName: appName) }
         CGImageDestinationAddImage(destination, square, nil)
-        guard CGImageDestinationFinalize(destination) else { throw .unreadable }
+        guard CGImageDestinationFinalize(destination) else { throw .unreadable(appName: appName) }
         return data as Data
     }
 
     /// The centre square of `image` at `pixels` × `pixels`, drawn on white, in sRGB, without an alpha channel.
-    public static func scaled(_ image: CGImage, pixels side: Int) throws(AppIconImageError) -> CGImage {
+    public static func scaled(_ image: CGImage, pixels side: Int, host: BuildHost) throws(AppIconImageError) -> CGImage {
+        guard let drawn = square(of: image, pixels: side) else { throw .unreadable(appName: host.agentIdentity.appName) }
+        return drawn
+    }
+
+    /// `scaled`, for a caller that only needs to know whether it could be drawn.
+    static func square(of image: CGImage, pixels side: Int) -> CGImage? {
         let crop = min(image.width, image.height)
         let centre = CGRect(x: (image.width - crop) / 2, y: (image.height - crop) / 2, width: crop, height: crop)
         guard let cropped = image.cropping(to: centre), let space = CGColorSpace(name: CGColorSpace.sRGB),
               let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0, space: space,
-                                      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { throw .unreadable }
+                                      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
         let bounds = CGRect(x: 0, y: 0, width: side, height: side)
         context.setFillColor(CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1))
         context.fill(bounds)
         context.interpolationQuality = .high
         context.draw(cropped, in: bounds)
-        guard let drawn = context.makeImage() else { throw .unreadable }
-        return drawn
+        return context.makeImage()
     }
 }

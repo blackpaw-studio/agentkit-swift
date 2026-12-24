@@ -21,7 +21,7 @@ enum TreeFixture {
     static func map(_ tree: ImportTree, name: String? = nil, fallback: String = "Archive",
                     limits: ImportMapper.Limits = .standard,
                     defaultSDKVersion: String = BuildSettings.legacySDKVersion) throws -> ImportMapping {
-        try ImportMapper.map(tree, context: ImportContext(name: name, fallbackName: fallback, limits: limits,
+        try ImportMapper.map(tree, context: ImportContext(name: name, fallbackName: fallback, host: .appwright, limits: limits,
                                                           defaultSDKVersion: defaultSDKVersion)).get()
     }
 

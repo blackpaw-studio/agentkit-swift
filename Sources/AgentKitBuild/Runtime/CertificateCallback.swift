@@ -16,11 +16,13 @@ public struct ImportedCertificate: Equatable, Sendable, CustomStringConvertible,
 
 /// Why a certificate callback was refused. The messages are for people; none quotes the callback.
 public enum CertificateCallbackError: Error, Equatable, Sendable, LocalizedError {
-    case wrongScheme, wrongHost, missingCertificate, missingPassword, invalidBase64, emptyCertificate
+    /// The link used another scheme than the app's own.
+    case wrongScheme(appName: String)
+    case wrongHost, missingCertificate, missingPassword, invalidBase64, emptyCertificate
 
     public var errorDescription: String? {
         switch self {
-        case .wrongScheme: String(localized: "The certificate link was not meant for Appwright.", bundle: .module)
+        case .wrongScheme(let appName): String(localized: "The certificate link was not meant for \(appName).", bundle: .module)
         case .wrongHost: String(localized: "The link is not a certificate import.", bundle: .module)
         case .missingCertificate: String(localized: "The store did not send a certificate.", bundle: .module)
         case .missingPassword: String(localized: "The store did not send the certificate password.", bundle: .module)
@@ -49,7 +51,7 @@ public enum CertificateCallback {
     }
 
     public static func parse(_ url: URL, host: BuildHost) -> Result<ImportedCertificate, CertificateCallbackError> {
-        guard url.scheme?.lowercased() == host.agentIdentity.linkScheme.lowercased() else { return .failure(.wrongScheme) }
+        guard url.scheme?.lowercased() == host.agentIdentity.linkScheme.lowercased() else { return .failure(.wrongScheme(appName: host.agentIdentity.appName)) }
         guard url.host?.lowercased() == Self.host else { return .failure(.wrongHost) }
 
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []

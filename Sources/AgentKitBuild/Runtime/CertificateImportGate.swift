@@ -23,7 +23,7 @@ public enum CertificateImportRejection: Error, Equatable, Sendable, LocalizedErr
     /// The p12 was readable but its password is wrong.
     case wrongPassword
     /// The signing framework (ZSign) didn't load, so the p12 couldn't be checked at all.
-    case signerUnavailable
+    case signerUnavailable(appName: String)
     /// A chosen file isn't a PKCS#12 container at all.
     case notP12
     /// A chosen file is larger than any certificate export.
@@ -51,7 +51,7 @@ public enum CertificateImportRejection: Error, Equatable, Sendable, LocalizedErr
         case .decode(let error): error.errorDescription ?? String(localized: "The callback couldn't be read.", bundle: .module)
         case .openP12: String(localized: "Wrong password, or the file is damaged.", bundle: .module)
         case .wrongPassword: String(localized: "That password is wrong.", bundle: .module)
-        case .signerUnavailable: String(localized: "Signing support couldn't load, so the certificate can't be checked. Reinstall Appwright and try again.", bundle: .module)
+        case .signerUnavailable(let appName): String(localized: "Signing support couldn't load, so the certificate can't be checked. Reinstall \(appName) and try again.", bundle: .module)
         case .notP12: String(localized: "That file isn't a .p12 certificate.", bundle: .module)
         case .fileTooLarge: String(localized: "That file is too large to be a signing certificate.", bundle: .module)
         case .teamId: String(localized: "The certificate has no team ID, so it can't sign apps.", bundle: .module)

@@ -39,8 +39,8 @@ public final class ProjectIconLoader {
         self.decode = decode
     }
 
-    public convenience init(directory: @escaping (UUID) -> URL) {
-        let decoder = Decoder()
+    public convenience init(directory: @escaping (UUID) -> URL, host: BuildHost) {
+        let decoder = Decoder(host: host)
         self.init(directory: directory) { await decoder.image(in: $0) }
     }
 
@@ -87,8 +87,12 @@ public final class ProjectIconLoader {
 
     /// One image at a time, so a grid full of large ones never holds them all in memory at once.
     private actor Decoder {
+        private let host: BuildHost
+
+        init(host: BuildHost) { self.host = host }
+
         func image(in folder: URL) -> CGImage? {
-            ProjectAppIcon.load(in: folder).scaled(pixels: ProjectIconLoader.displayPixels)
+            ProjectAppIcon.load(in: folder, host: host).scaled(pixels: ProjectIconLoader.displayPixels)
         }
     }
 }

@@ -25,7 +25,7 @@ import AgentKit
         let start = String(repeating: "a", count: UntrustedText.maxReported)
         let names = ["b", "c", "d"].map { "A/\(start)\($0)\(Self.marks).txt" }
         for files in [["A.swift": Self.app], ["A.swift": Self.app, "project.json": #"{"formatVersion":2,"name":"S"}"#]] {
-            var context = ImportContext(fallbackName: "x")
+            var context = ImportContext(fallbackName: "x", host: .appwright)
             context.unusablePaths = [names[0], names[1]].map(UntrustedText.forReport)
             let tree = TreeFixture.tree(files.merging([names[2]: ""]) { a, _ in a })
             let skips = try ImportMapper.map(tree, context: context).get().report.skips

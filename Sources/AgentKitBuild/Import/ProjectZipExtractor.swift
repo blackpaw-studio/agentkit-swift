@@ -12,7 +12,7 @@ public enum ProjectZipError: Error, Equatable, LocalizedError {
     case encrypted(String)
     /// Two entries share a path (ignoring case), or a file and a folder do.
     case duplicateEntry(String)
-    case unsupported(String)
+    case unsupported(String, appName: String)
     case corrupt(String)
     case writeFailed(String)
 
@@ -26,7 +26,7 @@ public enum ProjectZipError: Error, Equatable, LocalizedError {
         case .symlink(let n): String(localized: "The zip contains a symbolic link: “\(n)”.", bundle: .module)
         case .encrypted(let n): String(localized: "The zip contains an encrypted file: “\(n)”.", bundle: .module)
         case .duplicateEntry(let n): String(localized: "The zip contains “\(n)” more than once.", bundle: .module)
-        case .unsupported(let what): String(localized: "The zip uses a feature Appwright can't read (\(what)).", bundle: .module)
+        case .unsupported(let what, let appName): String(localized: "The zip uses a feature \(appName) can't read (\(what)).", bundle: .module)
         case .corrupt(let n): String(localized: "The zip is damaged at “\(n)”.", bundle: .module)
         case .writeFailed(let reason): String(localized: "The zip couldn't be unpacked: \(reason)", bundle: .module)
         }
@@ -44,7 +44,8 @@ public enum ProjectZipExtractor {
     /// exist. A failure removes the temp folder and leaves nothing at `destination`. Returns the files left out for their names,
     /// cut for the report.
     @discardableResult
-    public static func extract(zip: URL, to destination: URL, limits: ImportLimits = .standard) throws(ProjectZipError) -> [String] {
+    public static func extract(zip: URL, to destination: URL, host: BuildHost, limits: ImportLimits = .standard) throws(ProjectZipError) -> [String] {
+        let appName = host.agentIdentity.appName
         let fm = FileManager.default
         guard let size = (try? fm.attributesOfItem(atPath: zip.path))?[.size] as? NSNumber else { throw .notAZip }
         guard size.intValue <= limits.maxCompressedBytes else { throw .archiveTooLarge }
@@ -52,7 +53,7 @@ public enum ProjectZipExtractor {
         do {
             reader = try ZipReader(url: zip, limits: .init(maxEntries: limits.maxEntries, maxDirectoryBytes: limits.maxCompressedBytes))
         } catch {
-            throw map(error, entry: zip.lastPathComponent)
+            throw map(error, entry: zip.lastPathComponent, appName: appName)
         }
         let planned = try plan(reader.entries.filter { UntrustedText.isUsablePath($0.name) })
         guard !fm.fileExists(atPath: destination.path) else { throw .writeFailed(String(localized: "the destination already exists", bundle: .module)) }
@@ -60,11 +61,11 @@ public enum ProjectZipExtractor {
             .appendingPathComponent(".\(destination.lastPathComponent).tmp-\(UUID().uuidString)")
         do {
             try fm.createDirectory(at: temp, withIntermediateDirectories: true)
-            try write(planned, from: reader, into: temp, limits: limits)
+            try write(planned, from: reader, into: temp, limits: limits, appName: appName)
             try fm.moveItem(at: temp, to: destination)
         } catch {
             try? fm.removeItem(at: temp)
-            throw map(error, entry: zip.lastPathComponent)
+            throw map(error, entry: zip.lastPathComponent, appName: appName)
         }
         return reader.entries.map(\.name).filter(isLostFile).map(UntrustedText.forReport)
     }
@@ -108,7 +109,8 @@ public enum ProjectZipExtractor {
         return components[0] == "__MACOSX" || last == ".DS_Store" || last.hasPrefix("._")
     }
 
-    private static func write(_ planned: [Planned], from reader: ZipReader, into root: URL, limits: ImportLimits) throws {
+    private static func write(_ planned: [Planned], from reader: ZipReader, into root: URL, limits: ImportLimits,
+                              appName: String) throws {
         let fm = FileManager.default
         var total = 0
         for item in planned {
@@ -134,12 +136,12 @@ public enum ProjectZipExtractor {
                 }
             } catch {
                 if overCap { throw ProjectZipError.extractedTooLarge(item.entry.name) }
-                throw map(error, entry: item.entry.name)
+                throw map(error, entry: item.entry.name, appName: appName)
             }
         }
     }
 
-    private static func map(_ error: Error, entry: String) -> ProjectZipError {
+    private static func map(_ error: Error, entry: String, appName: String) -> ProjectZipError {
         switch error {
         case let error as ProjectZipError: return error
         case let failure as ZipReader.Failure:
@@ -147,7 +149,7 @@ public enum ProjectZipExtractor {
             case .notAZip: return .notAZip
             case .tooLarge: return .tooManyEntries
             case .encrypted(let name): return .encrypted(name)
-            case .unsupported(let what): return .unsupported(what)
+            case .unsupported(let what): return .unsupported(what, appName: appName)
             case .corrupt(let name): return .corrupt(name)
             }
         case is CocoaError: return .writeFailed(error.localizedDescription)

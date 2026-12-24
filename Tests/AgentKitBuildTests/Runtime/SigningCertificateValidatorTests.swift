@@ -20,7 +20,7 @@ import Foundation
 
     @MainActor @Test func sideStoreExportIsImported() async {
         let store = MemoryStore()
-        let validator = SigningCertificateValidator(read: Self.signerReader)
+        let validator = SigningCertificateValidator(host: .appwright, read: Self.signerReader)
         let coordinator = CertificateImportCoordinator(gate: CertificateImportGate(store: store, host: .appwright),
                                                        validate: { validator.validate($0) })
         coordinator.arm()
@@ -31,7 +31,7 @@ import Foundation
     }
 
     func validate(_ read: SignerRead) -> Result<String, CertificateImportRejection> {
-        SigningCertificateValidator { _ in read }
+        SigningCertificateValidator(host: .appwright) { _ in read }
             .validate(ImportedCertificate(p12: SideStoreCertificateFixture.p12, password: "any"))
     }
 
@@ -44,7 +44,7 @@ import Foundation
     }
 
     @Test func signerThatCouldNotLoadIsNotBlamedOnTheFile() {
-        #expect(validate(.signerUnavailable) == .failure(.signerUnavailable))
+        #expect(validate(.signerUnavailable) == .failure(.signerUnavailable(appName: "Appwright")))
     }
 
     @Test func certificateWithoutTeamIdIsRejectedAtTeamId() {
@@ -52,9 +52,9 @@ import Foundation
     }
 
     @Test func eachRejectionExplainsItselfDifferently() throws {
-        let messages = try [CertificateImportRejection.openP12, .wrongPassword, .signerUnavailable, .teamId]
+        let messages = try [CertificateImportRejection.openP12, .wrongPassword, .signerUnavailable(appName: "Appwright"), .teamId]
             .map { try #require($0.errorDescription) }
         #expect(Set(messages).count == messages.count)
-        #expect(!CertificateImportRejection.signerUnavailable.stage.isEmpty)
+        #expect(!CertificateImportRejection.signerUnavailable(appName: "Appwright").stage.isEmpty)
     }
 }

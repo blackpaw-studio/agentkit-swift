@@ -35,11 +35,11 @@ public enum GuestNotifyReply: Equatable, Sendable {
     case ok(status: GuestAuthorizationStatus?)
     case failure(GuestNotifyError)
 
-    public func encoded() -> Data {
+    public func encoded(host: BuildHost) -> Data {
         let object: [String: Any] = switch self {
         case .ok(let status?): ["ok": true, "status": status.rawValue]
         case .ok(nil): ["ok": true]
-        case .failure(let error): ["ok": false, "error": error.message]
+        case .failure(let error): ["ok": false, "error": error.message(host: host)]
         }
         return (try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])) ?? Data(#"{"ok":false}"#.utf8)
     }
@@ -51,7 +51,7 @@ public enum GuestNotifyReply: Equatable, Sendable {
 @MainActor
 public final class GuestNotificationScheduler {
     private let center: any GuestNotificationCenter
-    private let host: BuildHost
+    let host: BuildHost
     private var authorizing: Task<GuestAuthorizationStatus, Never>?
     private var lastChange: Task<Void, Never>?
 

@@ -1,6 +1,30 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ couldn't read its list of SDK files. Update %@, then try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ couldn't read its list of SDK files. Update %2$@, then try again."
+          }
+        }
+      }
+    },
+    "%@ manages %@, so the value here is ignored" : {
+      "comment" : "The values are the app's name and an Info.plist key",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ manages %2$@, so the value here is ignored"
+          }
+        }
+      }
+    },
+    "%@ sets it" : {
+      "comment" : "Why an Info.plist key was left out of an import, after its name"
+    },
     "%@ Your current certificate is unchanged." : {
 
     },
@@ -299,7 +323,7 @@
     "Apple needs you to accept the latest Apple Developer agreement before you can download. Accept it, then try again." : {
 
     },
-    "Apple's server answered in a way Appwright didn't expect. Try again." : {
+    "Apple's server answered in a way %@ didn't expect. Try again." : {
 
     },
     "Apple's server can't send the SDK" : {
@@ -310,15 +334,6 @@
     },
     "Apple's server offered all of Xcode instead of just the iOS SDK. Try again later." : {
 
-    },
-    "Appwright couldn't read its list of SDK files. Update Appwright, then try again." : {
-
-    },
-    "Appwright manages %@, so the value here is ignored" : {
-      "comment" : "The value is an Info.plist key"
-    },
-    "Appwright sets it" : {
-      "comment" : "Why an Info.plist key was left out of an import, after its name"
     },
     "Before import" : {
       "comment" : "Name of the checkpoint taken before an import replaces a project"
@@ -677,7 +692,7 @@
     "Sign in again" : {
 
     },
-    "Signing support couldn't load, so the certificate can't be checked. Reinstall Appwright and try again." : {
+    "Signing support couldn't load, so the certificate can't be checked. Reinstall %@ and try again." : {
 
     },
     "Skipped:" : {
@@ -728,7 +743,7 @@
     "The agent is working on “%@”. Stop the agent first, or import as a copy." : {
 
     },
-    "The agent uses your own API key from an AI provider. You pay the provider directly; Appwright never sees your key." : {
+    "The agent uses your own API key from an AI provider. You pay the provider directly; %@ never sees your key." : {
 
     },
     "The app didn't show a scene." : {
@@ -761,7 +776,7 @@
     "The certificate has no team ID, so it can't sign apps." : {
 
     },
-    "The certificate link was not meant for Appwright." : {
+    "The certificate link was not meant for %@." : {
 
     },
     "The certificate the store sent is not valid base64." : {
@@ -786,7 +801,7 @@
     "The download was damaged" : {
 
     },
-    "The file is damaged or isn't an image Appwright can read. Try a PNG or JPEG." : {
+    "The file is damaged or isn't an image %@ can read. Try a PNG or JPEG." : {
 
     },
     "The file isn't a zip archive." : {
@@ -900,14 +915,31 @@
     "The zip is too large to import (25 MB at most)." : {
 
     },
-    "The zip uses a feature Appwright can't read (%@)." : {
-
+    "The zip uses a feature %@ can't read (%@)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The zip uses a feature %1$@ can't read (%2$@)."
+          }
+        }
+      }
     },
     "This app is being deleted." : {
 
     },
     "This app isn't installed. Build it from Projects." : {
 
+    },
+    "this build of %@ is missing its linker runtime (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "this build of %1$@ is missing its linker runtime (%2$@)"
+          }
+        }
+      }
     },
     "This chat uses %@. Add a %@ key, or start a new chat with another model." : {
       "localizations" : {
@@ -932,7 +964,7 @@
     "This chat uses a custom server. Set one up, or start a new chat with another model." : {
 
     },
-    "This iOS SDK needs a newer version of Appwright." : {
+    "This iOS SDK needs a newer version of %@." : {
 
     },
     "This project uses the iOS %@ SDK" : {
@@ -941,11 +973,18 @@
     "This project uses the iOS %@ SDK, which isn't installed. Download it, or switch the project's SDK in Build Settings." : {
 
     },
-    "This version of Appwright can't download that SDK." : {
+    "This version of %@ can't download that SDK." : {
 
     },
-    "This version of Appwright can't use the iOS %@ SDK." : {
-
+    "This version of %@ can't use the iOS %@ SDK." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This version of %1$@ can't use the iOS %2$@ SDK."
+          }
+        }
+      }
     },
     "Tracking" : {
       "comment" : "A permission an app can ask for"
@@ -956,7 +995,7 @@
     "Two packages would both produce %@." : {
 
     },
-    "Update Appwright" : {
+    "Update %@" : {
 
     },
     "Upside Down" : {
@@ -1185,9 +1224,6 @@
 
     },
     "the project's assets would pass %@" : {
-
-    },
-    "this build of Appwright is missing its linker runtime (%@)" : {
 
     },
     "this iPhone" : {

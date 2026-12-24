@@ -11,14 +11,14 @@ import Foundation
 /// The file is written to a temp name and renamed into place, so a crash leaves only an ignorable temp file.
 public struct ClangRuntimeStore: Sendable {
     public enum Failure: Error, Equatable, AudienceDescribing {
-        case missing(String)
+        case missing(String, appName: String)
         case corrupt(String)
         /// The unpacked copy couldn't be written (full disk, unwritable cache).
         case unwritable(String)
 
         public func description(for audience: TextAudience) -> String {
             switch self {
-            case .missing(let name): LocalizedStringResource("this build of Appwright is missing its linker runtime (\(name))", bundle: .module).string(for: audience)
+            case .missing(let name, let appName): LocalizedStringResource("this build of \(appName) is missing its linker runtime (\(name))", bundle: .module).string(for: audience)
             case .corrupt(let name): LocalizedStringResource("the bundled linker runtime (\(name)) couldn't be unpacked", bundle: .module).string(for: audience)
             case .unwritable(let name): LocalizedStringResource("couldn't save the linker runtime (\(name)); free up some space on this device and try again", bundle: .module).string(for: audience)
             }
@@ -36,7 +36,11 @@ public struct ClangRuntimeStore: Sendable {
     /// A writable, purgeable folder (Caches): losing it only costs one re-extract.
     public let cache: URL
 
-    public init(bundled: URL, cache: URL) {
+    /// The app's name, for the text of a missing runtime.
+    private let appName: String
+
+    public init(bundled: URL, cache: URL, host: BuildHost) {
+        appName = host.agentIdentity.appName
         self.bundled = bundled
         self.cache = cache
     }
@@ -45,7 +49,7 @@ public struct ClangRuntimeStore: Sendable {
     public func path(for name: String) throws -> URL {
         let fm = FileManager.default
         let packedURL = bundled.appendingPathComponent(name + Self.compressedSuffix)
-        guard let packed = try? Data(contentsOf: packedURL) else { throw Failure.missing(name) }
+        guard let packed = try? Data(contentsOf: packedURL) else { throw Failure.missing(name, appName: appName) }
         let root = cache.appendingPathComponent(Self.folder, isDirectory: true)
         let fingerprint = String(MachOHash.sha256Hex(of: packed).prefix(Self.fingerprintLength))
         let directory = root.appendingPathComponent(fingerprint, isDirectory: true)

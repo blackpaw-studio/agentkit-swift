@@ -60,8 +60,8 @@ import Testing
     // MARK: Someone else's link
 
     @Test(arguments: [
-        ("https://certificate?cert=AAAA&password=x", CertificateCallbackError.wrongScheme),
-        ("appwright://certificate?cert=AAAA&password=x", .wrongScheme),   // the default, but not this app's
+        ("https://certificate?cert=AAAA&password=x", CertificateCallbackError.wrongScheme(appName: "Sample Host")),
+        ("appwright://certificate?cert=AAAA&password=x", .wrongScheme(appName: "Sample Host")),   // the default, but not this app's
         ("demo://certificates?cert=AAAA&password=x", .wrongHost),
         ("demo:certificate?cert=AAAA&password=x", .wrongHost),
         ("demo:///certificate?cert=AAAA&password=x", .wrongHost),
@@ -83,7 +83,7 @@ import Testing
 
     @Test func everyErrorExplainsItselfInItsOwnWords() throws {
         let errors: [CertificateCallbackError] = [
-            .wrongScheme, .wrongHost, .missingCertificate, .missingPassword, .invalidBase64, .emptyCertificate,
+            .wrongScheme(appName: "Appwright"), .wrongHost, .missingCertificate, .missingPassword, .invalidBase64, .emptyCertificate,
         ]
         let messages = try errors.map { try #require($0.errorDescription) }
 

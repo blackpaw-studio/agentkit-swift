@@ -173,10 +173,10 @@ final class FakeGuestNotificationCenter: GuestNotificationCenter {
     }
 
     @Test func repliesEncodeToTheWireFormat() throws {
-        let ok = try JSONSerialization.jsonObject(with: GuestNotifyReply.ok(status: .authorized).encoded()) as? [String: Any]
+        let ok = try JSONSerialization.jsonObject(with: GuestNotifyReply.ok(status: .authorized).encoded(host: .appwright)) as? [String: Any]
         #expect(ok?["ok"] as? Bool == true && ok?["status"] as? String == "authorized")
-        let failure = try JSONSerialization.jsonObject(with: GuestNotifyReply.failure(.tooManyForApp).encoded()) as? [String: Any]
-        #expect(failure?["ok"] as? Bool == false && failure?["error"] as? String == GuestNotifyError.tooManyForApp.message)
-        #expect(GuestNotifyReply.failure(.tooLong("title")).encoded().count <= GuestNotifyLimits.maxReplyBytes)
+        let failure = try JSONSerialization.jsonObject(with: GuestNotifyReply.failure(.tooManyForApp).encoded(host: .appwright)) as? [String: Any]
+        #expect(failure?["ok"] as? Bool == false && failure?["error"] as? String == GuestNotifyError.tooManyForApp.message(host: .appwright))
+        #expect(GuestNotifyReply.failure(.tooLong("title")).encoded(host: .appwright).count <= GuestNotifyLimits.maxReplyBytes)
     }
 }
