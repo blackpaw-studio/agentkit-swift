@@ -26,7 +26,7 @@ warning: AgentKit: local checkout /path/to/agentkit-swift at 0.5.0-3-gabc1234-di
 
 The warning also shows in Xcode's issue navigator. `xcodebuild -quiet` hides the script's output.
 
-The script reads the generated project and its `Package.resolved`. It needs user script sandboxing (`ENABLE_USER_SCRIPT_SANDBOXING`) to be off for that target, and it looks for `Package.resolved` inside the `.xcodeproj`, not inside a separate `.xcworkspace`.
+The script reads the generated project and its `Package.resolved`. It looks for `Package.resolved` inside the `.xcodeproj`, not inside a separate `.xcworkspace`.
 
 ## XcodeGen projects
 

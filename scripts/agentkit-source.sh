@@ -19,7 +19,7 @@ pinned=
 if [ -f "$resolved" ]; then
   # The version of the agentkit-swift pin, or its commit when it has no version.
   pinned=$(awk -F'"' '/"identity" *:/{inside=($4=="agentkit-swift")}
-    inside && $2=="revision"{revision=$4} inside && $2=="version"{version=$4}
+    inside && $2=="revision"{revision=$4} inside && $2=="version" && $4!=""{version=$4}
     END{print (version != "" ? version : revision)}' "$resolved")
 fi
 if [ -n "$pinned" ]; then

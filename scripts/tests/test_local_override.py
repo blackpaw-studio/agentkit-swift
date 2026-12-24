@@ -12,6 +12,7 @@ PROJECT = """packages:
     url: https://github.com/blackpaw-studio/agentkit-swift.git
     exactVersion: 0.5.0
 """
+# As SwiftPM writes it: the file's own "version" comes after the last pin.
 RESOLVED = """{
   "pins" : [
     { "identity" : "agentkit-swift",
@@ -19,7 +20,8 @@ RESOLVED = """{
         "version" : "0.5.0"
       }
     }
-  ]
+  ],
+  "version" : 3
 }
 """
 
@@ -93,9 +95,9 @@ class CommitCheckTests(AppCase):
 
 
 class SourceLineTests(AppCase):
-    def source_line(self, project):
+    def source_line(self, project, resolved=RESOLVED):
         self.write("App.xcodeproj/project.pbxproj", project)
-        self.write("App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved", RESOLVED)
+        self.write("App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved", resolved)
         result = self.run_script("agentkit-source.sh", SRCROOT=str(self.app),
                                  PROJECT_FILE_PATH=str(self.app / "App.xcodeproj"))
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -103,6 +105,11 @@ class SourceLineTests(AppCase):
 
     def test_names_the_pinned_version(self):
         self.assertEqual(self.source_line("XCRemoteSwiftPackageReference\n"), "note: AgentKit: pinned 0.5.0\n")
+
+    def test_names_the_pinned_commit_when_there_is_no_version(self):
+        resolved = RESOLVED.replace('"version" : "0.5.0"', '"revision" : "abc1234"')
+        line = self.source_line("XCRemoteSwiftPackageReference\n", resolved)
+        self.assertEqual(line, "note: AgentKit: pinned abc1234\n")
 
     def test_warns_about_a_local_checkout(self):
         self.override("on")
