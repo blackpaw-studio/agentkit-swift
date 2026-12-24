@@ -3,11 +3,13 @@ import AgentKit
 
 extension ProjectImporter {
     /// Adds the plan's packages to the staged project, one at a time, through the anonymous package source. A package
-    /// that fails is a report warning and the import goes on without it. Throws only when cancelled.
-    public func resolvePackages(_ staged: StagedImport, source: any PackageSource, store packageStore: PackageSourceStore,
+    /// that fails is a report warning, in text that names `host`'s app, and the import goes on without it. Throws only when
+    /// cancelled.
+    public func resolvePackages(_ staged: StagedImport, source: any PackageSource, store packageStore: PackageSourceStore, host: BuildHost,
                                 progress: @escaping @Sendable (PackageProgress) -> Void = { _ in }) async throws -> StagedImport {
         guard !staged.plan.packages.isEmpty else { return staged }
-        let manager = PackageManager(projectDirectory: staged.directory, source: source, store: packageStore)
+        let manager = PackageManager(projectDirectory: staged.directory, source: source, store: packageStore,
+                                     identity: host.agentIdentity)
         var report = staged.report
         var added = 0
         for request in staged.plan.packages {

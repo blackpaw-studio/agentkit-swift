@@ -138,7 +138,8 @@ public final class AgentChat {
     /// editor there); if it throws, the send aborts with that error and nothing changes.
     /// `persist` defaults to an atomic write of `agent/thread.json`.
     /// `prefix` replaces the default prompt prefix wholesale; the tools it offers the model are not filtered by `policy:`,
-    /// so a caller passing both should build the closure with that same `policy:` (`AgentPrefix.current(webSearch:prompt:policy:)`).
+    /// and it names whichever app it was built for, so build the closure with that same `policy:` and `identity:`
+    /// (`AgentPrefix.current(webSearch:prompt:policy:identity:)`).
     /// With `policy.refusesUnoffered`, a call to a prefix tool the policy doesn't offer is still refused.
     public init(store: ProjectStore, projectID: UUID, builder: any AgentBuilding,
                 isKnownSymbol: @escaping @Sendable (String) -> Bool,
@@ -160,7 +161,7 @@ public final class AgentChat {
         self.attachmentExpander = AttachmentExpander(store: store.attachmentStore(for: projectID), reencoder: imageReencoder)
         self.web = web
         self.packages = packages
-        let base = prefix ?? { AgentPrefix.current(webSearch: false, prompt: prompt, policy: policy) }
+        let base = prefix ?? { AgentPrefix.current(webSearch: false, prompt: prompt, policy: policy, identity: identity) }
         let rootFiles = store.rootFiles
         self.currentPrefix = { base().mentioning(rootFiles: rootFiles) }
         self.runApp = runApp; self.reference = reference; self.foregroundGate = foregroundGate; self.assets = assets
@@ -639,19 +640,19 @@ public final class AgentChat {
     // MARK: Undo and reset
 
     /// Restores the files from before the last request, `Tests/` included, and tells the model. Files the agent can't
-    /// change (see `AgentSnapshotStore.restoreLatest`, and `policy`'s read-only paths) stay as they are. Returns false, doing nothing,
-    /// while a request runs. Throws `AgentSnapshotError.nothingToUndo` when no snapshot is left.
+    /// change (see `AgentSnapshotStore.restoreLatest`, and `policy`'s read-only paths) stay as they are, and the next message
+    /// tells of the user's changes to them. Returns false, doing nothing, while a request runs. Throws `AgentSnapshotError.nothingToUndo` when no snapshot is left.
     @discardableResult
     public func undo() throws -> Bool {
         guard !isBusy, pendingAsk == nil, pendingPause == nil else { return false }
         try load()
         guard pendingAsk == nil, pendingPause == nil else { return false }
-        try snapshots.restoreLatest(policy: policy)
+        let undone = try snapshots.restoreLatest(policy: policy)
         hasSnapshot = snapshots.latestAgent() != nil
         guard var current = thread else { return true }
         current = current.appendingUserText(Self.undoNote)
         current.failedRequest = nil
-        current.setBaseline(try? currentFiles())
+        current.setBaseline(try? currentFiles(), keeping: undone.leftAlone)
         thread = current
         save(current)
         return true

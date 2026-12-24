@@ -8,7 +8,7 @@ Every default in AgentKit reproduces Appwright's behaviour. A second app changes
 
 ### Identity
 
-``AgentIdentity`` holds the names the agent shows and uses outside the model's text: the app's name, the deep-link scheme and host that open a project's agent sheet, the log subsystem, the User-Agent on the agent's own web requests and the Keychain service prefix.
+``AgentIdentity`` holds the names the agent shows, tells the model and uses: the app's name, the deep-link scheme and host that open a project's agent sheet, the log subsystem, the User-Agent on the agent's own web requests and the Keychain service prefix.
 
 ```swift
 let identity = AgentIdentity(
@@ -58,6 +58,8 @@ let chat = AgentChat(store: store, projectID: id, builder: builder,
                      isKnownSymbol: isKnown, backend: makeBackend,
                      identity: identity, prompt: prompt, policy: policy)
 ```
+
+What you make outside the chat takes the same `identity:`, and says Appwright without it: ``AgentPrefix/current(webSearch:buildAvailable:build:prompt:policy:identity:)``, ``EvalRunner``, ``PackageSetup`` and ``URLSessionDocsFetcher``.
 
 ### Project rules
 

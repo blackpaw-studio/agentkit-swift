@@ -7,14 +7,25 @@
 - `AgentKitBuild`, a library product: what an app that builds and runs apps on the device needs around its compiler. It came from the `EditRunKit` package that two apps each had a copy of.
 - `AgentKitGuestCapture`, a library product: C code that records a built app's output, crashes and hangs.
 - `AgentUnrunnableBuild`, for a build that compiled but could not be loaded. The run then reads "Couldn't Load" instead of blaming the compiler.
-- `EvalRunner` takes `prompt:`.
+- `EvalRunner` takes `prompt:` and `identity:`.
+
+### Changed
+
+- The default prompt, the `add_package` tool and the error for a newer `Packages.resolved` name the app in `AgentIdentity` instead of always saying Appwright. `AgentChat` uses its own `identity:`. `AgentPrefix.current`, `AgentTools.specs`, `PackageSetup`, `PackageManager`, `PackagesResolved.load(from:)` and `URLSessionDocsFetcher` now take one too: pass yours. Without it they say Appwright, as before. A chat keeps the prompt it started with.
+- Requests for Apple's documentation send `AgentIdentity.webUserAgent`. `URLSessionDocsFetcher.userAgent` is gone.
+- `GuestFrameworks.notificationsNote` is `notificationsNote(appName:)`.
+- `PackagesResolvedError.newerVersion(_:)` is `newerVersion(_:appName:)`.
+- Text about a missing SDK, missing test support, the custom endpoint and the web search key, and the error when the agent tries to change the SDK with `set_build_setting`, no longer describe one app's settings screens.
 
 ### Fixed
 
 - The agent's own edits are no longer reported as the user's after the app is killed.
+- Undo leaves the source files that `ToolPolicy.readOnlyPathPrefixes` protects as they are, as it did for tests and root files. It used to put them back too, and the user's edits to them were lost. The rules in force at the time of the Undo decide, so a file that is no longer protected is restored like any other. A protected source that is gone comes back only if the Undo removes a source the checkpoint doesn't list, since that may be the same file renamed.
+- After an Undo, the agent is told what the user changed in the files it left alone.
 - A cancelled run no longer starts a file search.
 - The text about Undo says that it only takes back files the agent can change.
 - A cancelled SDK download could wait forever.
+- Resuming an SDK download while its cancel was still deleting files could show the SDK as missing during the download, or lose the tap. The new download now waits for the cancel and then starts from zero.
 - A resumed SDK download now checks its finished files against the current index, and downloads again what differs.
 - The sweep of abandoned app snapshots no longer removes one that is still being made.
 - A built app's crash record no longer waits for its other threads to stop printing, and much less of what they print after the crash gets into the log.
@@ -76,6 +87,8 @@ The app's names are no longer built in, and no `host:` has a default. Make one `
 | `GuestTestMain` | `source(host:)` |
 | `MissingSDKPrompt` | `resolve(projectVersion:installed:catalog:defaultVersion:host:sdkName:)` |
 | `ProjectAppIcon` | `load(in:host:)` |
+| `ProjectImporter` | `resolvePackages(_:source:store:host:progress:)` |
+| `ProjectStore` | `buildInputs(for:host:sources:pins:infoPlist:)` |
 | `ProjectZipExtractor` | `extract(zip:to:host:limits:)` |
 | `RunLink` | `url(projectID:host:)`, `projectID(from:host:)` |
 | `SDKProblem` | `download(_:host:)`, `importing(_:version:host:)` |

@@ -76,7 +76,7 @@ public struct ToolchainLayout: Sendable {
         guard let pin = testingPin else { return .missing(detail: "this build of \(appName) has no test support") }
         guard pin.sdkVersion == projectSDK else {
             return .missing(detail: "this app builds with iOS SDK \(projectSDK), which has no test support; "
-                + "switch it to iOS SDK \(pin.sdkVersion) in Build Settings to run tests")
+                + "switch it to iOS SDK \(pin.sdkVersion) to run tests")
         }
         guard platform == .device else {
             guard FileManager.default.fileExists(atPath: testingDirectory.appendingPathComponent("Testing.framework").path)
@@ -85,7 +85,7 @@ public struct ToolchainLayout: Sendable {
         }
         guard let root = sdks.testingDirectory(for: pin) else {
             return .missing(detail: "test support for iOS SDK \(pin.sdkVersion) isn't downloaded yet; "
-                + "download it in Settings > Signing & Runtime > iOS SDK > iOS \(pin.sdkVersion)")
+                + "download it in Settings")
         }
         return .installed(root.appendingPathComponent(Self.componentFrameworks))
     }

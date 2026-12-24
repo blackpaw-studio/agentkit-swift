@@ -43,7 +43,8 @@ private final class OnePackageSource: PackageSource, @unchecked Sendable {
         ])
         let staged = try fx.importer.stage(try fx.mapping(tree), from: tree)
         let resolved = try await fx.importer.resolvePackages(
-            staged, source: OnePackageSource(), store: PackageSourceStore(root: fx.base.appendingPathComponent("PackageCache")))
+            staged, source: OnePackageSource(), store: PackageSourceStore(root: fx.base.appendingPathComponent("PackageCache")),
+            host: .appwright)
         #expect(resolved.report.packageCount == 1)
         let failures = resolved.report.warnings.filter { if case .packageFailed = $0 { true } else { false } }
         #expect(failures.count == 1)
@@ -53,13 +54,35 @@ private final class OnePackageSource: PackageSource, @unchecked Sendable {
         #expect(pins.pins.map(\.url) == ["https://github.com/o/good"])
     }
 
+    @Test func aPackageListFromANewerVersionNamesTheHost() async throws {
+        let fx = try ImportFixture(suite: "ImportPackageResolutionTests")
+        defer { fx.cleanUp() }
+        let tree = TreeFixture.tree([
+            "Package.swift": """
+            // swift-tools-version: 5.9
+            import PackageDescription
+            let package = Package(name: "R", dependencies: [.package(url: "https://github.com/o/good.git", exact: "1.0.0")],
+                                  targets: [.executableTarget(name: "R")])
+            """,
+            "Sources/R/App.swift": "@main struct A {}",
+        ])
+        let staged = try fx.importer.stage(try fx.mapping(tree), from: tree)
+        try Data(#"{"version":9}"#.utf8).write(to: staged.directory.appendingPathComponent(PackagesResolved.fileName))
+        let resolved = try await fx.importer.resolvePackages(
+            staged, source: OnePackageSource(), store: PackageSourceStore(root: fx.base.appendingPathComponent("PackageCache")),
+            host: .make(appName: "Other"))
+        #expect(resolved.report.warnings.contains(
+            .packageFailed(url: "https://github.com/o/good", reason: "Packages.resolved is from a newer Other (format 9).")))
+    }
+
     @Test func aPlanWithoutPackagesChangesNothing() async throws {
         let fx = try ImportFixture(suite: "ImportPackageResolutionTests")
         defer { fx.cleanUp() }
         let tree = TreeFixture.tree(["App.swift": "@main struct A {}"])
         let staged = try fx.importer.stage(try fx.mapping(tree), from: tree)
         let resolved = try await fx.importer.resolvePackages(
-            staged, source: OnePackageSource(), store: PackageSourceStore(root: fx.base.appendingPathComponent("PackageCache")))
+            staged, source: OnePackageSource(), store: PackageSourceStore(root: fx.base.appendingPathComponent("PackageCache")),
+            host: .appwright)
         #expect(resolved.report == staged.report)
         #expect(!FileManager.default.fileExists(atPath: staged.directory.appendingPathComponent("Packages.resolved").path))
     }

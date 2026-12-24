@@ -67,4 +67,4 @@ import AgentKit
 
 ### A custom prefix
 
-``AgentPrefix`` is the system prompt and tool list a new thread starts with. ``AgentPrefix/current(webSearch:buildAvailable:build:prompt:policy:)`` builds the default one from an ``AgentPromptConfig`` and a policy. An app that passes its own `prefix:` closure to ``AgentChat`` replaces it wholesale. The tools such a prefix offers aren't filtered by the policy, so build the closure with the same `policy:`. With ``ToolPolicy/refusesUnoffered`` set, a call to a tool the policy doesn't offer is still refused, even when the prefix holds it.
+``AgentPrefix`` is the system prompt and tool list a new thread starts with. ``AgentPrefix/current(webSearch:buildAvailable:build:prompt:policy:identity:)`` builds the default one from an ``AgentPromptConfig``, a policy and the app's names. An app that passes its own `prefix:` closure to ``AgentChat`` replaces it wholesale. The tools such a prefix offers aren't filtered by the policy, so build the closure with the same `policy:` and `identity:`. With ``ToolPolicy/refusesUnoffered`` set, a call to a tool the policy doesn't offer is still refused, even when the prefix holds it.

@@ -117,7 +117,7 @@ private func makeExecutor() throws -> (ProjectToolExecutor, ProjectStore, Projec
         let result = ToolValidator.validate(name: "set_build_setting", input: obj(#"{"key":"\#(key)","value":"27.3"}"#))
         guard case let .failure(error) = result else { Issue.record("\(key) was accepted"); return }
         #expect(error.message.contains("The iOS SDK can't be changed by the agent"))
-        #expect(error.message.contains("Build Settings"))
+        #expect(error.message.contains("Ask the user to change it in the project's settings"))
     }
 
     @Test func theToolDoesNotAdvertiseAnSDKSetting() throws {
