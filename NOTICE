@@ -6,6 +6,11 @@ It was extracted from Appwright (https://github.com/blackpaw-studio/appwright), 
 licensed under AGPL-3.0-only. AgentKit 0.1.0 was published under AGPL-3.0-only; later versions
 are Apache-2.0.
 
+AgentKitBuild and AgentKitGuestCapture, added in 0.5.0, also came from Appwright. Parts of
+AgentKitBuild came from Ouroboros (https://github.com/blackpaw-studio/ouroboros), which is
+licensed under Apache-2.0. Both are Copyright 2026 Blackpaw Studio.
+docs/agentkitbuild-moved-files.tsv lists each file and where it came from.
+
 Third-party components
 ----------------------
 SwiftSoup — MIT
