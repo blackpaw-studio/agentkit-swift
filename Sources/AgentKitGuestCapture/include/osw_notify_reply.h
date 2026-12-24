@@ -3,6 +3,10 @@
 //
 // The guest writes `<dir>/notify-<token>.json` (whole, via a hidden temporary name and an exclusive rename) and the
 // host answers with `<dir>/notify-<token>.reply`. `token` must be a canonical UUID string, so it can't carry a path.
+//
+// The host must write its reply whole too: under a temporary name in the same folder, then renamed. The guest takes the
+// first file it sees at the reply's name and can't tell that more is coming. Of a reply written in place, it may refuse
+// the still empty file, or return only the first part.
 #ifndef OSW_NOTIFY_REPLY_H
 #define OSW_NOTIFY_REPLY_H
 
@@ -30,9 +34,9 @@ typedef uint64_t (*osw_notify_now_ms_fn)(void *context);
 typedef void (*osw_notify_sleep_ms_fn)(void *context, uint32_t ms);
 
 /// Polls for the reply every 20 ms until `timeout_ms` has passed (one last look at the deadline). On success copies
-/// it into `out` (which must hold `cap` bytes, at least the reply's length), removes the reply file and returns its
-/// length; otherwise `OSW_NOTIFY_TIMEOUT` or `OSW_NOTIFY_REFUSED`. `now_ms`/`sleep_ms` may be NULL for the real
-/// monotonic clock and `usleep`; tests pass a fake pair and `context`.
+/// what the file holds at that moment into `out` (which must hold `cap` bytes, at least the reply's length), removes
+/// the reply file and returns its length; otherwise `OSW_NOTIFY_TIMEOUT` or `OSW_NOTIFY_REFUSED`. `now_ms`/`sleep_ms`
+/// may be NULL for the real monotonic clock and `usleep`; tests pass a fake pair and `context`.
 int osw_notify_await_reply(const char *dir, const char *token, uint32_t timeout_ms, osw_notify_now_ms_fn now_ms,
                            osw_notify_sleep_ms_fn sleep_ms, void *context, char *out, size_t cap);
 
