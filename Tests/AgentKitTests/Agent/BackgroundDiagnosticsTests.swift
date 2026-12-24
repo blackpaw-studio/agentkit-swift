@@ -4,8 +4,8 @@ import Testing
 
 @Suite struct BackgroundDiagnosticsTests {
     @Test func theIdentifierPrefixIsAChildOfTheRuntimeBundleID() {
-        #expect(BackgroundIdentifiers.prefix(bundleID: "studio.blackpaw.appwright.52M9C6892K")
-                == "studio.blackpaw.appwright.52M9C6892K.agent.")
+        #expect(BackgroundIdentifiers.prefix(bundleID: "studio.blackpaw.appwright.ABCDE12345")
+                == "studio.blackpaw.appwright.ABCDE12345.agent.")
     }
 
     @Test(arguments: [nil, "", "  "] as [String?])
