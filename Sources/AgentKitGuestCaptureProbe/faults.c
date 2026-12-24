@@ -3,6 +3,7 @@
 #include <fcntl.h>
 #include <mach/mach.h>
 #include <pthread.h>
+#include <signal.h>
 #include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -94,6 +95,38 @@ static void crash_while_printing(const char *dir) {
     write_null();
 }
 
+// MARK: - Stack overflows
+
+static volatile int g_recursion_ends = 0;
+
+__attribute__((noinline, disable_tail_calls)) static int recurse(int depth) {
+    volatile char frame[256];
+    frame[0] = (char)depth;
+    if (g_recursion_ends) return 0;
+    return recurse(depth + 1) + frame[0];
+}
+
+static void *overflow(void *unused) {
+    (void)unused;
+    return (void *)(intptr_t)recurse(0);
+}
+
+static void *overflow_with_signal_stack(void *unused) {
+    static char stack[64 * 1024];
+    stack_t alternate = {.ss_sp = stack, .ss_size = sizeof(stack), .ss_flags = 0};
+    if (sigaltstack(&alternate, NULL) != 0) _exit(STUCK_EXIT);
+    return overflow(unused);
+}
+
+static void overflow_on(void *(*body)(void *)) {
+    start_thread(body, NULL);
+    usleep(WAIT_LIMIT_MS * 1000);
+    _exit(STUCK_EXIT);
+}
+
 void osw_probe_run_fault(const char *dir, const char *mode) {
     if (strcmp(mode, "crash-while-printing") == 0) crash_while_printing(dir);
+    if (strcmp(mode, "overflow") == 0) overflow(NULL);
+    if (strcmp(mode, "overflow-on-thread") == 0) overflow_on(overflow);
+    if (strcmp(mode, "overflow-on-thread-with-signal-stack") == 0) overflow_on(overflow_with_signal_stack);
 }

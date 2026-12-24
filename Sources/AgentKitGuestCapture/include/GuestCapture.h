@@ -20,6 +20,11 @@ extern "C" {
 /// Creates `dir`, opens `output.log` and `crash.txt` inside it, redirects fd 1 and 2 into the log through a pipe,
 /// and installs handlers for SIGSEGV, SIGBUS, SIGILL, SIGTRAP, SIGABRT and SIGFPE. Returns 0 on success.
 /// The handlers record the crash, restore the default action and re-raise, so the process still dies normally.
+///
+/// A stack overflow is recorded only on a thread that has a signal stack (`sigaltstack`), which this sets for the
+/// calling thread alone. Call it from the main thread. On any other thread, dispatch queues and Swift concurrency
+/// included, an overflow ends the process with no crash record; a thread your code starts can set a signal stack of its
+/// own, of at least 64 KB. Other crashes are recorded on every thread.
 int osw_capture_install(const char *dir);
 
 /// Appends an exception record (name, reason, call stack lines) to `crash.txt`. Call from normal context.

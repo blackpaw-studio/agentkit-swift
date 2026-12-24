@@ -1,4 +1,4 @@
-// Probe modes that crash while other threads print, crash or can't start.
+// Probe modes that crash while other threads print, or by running out of stack.
 #ifndef PROBE_FAULTS_H
 #define PROBE_FAULTS_H
 

@@ -246,6 +246,8 @@ static int make_directories(const char *path) {
     return (mkdir(buffer, 0755) != 0 && errno != EEXIST) ? -1 : 0;
 }
 
+// The signal stack covers only the calling thread. pthread_introspection_hook_install would reach every new thread, but
+// <pthread/introspection.h> says not to rely on it in shipping code, and this ships inside apps.
 static int install_handlers(void) {
     void *stack = malloc(ALT_STACK_SIZE);
     if (!stack) return -1;

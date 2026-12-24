@@ -16,6 +16,19 @@ import Testing
         // Everything past the pipe's own content was printed after the crash, and there may be no end to it.
         #expect(run.log.utf8.count <= Self.pipeCapacity)
     }
+
+    @Test(arguments: ["overflow", "overflow-on-thread-with-signal-stack"])
+    func aStackOverflowIsRecordedOnAThreadWithASignalStack(mode: String) throws {
+        let run = try ProbeRun(mode)
+        let signal = try #require(run.signal)
+        #expect(run.crash.contains("\nsignal \(signal) "), "\(run.crash)")
+        #expect(run.crash.hasSuffix("end\n"), "\(run.crash)")
+    }
+
+    /// The handler has no stack to run on there, so nothing is recorded (see `osw_capture_install`).
+    @Test func aStackOverflowOnAnyOtherThreadStillEndsTheProcess() throws {
+        #expect(try ProbeRun("overflow-on-thread").signal != nil)
+    }
 }
 
 /// One run of the probe, ended after a limit so that a handler that never returns fails a test instead of hanging it.
