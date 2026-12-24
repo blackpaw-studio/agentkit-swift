@@ -2,14 +2,14 @@
 
 AgentKit is the on-device coding agent loop from [Appwright](https://github.com/blackpaw-studio/appwright), as a Swift package. A person describes an app in a chat. The agent reads and writes the project's Swift files, builds them, runs the result and reads the diagnostics until the request is done.
 
-It covers the agent loop and its tools, a file-backed project store with checkpoints and undo, model providers with bring-your-own-key handling, and a tool policy that limits what a run may do. It does not compile or run anything itself: the host app supplies the build step.
+It covers the agent loop and its tools, a file-backed project store with checkpoints and undo, model providers with bring-your-own-key handling, and a tool policy that limits what a run may do. `AgentKit` does not compile or run anything itself: the host app supplies the build step. The opt-in [`AgentKitBuild`](#agentkitbuild) product has most of the code around that step.
 
-Documentation: <https://blackpaw-studio.github.io/agentkit-swift/documentation/agentkit/>
+Documentation: <https://blackpaw-studio.github.io/agentkit-swift/documentation/agentkit/> and, for building apps, <https://blackpaw-studio.github.io/agentkit-swift/documentation/agentkitbuild/>
 
 ## Requirements
 
 - iOS 17 or macOS 14 and later
-- Swift 6.4 tools, Xcode 27 or later (the package builds in Swift 5 language mode)
+- Swift 6.4 tools, Xcode 27 or later (`AgentKit` and `AgentKitBuild` are built in Swift 5 language mode)
 - One dependency, [SwiftSoup](https://github.com/scinfu/SwiftSoup), pinned at 2.14.5, which parses the pages `read_page` fetches
 
 ## Installation
@@ -27,17 +27,63 @@ targets: [
 ]
 ```
 
-There are three library products:
+There are five library products:
 
 - `AgentKit`: the agent, its tools, the project store and the providers.
 - `AgentActivityModel`: the Live Activity state, for an app and its widget extension.
 - `AgentKitUI`: the SwiftUI agent chat (`AgentChatView`, driven by your `AgentChat` through an `AgentChatHost`). iOS only, built in Swift 6 language mode.
+- `AgentKitBuild`: what an app that builds and runs apps on the device needs around its compiler. Opt-in; see [below](#agentkitbuild).
+- `AgentKitGuestCapture`: C code that records a built app's output, crashes and hangs. It goes in the process that runs the built app.
 
 Import `AgentKit` explicitly where you use it; nothing is re-exported.
 
 Text the user reads is localizable; English is the only language shipped. A host that passes AgentKit errors or titles
 to a model sends `message(for: .model)` or `title(for: .model)`, which stay English. See
 [docs/localization.md](docs/localization.md).
+
+## AgentKitBuild
+
+`AgentKitBuild` and `AgentKitGuestCapture` are new in 0.5.0, which is not released yet. Until it is, depend on a commit:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/blackpaw-studio/agentkit-swift.git", revision: "<commit>"),
+],
+targets: [
+    .target(name: "MyApp", dependencies: [
+        .product(name: "AgentKit", package: "agentkit-swift"),
+        .product(name: "AgentKitBuild", package: "agentkit-swift"),
+    ]),
+    // The target that runs built apps, such as an app extension:
+    .target(name: "MyRunner", dependencies: [
+        .product(name: "AgentKitGuestCapture", package: "agentkit-swift"),
+    ]),
+]
+```
+
+**What it does.** It has the logic, with no views:
+
+- Downloads an iOS SDK from Apple onto the device, with the user's Apple session, or installs one from a zip.
+- Plans the compiler and linker command lines for a project.
+- Puts the built app bundle together: `Info.plist`, entitlements, assets and package resources.
+- Installs the app where a LiveContainer-based runtime looks for it, and talks to it while it runs: screenshots, UI steps, notifications, tests.
+- Imports a project from GitHub or a zip, and exports an `.ipa`.
+- Imports a signing certificate from SideStore, AltStore or a `.p12` file.
+
+**Opt-in.** An app that depends only on `AgentKit`, `AgentActivityModel` or `AgentKitUI` gets none of it. CI checks this.
+
+**What it adds to your app.** Its code and strings, and about 4 MB of SDK index files in its resource bundle. An index lists where each SDK file sits inside Apple's Xcode download; it holds none of the files. The user downloads the SDK itself: about 385 MB for iOS 27.3, or 417 MB with Swift Testing.
+
+**What you bring.** The package has none of these:
+
+- A Swift compiler and linker that run on the device, with their resource folder and plugins, and the compiler runtime compressed as `libclang_rt.ios.a.lzfse`. The package never runs a compiler; you run the command lines it plans.
+- A runtime extension that loads and runs the built app, and the code inside it that answers the host app. See [what stays with each app](docs/agentkitbuild-kept-by-apps.md).
+- The screens.
+- A `BuildHost`: your app's name, URL scheme, log subsystem and the other names it goes by. There are no defaults.
+
+**Platforms.** iOS 17 and macOS 14, as for the rest of the package. The tests run on macOS, and CI also builds for the iOS Simulator. Neither product has been tested on a physical device from this package: check the SDK download, certificate signing and crash capture on one.
+
+The [getting-started article](https://blackpaw-studio.github.io/agentkit-swift/documentation/agentkitbuild/gettingstarted) has the code, and [Samples/BuildApp](Samples/BuildApp) builds it. To work on your app and this package together, see [docs/local-override.md](docs/local-override.md). [CHANGELOG.md](CHANGELOG.md) lists what differs from the `EditRunKit` package this code came from.
 
 ## Quick start
 
@@ -104,7 +150,7 @@ func firstRequest(apiKey: String) async throws {
 
 `swift build` and `swift test`. Goldens under `Tests/AgentKitTests/Fixtures` pin the tool list, the encoded requests and the prompt; re-record one only for a deliberate change with `GOLDEN_RECORD=1 swift test --filter <suite>`.
 
-`scripts/build-docs.sh` builds the documentation site locally (macOS with Xcode). `docs/moved-files.txt` maps every file to where it lived in Appwright.
+`scripts/build-docs.sh` builds the documentation site locally (macOS with Xcode). `docs/moved-files.txt` maps the files of `AgentKit` and `AgentActivityModel` to where they lived in Appwright, and `docs/agentkitbuild-moved-files.tsv` does the same for `AgentKitBuild` and `AgentKitGuestCapture`.
 
 ## License
 
