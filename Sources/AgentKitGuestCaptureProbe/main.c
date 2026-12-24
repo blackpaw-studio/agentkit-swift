@@ -57,6 +57,7 @@ static void watch_memory(const char *dir) {
 
 int main(int argc, char **argv) {
     if (argc < 3) return 64;
+    if (strcmp(argv[2], "no-reader") == 0) osw_probe_install_without_reader(argv[1]);
     if (osw_capture_install(argv[1]) != 0) return 65;
     const char *mode = argv[2];
     // Past the watchdog's worst case (the threshold plus a tick before the ping goes out and a tick before it's

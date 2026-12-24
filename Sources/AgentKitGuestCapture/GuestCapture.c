@@ -321,6 +321,16 @@ int osw_capture_install(const char *dir) {
     fcntl(fds[0], F_SETFL, fcntl(fds[0], F_GETFL) | O_NONBLOCK);
     g_pipe_read = fds[0];
 
+    // Before the redirect: with no reader, the app would block on its output once the pipe is full.
+    pthread_t reader;
+    if (pthread_create(&reader, NULL, reader_main, NULL) != 0) {
+        g_pipe_read = -1;
+        close(fds[0]);
+        close(fds[1]);
+        return -1;
+    }
+    pthread_detach(reader);
+
     fflush(stdout);
     fflush(stderr);
     if (dup2(fds[1], STDOUT_FILENO) < 0 || dup2(fds[1], STDERR_FILENO) < 0) return -1;
@@ -330,9 +340,6 @@ int osw_capture_install(const char *dir) {
     void *warmup[4];
     backtrace(warmup, 4);
 
-    pthread_t reader;
-    if (pthread_create(&reader, NULL, reader_main, NULL) != 0) return -1;
-    pthread_detach(reader);
     atexit(drain_pipe);
     if (install_handlers() != 0) return -1;
     g_installed = 1;

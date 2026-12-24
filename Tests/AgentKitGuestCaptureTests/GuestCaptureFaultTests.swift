@@ -51,14 +51,25 @@ import Testing
         #expect(crash.contains("\nsignal \(signal) "), "died from \(signal): \(crash)")
         #expect(crash.hasSuffix("\nend\n"))
     }
+
+    @Test func outputIsLeftAloneWhenItsReaderCannotStart() throws {
+        let run = try ProbeRun("no-reader")
+        #expect(run.exitCode == 0)
+        #expect(run.ownOutput.utf8.count == 256 * 1024)
+        #expect(run.log.isEmpty)
+    }
 }
 
 /// One run of the probe, ended after a limit so that a handler that never returns fails a test instead of hanging it.
 private final class ProbeRun {
-    private static let limitSeconds = 60.0
+    private static let limitSeconds = 30.0
 
     /// The signal the probe died from, or nil when it exited or had to be killed.
     let signal: Int32?
+    /// The probe's exit status, or nil when a signal ended it.
+    let exitCode: Int32?
+    /// What the probe printed where its output went before capture.
+    let ownOutput: String
     let crash: String
     let log: String
     private let files: [String: String]
@@ -70,6 +81,13 @@ private final class ProbeRun {
         process.executableURL = Bundle(for: Self.self).bundleURL.deletingLastPathComponent()
             .appendingPathComponent("AgentKitGuestCaptureProbe")
         process.arguments = [dir.path, mode]
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let ownOutputFile = dir.appendingPathComponent("own-output.txt")
+        try Data().write(to: ownOutputFile)
+        let ownOutputHandle = try FileHandle(forWritingTo: ownOutputFile)
+        defer { try? ownOutputHandle.close() }
+        process.standardOutput = ownOutputHandle
+        process.standardError = ownOutputHandle
         let ended = DispatchSemaphore(value: 0)
         process.terminationHandler = { _ in ended.signal() }
         try process.run()
@@ -80,6 +98,7 @@ private final class ProbeRun {
             Issue.record("the probe was still running after \(Int(Self.limitSeconds)) s")
         }
         signal = !isStuck && process.terminationReason == .uncaughtSignal ? process.terminationStatus : nil
+        exitCode = !isStuck && process.terminationReason == .exit ? process.terminationStatus : nil
         let names = try FileManager.default.contentsOfDirectory(atPath: dir.path)
         files = Dictionary(uniqueKeysWithValues: names.map { name in
             let data = (try? Data(contentsOf: dir.appendingPathComponent(name))) ?? Data()
@@ -87,6 +106,7 @@ private final class ProbeRun {
         })
         crash = files["crash.txt"] ?? ""
         log = files["output.log"] ?? ""
+        ownOutput = files["own-output.txt"] ?? ""
     }
 
     /// `crash.txt` split before each record's first line.

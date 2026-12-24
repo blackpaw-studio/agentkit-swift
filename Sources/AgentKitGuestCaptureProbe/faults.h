@@ -5,4 +5,7 @@
 /// Runs `mode` if it is one of these, and then doesn't return. Capture is already installed into `dir`.
 void osw_probe_run_fault(const char *dir, const char *mode);
 
+/// Installs capture into `dir` while no thread can be started, prints 256 KB and exits with 0.
+void osw_probe_install_without_reader(const char *dir);
+
 #endif

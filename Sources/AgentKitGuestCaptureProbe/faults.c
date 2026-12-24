@@ -2,6 +2,8 @@
 #include "faults.h"
 #include "GuestCapture.h"
 #include <dispatch/dispatch.h>
+#include <dlfcn.h>
+#include <errno.h>
 #include <fcntl.h>
 #include <mach/mach.h>
 #include <pthread.h>
@@ -180,6 +182,29 @@ static void crash_iteration(void *unused, size_t index) {
     (void)unused;
     if (index % 2) raise(SIGTRAP);
     write_null();
+}
+
+// MARK: - No reader
+
+static _Atomic int g_threads_fail;
+
+/// This program's `pthread_create`, capture's calls included: the system's own, unless a mode makes it fail.
+int pthread_create(pthread_t *thread, const pthread_attr_t *attributes, void *(*body)(void *), void *argument) {
+    typedef int (*create_fn)(pthread_t *, const pthread_attr_t *, void *(*)(void *), void *);
+    if (atomic_load(&g_threads_fail)) return EAGAIN;
+    create_fn create = (create_fn)dlsym(RTLD_NEXT, "pthread_create");
+    return create ? create(thread, attributes, body, argument) : EAGAIN;
+}
+
+void osw_probe_install_without_reader(const char *dir) {
+    atomic_store(&g_threads_fail, 1);
+    if (osw_capture_install(dir) == 0) _exit(STUCK_EXIT);
+    char line[LINE_LENGTH];
+    memset(line, 'y', sizeof(line));
+    line[sizeof(line) - 1] = '\n';
+    // Four times what a pipe holds.
+    for (int i = 0; i < 512; i++) write(i % 2 ? STDOUT_FILENO : STDERR_FILENO, line, sizeof(line));
+    exit(0);
 }
 
 void osw_probe_run_fault(const char *dir, const char *mode) {
