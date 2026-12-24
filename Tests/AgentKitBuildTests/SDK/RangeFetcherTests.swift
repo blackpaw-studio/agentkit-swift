@@ -78,7 +78,7 @@ import Testing
     }
 
     @Test(arguments: [1, 2, 4]) func neverMoreInFlightThanTheConfiguredConcurrency(concurrency: Int) async throws {
-        let counting = FixtureTransport(data: xip)
+        let counting = FixtureTransport(data: xip, overlap: concurrency)
         let requests = Array(repeating: FetchPlan.make(index: index, journal: InstallJournal()), count: 6).flatMap { $0 }
         let fetcher = RangeFetcher(transport: counting, url: URL(string: "https://counting.test/x.xip")!, concurrency: concurrency)
         try await fetcher.fetch(requests, index: index, cookie: cookie, sink: { RecordingSink() }, progress: { _ in })
@@ -186,25 +186,29 @@ import Testing
 /// open for a few scheduler turns so an unbounded fetcher would have every request in flight
 /// at once. `drops` maps a request's first byte to how many body bytes it gets before the
 /// connection is lost (URLProtocol stubs can't deliver data before a failure). Keyed by range,
-/// not call order, because concurrent requests start in any order.
+/// not call order, because concurrent requests start in any order. `overlap` holds the calls until that many are in
+/// flight, however late they start; a fetcher that never sends that many is let through at the deadline.
 actor FixtureTransport: RangeTransport {
     let data: Data
     let drops: [Int: Int]
     /// Every call fails before any body: a connection that can't be made, or an HTTP status.
     let failure: URLError.Code?
     let status: Int
+    let overlap: Int
+    private let overlapDeadline = ContinuousClock.now + .seconds(30)
     private(set) var ranges: [Range<Int>] = []
     private(set) var maxInFlight = 0
     private var inFlight = 0
 
-    init(data: Data, drops: [Int: Int] = [:], failure: URLError.Code? = nil, status: Int = 206) {
-        self.data = data; self.drops = drops; self.failure = failure; self.status = status
+    init(data: Data, drops: [Int: Int] = [:], failure: URLError.Code? = nil, status: Int = 206, overlap: Int = 1) {
+        self.data = data; self.drops = drops; self.failure = failure; self.status = status; self.overlap = overlap
     }
 
     var calls: Int { ranges.count }
 
     nonisolated func bytes(url: URL, range: Range<Int>, cookie: AppleDownloadCookie) async throws -> RangeResponse {
         await begin(range)
+        while await maxInFlight < overlap, ContinuousClock.now < overlapDeadline { await Task.yield() }
         for _ in 0..<50 { await Task.yield() }
         await end()
         if let failure { throw URLError(failure) }
