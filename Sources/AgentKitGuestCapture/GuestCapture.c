@@ -155,13 +155,14 @@ static void release_record(void) {
     __atomic_compare_exchange_n(&g_record_owner, &owner, NULL, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
 }
 
-/// Dies from `sig`, which this thread may have blocked.
-static void die_from(int sig) {
+/// Raises `sig` with its default action, which ends the process: at once with SIG_UNBLOCK (this thread may have it
+/// blocked), or with SIG_BLOCK when the handler returns.
+static void die_from(int sig, int how) {
     sigset_t mask;
     sigemptyset(&mask);
     sigaddset(&mask, sig);
     signal(sig, SIG_DFL);
-    sigprocmask(SIG_UNBLOCK, &mask, NULL);
+    sigprocmask(how, &mask, NULL);
     raise(sig);
 }
 
@@ -216,9 +217,10 @@ static void fatal_handler(int sig, siginfo_t *info, void *context) {
     int first = 0;
     if (!__atomic_compare_exchange_n(&g_fatal_signal, &first, sig, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) {
         // On the thread writing the record, this is either a signal sent to the whole process (`raise` on a dispatch
-        // worker does that), which mustn't stop the record, or a fault, which comes back until the limit.
+        // worker does that), which mustn't stop the record, or a fault in this handler, which happens again each time it
+        // returns until the limit is reached.
         if (is_owner && g_interruptions++ < MAX_INTERRUPTIONS) return;
-        die_from(first);
+        die_from(first, SIG_UNBLOCK);
         return;
     }
     drain_pipe();
@@ -235,8 +237,8 @@ static void fatal_handler(int sig, siginfo_t *info, void *context) {
     write_unsigned(fd, (unsigned long long)(uintptr_t)(info ? info->si_addr : NULL), 16);
     write_string(fd, "\n");
     write_frames_and_end(fd, frames, count);
-    signal(sig, SIG_DFL);
-    raise(sig);
+    // After the return, so that the system's own crash report shows the crash and not this handler.
+    die_from(sig, SIG_BLOCK);
 }
 
 // One record line's value: backslash, newline and carriage return escaped, so a value can never end its line.
@@ -299,7 +301,9 @@ static int install_handlers(void) {
     struct sigaction action;
     memset(&action, 0, sizeof(action));
     action.sa_sigaction = fatal_handler;
-    action.sa_flags = SA_SIGINFO | SA_ONSTACK;
+    // SA_NODEFER: without it a signal stays blocked in its own handler, and a fault there that raises the same signal
+    // runs again forever. A stack overflow on a thread with no signal stack can leave the handler too little to finish.
+    action.sa_flags = SA_SIGINFO | SA_ONSTACK | SA_NODEFER;
     sigemptyset(&action.sa_mask);
     for (int i = 0; i < FATAL_SIGNAL_COUNT; i++) {
         if (sigaction(kFatalSignals[i], &action, NULL) != 0) return -1;

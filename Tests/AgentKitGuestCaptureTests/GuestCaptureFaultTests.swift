@@ -30,6 +30,13 @@ import Testing
         #expect(try ProbeRun("overflow-on-thread").signal != nil)
     }
 
+    /// The handler starts on what is left of the thread's own stack and can run out of it too. The offsets go through a
+    /// whole 6 KB frame, so every amount that can be left is tried.
+    @Test(arguments: Array(stride(from: 0, to: 6 * 1024, by: 512)))
+    func aStackOverflowThatLeavesTheHandlerTooLittleStackStillEndsTheProcess(offset: Int) throws {
+        #expect(try ProbeRun("overflow-on-thread-with-large-frames-\(offset)").signal != nil)
+    }
+
     @Test(arguments: ["crash-during-crash", "signal-during-crash", "crash-in-parallel-loop"])
     func theFirstCrashIsRecordedWholeWhenAnotherSignalFollows(mode: String) throws {
         let run = try ProbeRun(mode)

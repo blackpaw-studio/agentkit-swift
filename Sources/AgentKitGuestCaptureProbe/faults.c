@@ -1,6 +1,7 @@
 // See faults.h. A step that waits gives up after WAIT_LIMIT_MS and exits with STUCK_EXIT.
 #include "faults.h"
 #include "GuestCapture.h"
+#include <alloca.h>
 #include <dispatch/dispatch.h>
 #include <dlfcn.h>
 #include <errno.h>
@@ -18,6 +19,8 @@
 #define WAIT_LIMIT_MS 20000
 #define STUCK_EXIT 70
 #define PRINTER_COUNT 4
+// Followed by the number of bytes of stack to use first.
+#define LARGE_FRAMES_MODE "overflow-on-thread-with-large-frames-"
 // PIPE_BUF: a write this long goes into the pipe whole or not at all.
 #define LINE_LENGTH 512
 
@@ -123,8 +126,27 @@ static void *overflow_with_signal_stack(void *unused) {
     return overflow(unused);
 }
 
-static void overflow_on(void *(*body)(void *)) {
-    start_thread(body, NULL);
+// Tells the compiler that all of a buffer is used, so that it keeps the stack frame at its full size.
+#define KEEP_WHOLE(buffer) __asm__ volatile("" ::"r"(buffer) : "memory")
+
+/// A frame of more than a page is checked before the stack pointer moves, so the fault leaves up to a frame's size of
+/// stack: enough for the kernel to start the crash handler, but often not enough for the handler to finish.
+__attribute__((noinline, disable_tail_calls)) static int recurse_with_large_frames(int depth) {
+    volatile char frame[6 * 1024];
+    KEEP_WHOLE(frame);
+    if (g_recursion_ends) return 0;
+    return recurse_with_large_frames(depth + 1) + frame[0];
+}
+
+/// Uses `offset` bytes of stack first, which decides how much is left at the fault.
+static void *overflow_with_large_frames(void *offset) {
+    volatile char *used = alloca((size_t)(intptr_t)offset + 1);
+    KEEP_WHOLE(used);
+    return (void *)(intptr_t)(recurse_with_large_frames(0) + used[0]);
+}
+
+static void overflow_on(void *(*body)(void *), void *argument) {
+    start_thread(body, argument);
     usleep(WAIT_LIMIT_MS * 1000);
     _exit(STUCK_EXIT);
 }
@@ -210,8 +232,11 @@ void osw_probe_install_without_reader(const char *dir) {
 void osw_probe_run_fault(const char *dir, const char *mode) {
     if (strcmp(mode, "crash-while-printing") == 0) crash_while_printing(dir);
     if (strcmp(mode, "overflow") == 0) overflow(NULL);
-    if (strcmp(mode, "overflow-on-thread") == 0) overflow_on(overflow);
-    if (strcmp(mode, "overflow-on-thread-with-signal-stack") == 0) overflow_on(overflow_with_signal_stack);
+    if (strcmp(mode, "overflow-on-thread") == 0) overflow_on(overflow, NULL);
+    if (strcmp(mode, "overflow-on-thread-with-signal-stack") == 0) overflow_on(overflow_with_signal_stack, NULL);
+    if (strncmp(mode, LARGE_FRAMES_MODE, strlen(LARGE_FRAMES_MODE)) == 0) {
+        overflow_on(overflow_with_large_frames, (void *)(intptr_t)atoi(mode + strlen(LARGE_FRAMES_MODE)));
+    }
     if (strcmp(mode, "crash-during-crash") == 0) crash_during_record(dir, crash_deep, (void *)(intptr_t)50);
     if (strcmp(mode, "signal-during-crash") == 0) signal_during_record(dir);
     if (strcmp(mode, "crash-during-exception") == 0) crash_during_record(dir, record_long_exception, NULL);

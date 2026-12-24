@@ -90,7 +90,7 @@ Everything in it is written by code the host can't trust. The host reads only re
 | `memory.txt` | `osw_watch_start` | memory at the start and its peak |
 | `oslog.txt` | the app's log hook, which asks `osw_log_entry_kept` what to copy | the built app's log entries, at most 64 KB, then `[oslog truncated at 64 KB]`. A first line `oslog unavailable: <reason>` says the log couldn't be read |
 
-A stack overflow on a thread other than the one that called `osw_capture_install` leaves no record in `crash.txt`, unless that thread set a signal stack of its own (`sigaltstack`).
+A stack overflow on a thread other than the one that called `osw_capture_install` ends the app but usually leaves no record in `crash.txt`, unless that thread set a signal stack of its own (`sigaltstack`).
 
 `osw_log_entry_kept` takes the host's own log subsystems, including its runtime's, so their entries are left out.
 
