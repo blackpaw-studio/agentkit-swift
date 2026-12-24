@@ -15,7 +15,7 @@
 - Requests for Apple's documentation send `AgentIdentity.webUserAgent`. `URLSessionDocsFetcher.userAgent` is gone.
 - `GuestFrameworks.notificationsNote` is `notificationsNote(appName:)`.
 - `PackagesResolvedError.newerVersion(_:)` is `newerVersion(_:appName:)`.
-- Text about a missing SDK, missing test support, the custom endpoint and the web search key no longer describes one app's settings screens.
+- Text about a missing SDK, missing test support, the custom endpoint and the web search key, and the error when the agent tries to change the SDK with `set_build_setting`, no longer describe one app's settings screens.
 
 ### Fixed
 
