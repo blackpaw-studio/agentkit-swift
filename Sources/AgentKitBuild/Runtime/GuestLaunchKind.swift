@@ -21,7 +21,7 @@ public enum GuestLaunchKind: Equatable, Sendable {
     /// Whether the guest is the project's running app: Run shows Stop, the Apps tile says running, Show brings it back.
     /// A tests guest counts, as it always has.
     public var countsAsRunningApp: Bool { self != .preview }
-    /// Whether the guest's notification requests are answered under Appwright's permission.
+    /// Whether the guest's notification requests are answered under the host app's permission.
     public var servesNotifications: Bool { self != .preview }
     /// Whether its launch report, crash and exit are the editor's ("App stopped", Show log, the agent's checks).
     public var reportsToEditor: Bool { self != .preview }

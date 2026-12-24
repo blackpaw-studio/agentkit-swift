@@ -7,7 +7,7 @@ public struct ExportHandoff: Equatable, Sendable {
     public private(set) var message: String?
     private let store: SigningStore?
 
-    /// `store` is the store that installed Appwright, when known; it names the Share target in the saved hint.
+    /// `store` is the store that installed the host app, when known; it names the Share target in the saved hint.
     public init(store: SigningStore? = nil) {
         self.store = store
     }

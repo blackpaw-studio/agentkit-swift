@@ -36,7 +36,7 @@ extension ProjectImporter {
         LocalizedStringResource("Before import", bundle: .module, comment: "Name of the checkpoint taken before an import replaces a project").string(for: .user)
     }
 
-    /// A checkpoint's title in Appwright's own screens: `Checkpoint.title`, with the labels a replace leaves translated.
+    /// A checkpoint's title in The host app's own screens: `Checkpoint.title`, with the labels a replace leaves translated.
     public static func checkpointTitle(_ checkpoint: Checkpoint) -> String {
         switch (checkpoint.meta.kind, checkpoint.meta.label) {
         case (.manual, replaceCheckpointLabel):

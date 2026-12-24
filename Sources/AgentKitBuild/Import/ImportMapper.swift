@@ -113,7 +113,7 @@ public enum ImportMapper {
         UntrustedText.isUsable(name) ? try? ProjectStore.validName(name) : nil
     }
 
-    /// An Appwright project's root files, byte for byte: a half-written plist is still what the author had, and the build
+    /// An exported project's root files, byte for byte: a half-written plist is still what the author had, and the build
     /// says what is wrong with it. Only what the editor or the icon loader couldn't open is refused.
     private static func sharedRootFiles(under base: String, in tree: ImportTree,
                                         report: inout ImportReport) -> [ProjectRootFile: Data] {

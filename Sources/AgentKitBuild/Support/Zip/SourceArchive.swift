@@ -21,7 +21,7 @@ public struct SharedProjectManifest: Codable, Equatable, Sendable {
     /// Optional fields present but undecodable (an unknown enum case, a wrong type), dropped rather than failing the
     /// whole manifest. Not encoded.
     public private(set) var droppedFields: [String] = []
-    /// Whether the JSON had `formatVersion` or `icon`, which every Appwright manifest has; a bare `{"name": …}` from
+    /// Whether the JSON had `formatVersion` or `icon`, which every manifest this package writes has; a bare `{"name": …}` from
     /// some other tool doesn't make a tree a Share Source export. Not encoded.
     public private(set) var hasManifestMarker = true
 

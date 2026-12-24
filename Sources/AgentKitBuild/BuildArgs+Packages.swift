@@ -1,7 +1,7 @@
 import Foundation
 import AgentKit
 
-/// Appwright's side of the package-build seam: package plans and runners take a `PackageBuildEnvironment` and a
+/// The build side of the package-build seam: package plans and runners take a `PackageBuildEnvironment` and a
 /// `PackageModuleArguments`, both derived here from the full build environment. `BuildArgs.swift` stays unchanged
 /// because the SDK-index scripts read it by path.
 extension BuildEnvironment {

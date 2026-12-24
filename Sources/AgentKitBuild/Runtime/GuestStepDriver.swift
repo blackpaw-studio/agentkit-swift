@@ -11,7 +11,7 @@ public final class GuestStepDriver {
     public enum End: Equatable, Sendable {
         /// The app's process went away during the steps.
         case exited
-        /// The app's cover closed under the steps (the user stopped the check), Appwright left the foreground, or the
+        /// The app's cover closed under the steps (the user stopped the check), the host app left the foreground, or the
         /// task was cancelled: the same clean stop either way.
         case hidden
     }

@@ -1,6 +1,6 @@
 import Foundation
 
-/// A sideloading store that can install Appwright and export its signing certificate.
+/// A sideloading store that can install the host app and export its signing certificate.
 public enum SigningStore: String, CaseIterable, Sendable {
     case sideStore, altStore
 

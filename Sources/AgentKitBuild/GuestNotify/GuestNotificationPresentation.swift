@@ -1,7 +1,7 @@
 import Foundation
 
-/// How a notification shows while Appwright is in the foreground. A guest's shows as a banner: its app isn't
-/// what the user is looking at, or is, inside Appwright, with no delegate of its own to show it. Appwright's own
+/// How a notification shows while the host app is in the foreground. A guest's shows as a banner: its app isn't
+/// what the user is looking at, or is, inside the host app, with no delegate of its own to show it. The host app's own
 /// notifications stay hidden there, as before.
 public enum GuestNotificationPresentation {
     /// The UserNotifications presentation options this maps to, without depending on that framework.

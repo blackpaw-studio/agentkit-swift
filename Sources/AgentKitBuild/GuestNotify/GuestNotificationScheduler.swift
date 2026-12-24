@@ -18,13 +18,13 @@ public struct PendingGuestNotification: Equatable, Sendable {
     }
 }
 
-/// Appwright's own notification center, as the scheduler needs it. The live one wraps `UNUserNotificationCenter`.
+/// The host app's own notification center, as the scheduler needs it. The live one wraps `UNUserNotificationCenter`.
 @MainActor
 public protocol GuestNotificationCenter: AnyObject {
     func authorizationStatus() async -> GuestAuthorizationStatus
     /// Shows the system prompt if iOS still will, and returns the resulting status.
     func requestAuthorization() async -> GuestAuthorizationStatus
-    /// Every pending request, Appwright's own included.
+    /// Every pending request, the host app's own included.
     func pending() async -> [PendingGuestNotification]
     func add(_ plan: GuestNotificationPlan) async throws
     func remove(ids: [String]) async
@@ -45,7 +45,7 @@ public enum GuestNotifyReply: Equatable, Sendable {
     }
 }
 
-/// Schedules guest notifications under Appwright's permission, each project inside its own identifier namespace,
+/// Schedules guest notifications under the host app's permission, each project inside its own identifier namespace,
 /// at most 20 pending per project and 60 across all of them. One instance is shared by every running guest, so
 /// adds and removes run one at a time: a burst of adds can't slip past the caps between counting and adding.
 @MainActor
@@ -60,7 +60,7 @@ public final class GuestNotificationScheduler {
         self.host = host
     }
 
-    /// The first ask while the status is undetermined shows Appwright's own prompt; concurrent asks share it.
+    /// The first ask while the status is undetermined shows the host app's own prompt; concurrent asks share it.
     public func authorize() async -> GuestAuthorizationStatus {
         if let authorizing { return await authorizing.value }
         let current = await center.authorizationStatus()

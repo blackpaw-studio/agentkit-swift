@@ -37,7 +37,7 @@ public enum ExportPlist {
     }
 
     /// The `NS*UsageDescription` strings with non-empty text. The host passes its own Info.plist, so an exported app
-    /// asks for permissions with the same wording as an app running inside Appwright.
+    /// asks for permissions with the same wording as an app running inside the host app.
     public static func usageDescriptions(from info: [String: Any]) -> [String: String] {
         info.reduce(into: [:]) { result, pair in
             guard pair.key.hasPrefix("NS"), pair.key.hasSuffix("UsageDescription"),

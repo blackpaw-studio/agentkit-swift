@@ -62,7 +62,7 @@ public enum SDKImportError: Error, Equatable, Sendable {
     /// A file differs from the pinned SDK: the zip came from another Xcode version.
     case checksumMismatch(String)
     case insufficientStorage(needed: Int, available: Int)
-    /// The zip is for an SDK version this Appwright doesn't list.
+    /// The zip is for an SDK version this build's catalog doesn't list.
     case unsupportedVersion(String)
     case indexUnavailable
     case writeFailed
