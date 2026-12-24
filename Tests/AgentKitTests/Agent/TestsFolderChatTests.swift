@@ -70,6 +70,14 @@ private struct Rig {
         #expect(rig.read("Tests/AddedTests.swift") == "// user")
     }
 
+    @Test func undoLeavesASourceFileAloneWhenTheAgentMayNotChangeIt() async throws {
+        let rig = try await Rig(policy: ToolPolicy(readOnlyPathPrefixes: ["ContentView"]))
+        try rig.write("ContentView.swift", "// user")
+        #expect(try rig.chat.undo())
+        #expect(rig.read("ContentView.swift") == "// user")
+        #expect(rig.read("Tests/AgentTests.swift") == nil)
+    }
+
     @Test func aTestTheUserChangedAddedOrDeletedIsReportedAndTheAgentsOwnIsNot() async throws {
         let rig = try await Rig()
         #expect(try await !rig.nextMessage().contains(changeNote))

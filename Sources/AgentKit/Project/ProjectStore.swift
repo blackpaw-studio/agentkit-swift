@@ -361,13 +361,23 @@ public struct ProjectStore {
     /// manifest last with the new order. Every name is validated first, so nothing is touched if one is bad.
     @discardableResult
     public func replaceSources(of id: UUID, with sources: [(name: String, contents: String)]) throws -> Project {
-        let accepted = try checkFileNames(sources.map(\.name))
+        try replaceSources(of: id, with: sources, order: sources.map(\.name), keeping: { _ in false })
+    }
+
+    /// `replaceSources(of:with:)` that neither writes, renames nor removes a file `isKept` picks, and leaves out a source
+    /// whose name differs from such a file's only in case. `order` is the order to put the files in, whichever of them are
+    /// there; a kept file it doesn't list goes last.
+    func replaceSources(of id: UUID, with sources: [(name: String, contents: String)], order: [String],
+                        keeping isKept: (String) -> Bool) throws -> Project {
+        _ = try checkFileNames(sources.map(\.name))
         var project = try readManifest(in: directory(id))
         let dir = directory(id)
         // On a case-insensitive volume a write keeps an existing file's spelling, and the stale pass below would
         // then delete it as "not listed". Give such a file the requested spelling first (via a temp name, since a
         // case-only move can collide with itself).
         let existing = try swiftFiles(in: dir)
+        let kept = existing.filter(isKept), keptNames = CaseInsensitiveNames(kept)
+        let sources = sources.filter { keptNames.firstMatch($0.name) == nil }
         let spelled = Set(existing), caseless = CaseInsensitiveNames(existing)
         for source in sources where !spelled.contains(source.name) {
             guard let other = caseless.firstMatch(source.name) else { continue }
@@ -378,11 +388,12 @@ public struct ProjectStore {
         for source in sources {
             try Data(source.contents.utf8).write(to: dir.appendingPathComponent(source.name), options: .atomic)
         }
-        let listed = Set(accepted)
+        let listed = Set(sources.map(\.name) + kept)
         for stale in try swiftFiles(in: dir) where !listed.contains(stale) {
             try FileManager.default.removeItem(at: dir.appendingPathComponent(stale))
         }
-        project.fileOrder = accepted
+        var placed = Set<String>()
+        project.fileOrder = (order + Self.reconciled(project.fileOrder, with: kept)).filter { listed.contains($0) && placed.insert($0).inserted }
         try saveManifest(project)
         return project
     }
