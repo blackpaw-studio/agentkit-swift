@@ -16,6 +16,7 @@
 - A cancelled run no longer starts a file search.
 - The text about Undo says that it only takes back files the agent can change.
 - A cancelled SDK download could wait forever.
+- Resuming an SDK download while its cancel was still deleting files could show the SDK as missing during the download, or lose the tap. The new download now waits for the cancel and then starts from zero.
 - A resumed SDK download now checks its finished files against the current index, and downloads again what differs.
 - The sweep of abandoned app snapshots no longer removes one that is still being made.
 
