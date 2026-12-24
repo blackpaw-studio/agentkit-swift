@@ -70,6 +70,20 @@ import Foundation
         #expect(try appInfo(second)["LCPatchRevision"] == nil)  // fresh binary must be re-patched and re-signed
     }
 
+    /// An install died between removing the old app and moving the new one in. The data is still the app's.
+    @Test func aHalfInstalledAppKeepsItsDataOnTheNextInstall() throws {
+        let installer = GuestInstaller(root: docs, host: .appwright)
+        let first = try installer.install(app: try builtApp("v1"), bundleId: "studio.blackpaw.guest.hello")
+        let saved = docs.appendingPathComponent("Data/Application/\(first.dataUUID)/saved")
+        try Data("tape".utf8).write(to: saved)
+        try fm.removeItem(at: first.appURL)
+
+        let second = try installer.install(app: try builtApp("v2"), bundleId: "studio.blackpaw.guest.hello")
+
+        #expect(second.dataUUID == first.dataUUID)
+        #expect(try Data(contentsOf: saved) == Data("tape".utf8))
+    }
+
     @Test(arguments: ["../evil", "a/b", "..", ".hidden", "", "studio..x/.."])
     func rejectsUnsafeBundleIds(_ bundleId: String) throws {
         let app = try builtApp("v1")

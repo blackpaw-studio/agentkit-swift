@@ -187,6 +187,66 @@ import CryptoKit
         #expect(try installer.pristine(bundleId: bundleId).executable == "Hello")
     }
 
+    // MARK: The sweep and temporary names
+
+    let ownMark = "11111111-1111-4111-8111"
+    let otherMark = "22222222-2222-4222-8222"
+
+    func installer(mark: String, fileManager: FileManager = .default) -> GuestInstaller {
+        GuestInstaller(root: docs, host: .appwright, fileManager: fileManager, snapshotMark: mark)
+    }
+
+    /// Runs `sweep` while the clone is still under its temporary name.
+    private final class SweepDuringClone: FileManager, @unchecked Sendable {
+        var sweep: () -> Void = {}
+        override func moveItem(at source: URL, to destination: URL) throws {
+            if source.lastPathComponent.hasSuffix(".tmp") { sweep() }
+            try super.moveItem(at: source, to: destination)
+        }
+    }
+
+    /// The app sweeps at launch with its own installer, which can be while another is still cloning.
+    @Test func sweepLeavesACloneThisProcessIsStillMaking() throws {
+        let fileManager = SweepDuringClone()
+        let sweeper = installer(mark: ownMark)
+        fileManager.sweep = { sweeper.sweepAbandonedSnapshots() }
+
+        try installer(mark: ownMark, fileManager: fileManager).install(app: try builtApp(), bundleId: bundleId)
+
+        #expect(try sweeper.pristine(bundleId: bundleId).executable == "Hello")
+    }
+
+    @Test func everyInstallerInAProcessSharesItsMark() {
+        #expect(GuestInstaller(root: docs, host: .appwright).snapshotMark
+                == GuestInstaller(root: sandbox, host: .appwright).snapshotMark)
+    }
+
+    /// A later launch draws its own mark, whatever process ID it gets.
+    @Test func noTwoDrawsOfTheMarkAreAlike() {
+        #expect(GuestInstaller.newSnapshotMark() != GuestInstaller.newSnapshotMark())
+    }
+
+    @Test func sweepRemovesClonesThatArentThisProcesss() throws {
+        let pristine = docs.appendingPathComponent("Pristine")
+        let abandoned = [
+            // Another process's, or an earlier launch's.
+            installer(mark: otherMark).temporarySnapshotName(bundleId: bundleId),
+            // Appwright's shipped names.
+            ".\(bundleId).app.\(UUID().uuidString).tmp",
+            // This process's mark in the bundle ID, or anywhere but the start of the token, doesn't count.
+            installer(mark: otherMark).temporarySnapshotName(bundleId: "studio.\(ownMark)"),
+            ".\(bundleId).app.\(UUID().uuidString.prefix(12))-\(ownMark).tmp",
+            ".\(bundleId).app.\(ownMark).tmp",
+        ]
+        for name in abandoned {
+            try fm.createDirectory(at: pristine.appendingPathComponent(name), withIntermediateDirectories: true)
+        }
+
+        installer(mark: ownMark).sweepAbandonedSnapshots()
+
+        #expect(try fm.contentsOfDirectory(atPath: pristine.path) == [])
+    }
+
     @Test func sweepRemovesATempSymlinkWithoutFollowingIt() throws {
         let installer = GuestInstaller(root: docs, host: .appwright)
         let target = sandbox.appendingPathComponent("outside")

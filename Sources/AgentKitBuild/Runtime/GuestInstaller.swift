@@ -27,11 +27,18 @@ public struct GuestInstaller {
     public let root: URL
     let host: BuildHost
     let fileManager: FileManager
+    /// Goes into the temporary snapshot names this installer makes, so its sweep leaves them alone.
+    let snapshotMark: String
 
     public init(root: URL, host: BuildHost, fileManager: FileManager = .default) {
+        self.init(root: root, host: host, fileManager: fileManager, snapshotMark: Self.processSnapshotMark)
+    }
+
+    init(root: URL, host: BuildHost, fileManager: FileManager = .default, snapshotMark: String) {
         self.root = root
         self.host = host
         self.fileManager = fileManager
+        self.snapshotMark = snapshotMark
     }
 
     var applicationsURL: URL { root.appendingPathComponent("Applications", isDirectory: true) }
