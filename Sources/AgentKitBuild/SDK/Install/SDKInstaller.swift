@@ -112,6 +112,8 @@ public actor SDKInstaller {
         let index: SDKIndex
         let area: StagingArea
         let pin: SDKCatalog.Pin
+        /// What staging already holds of this index.
+        let journal: InstallJournal
         let plan: [RangeRequest]
         var remaining: Int { plan.reduce(0) { $0 + $1.byteCount } }
     }
@@ -123,7 +125,9 @@ public actor SDKInstaller {
         for (loader, area) in [(loader, area), testingLoader.map { ($0, area.testing) }].compactMap({ $0 }) {
             guard try refetch || area.installedManifest()?.indexSHA256 != loader.pin.indexSHA256 else { continue }
             let index = try await loadIndex(loader)
-            parts.append(Part(index: index, area: area, pin: loader.pin, plan: FetchPlan.make(index: index, journal: try area.loadJournal())))
+            let journal = try await area.reconcile(with: index)
+            parts.append(Part(index: index, area: area, pin: loader.pin, journal: journal,
+                              plan: FetchPlan.make(index: index, journal: journal)))
         }
         return parts
     }
@@ -144,7 +148,7 @@ public actor SDKInstaller {
 
     private func fetch(_ part: Part, cookie: AppleDownloadCookie, progress counter: ProgressCounter) async throws {
         let (index, area) = (part.index, part.area)
-        let recorder = JournalRecorder(try area.loadJournal()) { try? area.saveJournal($0) }
+        let recorder = JournalRecorder(part.journal) { try? area.saveJournal($0) }
         let writer = try StagingEntryWriter(root: try area.prepare(), onCommitted: { recorder.record($0.path) })
         try writer.createDirectoriesAndSymlinks(index.entries)
         do {
