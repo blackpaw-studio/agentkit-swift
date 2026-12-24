@@ -17,6 +17,8 @@
 #define TRUNCATION_MARKER "\n[output truncated at 1 MB]\n"
 #define ALT_STACK_SIZE (64 * 1024)
 #define COPY_BUFFER_SIZE 4096
+// The most a pipe holds on macOS and iOS, so one drain copies everything that was printed before it.
+#define DRAIN_LIMIT (64 * 1024)
 #define PATH_BUFFER_SIZE 1024
 
 static const int kFatalSignals[] = {SIGSEGV, SIGBUS, SIGILL, SIGTRAP, SIGABRT, SIGFPE};
@@ -97,14 +99,17 @@ static void log_append(const char *bytes, size_t length) {
     }
 }
 
-/// Copies whatever is in the pipe into the log without blocking. The read end is non-blocking.
+/// Copies what is in the pipe into the log without blocking (the read end is non-blocking), at most `DRAIN_LIMIT` bytes:
+/// the crash handler must not keep up with a thread that goes on printing.
 static void drain_pipe(void) {
     char buffer[COPY_BUFFER_SIZE];
-    for (;;) {
-        ssize_t count = read(g_pipe_read, buffer, sizeof(buffer));
-        if (count > 0) { log_append(buffer, (size_t)count); continue; }
+    size_t left = DRAIN_LIMIT;
+    while (left > 0) {
+        ssize_t count = read(g_pipe_read, buffer, left < sizeof(buffer) ? left : sizeof(buffer));
         if (count < 0 && errno == EINTR) continue;
-        return;
+        if (count <= 0) return;
+        log_append(buffer, (size_t)count);
+        left -= (size_t)count;
     }
 }
 

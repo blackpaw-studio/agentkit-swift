@@ -1,0 +1,8 @@
+// Probe modes that crash while other threads print, crash or can't start.
+#ifndef PROBE_FAULTS_H
+#define PROBE_FAULTS_H
+
+/// Runs `mode` if it is one of these, and then doesn't return. Capture is already installed into `dir`.
+void osw_probe_run_fault(const char *dir, const char *mode);
+
+#endif

@@ -1,5 +1,6 @@
 // Test probe for AgentKitGuestCapture: installs capture into <dir>, then misbehaves on purpose.
 // Usage: AgentKitGuestCaptureProbe <dir> segv|leaf|exception-escapes|trap|abort|exception|flood|print-then-segv|hang|short-hang|memory
+// or one of the modes in faults.c.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -8,6 +9,7 @@
 #include <CoreFoundation/CoreFoundation.h>
 #include <dispatch/dispatch.h>
 #include "GuestCapture.h"
+#include "faults.h"
 
 static void crash_null(void) {
     volatile int *pointer = NULL;
@@ -89,5 +91,6 @@ int main(int argc, char **argv) {
         fprintf(stderr, "Fatal error: Unexpectedly found nil\n");
         crash_null();
     }
+    osw_probe_run_fault(argv[1], mode);
     return 66;
 }

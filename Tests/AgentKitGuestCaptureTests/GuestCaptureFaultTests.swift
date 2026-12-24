@@ -1,0 +1,59 @@
+#if os(macOS)   // the probe runs as a child process, and `Process` exists only there
+import Foundation
+import Testing
+
+/// Crashes the probe while its other threads print or crash too, then reads what it left behind.
+@Suite struct GuestCaptureFaultTests {
+    /// The most a pipe holds on macOS.
+    private static let pipeCapacity = 64 * 1024
+
+    @Test func aCrashWhileOtherThreadsPrintRecordsWhatWasPrintedBeforeItAndStops() throws {
+        let run = try ProbeRun("crash-while-printing")
+        #expect(run.signal == SIGSEGV)
+        #expect(run.crash.hasSuffix("end\n"), "\(run.crash)")
+        let last = try #require(run.text("last-line.txt"))
+        #expect(run.log.contains(last), "the newest line before the crash is missing")
+        // Everything past the pipe's own content was printed after the crash, and there may be no end to it.
+        #expect(run.log.utf8.count <= Self.pipeCapacity)
+    }
+}
+
+/// One run of the probe, ended after a limit so that a handler that never returns fails a test instead of hanging it.
+private final class ProbeRun {
+    private static let limitSeconds = 60.0
+
+    /// The signal the probe died from, or nil when it exited or had to be killed.
+    let signal: Int32?
+    let crash: String
+    let log: String
+    private let files: [String: String]
+
+    init(_ mode: String) throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("osw-fault-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let process = Process()
+        process.executableURL = Bundle(for: Self.self).bundleURL.deletingLastPathComponent()
+            .appendingPathComponent("AgentKitGuestCaptureProbe")
+        process.arguments = [dir.path, mode]
+        let ended = DispatchSemaphore(value: 0)
+        process.terminationHandler = { _ in ended.signal() }
+        try process.run()
+        let isStuck = ended.wait(timeout: .now() + Self.limitSeconds) == .timedOut
+        if isStuck {
+            kill(process.processIdentifier, SIGKILL)
+            ended.wait()
+            Issue.record("the probe was still running after \(Int(Self.limitSeconds)) s")
+        }
+        signal = !isStuck && process.terminationReason == .uncaughtSignal ? process.terminationStatus : nil
+        let names = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+        files = Dictionary(uniqueKeysWithValues: names.map { name in
+            let data = (try? Data(contentsOf: dir.appendingPathComponent(name))) ?? Data()
+            return (name, String(decoding: data, as: UTF8.self))
+        })
+        crash = files["crash.txt"] ?? ""
+        log = files["output.log"] ?? ""
+    }
+
+    func text(_ name: String) -> String? { files[name] }
+}
+#endif
