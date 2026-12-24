@@ -195,7 +195,7 @@ appwright	host/EditRunKit/Sources/EditRunKit/Support/Zip/SourceArchive.swift	Sou
 appwright	host/EditRunKit/Sources/EditRunKit/Support/Zip/ZipWriter.swift	Sources/AgentKitBuild/Support/Zip/ZipWriter.swift	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
 appwright	host/EditRunKit/Sources/EditRunKit/WhatsNew/WhatsNew.swift	Sources/AgentKitBuild/WhatsNew/WhatsNew.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	Appwright's entries and baseline build left out
 appwright	host/EditRunKit/Sources/EditRunKit/WhatsNew/WhatsNewFlow.swift	Sources/AgentKitBuild/WhatsNew/WhatsNewFlow.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	entries and baselineBuild are now required arguments
-appwright	host/EditRunKit/Sources/GuestCapture/GuestCapture.c	Sources/AgentKitGuestCapture/GuestCapture.c	moved	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	
+appwright	host/EditRunKit/Sources/GuestCapture/GuestCapture.c	Sources/AgentKitGuestCapture/GuestCapture.c	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	bounded drain; one crash record at a time; the reader starts before the redirect
 appwright	host/EditRunKit/Sources/GuestCapture/include/GuestCapture.h	Sources/AgentKitGuestCapture/include/GuestCapture.h	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded
 appwright	host/EditRunKit/Sources/GuestCapture/include/osw_logfilter.h	Sources/AgentKitGuestCapture/include/osw_logfilter.h	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	the host passes the subsystems it drops
 appwright	host/EditRunKit/Sources/GuestCapture/include/osw_notify_reply.h	Sources/AgentKitGuestCapture/include/osw_notify_reply.h	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded
@@ -205,7 +205,7 @@ appwright	host/EditRunKit/Sources/GuestCapture/notify_reply.c	Sources/AgentKitGu
 appwright	host/EditRunKit/Sources/GuestCapture/osw_logfilter.c	Sources/AgentKitGuestCapture/osw_logfilter.c	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	the host passes the subsystems it drops
 appwright	host/EditRunKit/Sources/GuestCapture/osw_resolve.c	Sources/AgentKitGuestCapture/osw_resolve.c	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded
 appwright	host/EditRunKit/Sources/GuestCapture/osw_watch.c	Sources/AgentKitGuestCapture/osw_watch.c	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded
-appwright	host/EditRunKit/Sources/GuestCaptureProbe/main.c	Sources/AgentKitGuestCaptureProbe/main.c	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded
+appwright	host/EditRunKit/Sources/GuestCaptureProbe/main.c	Sources/AgentKitGuestCaptureProbe/main.c	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	comments reworded; also runs the modes in faults.c
 appwright	host/EditRunKit/Sources/SDKFetchE2E/MemorySampler.swift		stays	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	Appwright's command-line check of a real SDK download
 appwright	host/EditRunKit/Sources/SDKFetchE2E/main.swift		stays	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	Appwright's command-line check of a real SDK download
 appwright	host/EditRunKit/Tests/EditRunKitTests/Agent/AgentBackgroundCoordinatorTests.swift	Tests/AgentKitBuildTests/Agent/AgentBackgroundCoordinatorTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild; takes a BuildHost
@@ -304,7 +304,7 @@ appwright	host/EditRunKit/Tests/EditRunKitTests/GuestNotify/GuestNotificationPla
 appwright	host/EditRunKit/Tests/EditRunKitTests/GuestNotify/GuestNotificationPresentationTests.swift	Tests/AgentKitBuildTests/GuestNotify/GuestNotificationPresentationTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild; takes a BuildHost
 appwright	host/EditRunKit/Tests/EditRunKitTests/GuestNotify/GuestNotificationSchedulerTests.swift	Tests/AgentKitBuildTests/GuestNotify/GuestNotificationSchedulerTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild; takes a BuildHost
 appwright	host/EditRunKit/Tests/EditRunKitTests/GuestNotify/GuestNotifyChannelTests.swift	Tests/AgentKitBuildTests/GuestNotify/GuestNotifyChannelTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild; takes a BuildHost
-appwright	host/EditRunKit/Tests/EditRunKitTests/GuestNotify/GuestNotifyReplyTests.swift	Tests/AgentKitGuestCaptureTests/GuestNotifyReplyTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitGuestCapture; one test added
+appwright	host/EditRunKit/Tests/EditRunKitTests/GuestNotify/GuestNotifyReplyTests.swift	Tests/AgentKitGuestCaptureTests/GuestNotifyReplyTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitGuestCapture; two tests added
 appwright	host/EditRunKit/Tests/EditRunKitTests/GuestNotify/GuestNotifyRequestTests.swift	Tests/AgentKitBuildTests/GuestNotify/GuestNotifyRequestTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
 appwright	host/EditRunKit/Tests/EditRunKitTests/HomeE2EVerdictTests.swift	Tests/AgentKitBuildTests/HomeE2EVerdictTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
 appwright	host/EditRunKit/Tests/EditRunKitTests/Icon/AppIconImageTests.swift	Tests/AgentKitBuildTests/Icon/AppIconImageTests.swift	adapted	1bc4ef31494c67aecc2c69fdc706c04ce4c3247a	renamed to AgentKitBuild
