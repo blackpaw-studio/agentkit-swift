@@ -9,6 +9,9 @@ let package = Package(
         .library(name: "AgentKit", targets: ["AgentKit"]),
         .library(name: "AgentActivityModel", targets: ["AgentActivityModel"]),
         .library(name: "AgentKitUI", targets: ["AgentKitUI"]),
+        // Opt-in: an app that only chats depends on neither.
+        .library(name: "AgentKitBuild", targets: ["AgentKitBuild"]),
+        .library(name: "AgentKitGuestCapture", targets: ["AgentKitGuestCapture"]),
     ],
     dependencies: [
         // Parses fetched pages for read_page. Pinned exactly.
@@ -24,7 +27,7 @@ let package = Package(
         // The agent chat UI. Swift 6 language mode; AgentKit itself stays in v5 and never depends on this target.
         .target(name: "AgentKitUI", dependencies: ["AgentKit"], resources: [.process("Resources")],
                 swiftSettings: [.swiftLanguageMode(.v6)]),
-        // Builds, installs and runs apps on the device. Moved in from Appwright; not a product yet.
+        // Builds, installs and runs apps on the device.
         .target(name: "AgentKitBuild", dependencies: ["AgentKit", "AgentActivityModel"],
                 resources: [.process("Resources"), .copy("SDKIndex")],
                 swiftSettings: [.swiftLanguageMode(.v5)]),
