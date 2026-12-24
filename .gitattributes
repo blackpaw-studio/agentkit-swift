@@ -1,0 +1,2 @@
+# Apps accept an installed SDK only if its index hashes to the pin, so no checkout may rewrite these bytes.
+Sources/AgentKitBuild/SDKIndex/*.json -text
