@@ -58,7 +58,7 @@ extension GuestInstaller {
     /// under a temporary name and swapped in, so a failure never leaves a half-written or missing snapshot.
     func snapshotPristine(of source: URL, bundleId: String, stamp: SnapshotStamp? = nil) throws {
         try fileManager.createDirectory(at: pristineRootURL, withIntermediateDirectories: true)
-        let temporary = pristineRootURL.appendingPathComponent("\(Self.snapshotTempPrefix)\(bundleId).app.\(UUID().uuidString)\(Self.snapshotTempSuffix)", isDirectory: true)
+        let temporary = pristineRootURL.appendingPathComponent(temporarySnapshotName(bundleId: bundleId), isDirectory: true)
         defer { try? fileManager.removeItem(at: temporary) }
         try clone(source, to: temporary)
         let destination = pristineURL(bundleId: bundleId)
@@ -80,14 +80,41 @@ extension GuestInstaller {
 
     private static let snapshotTempPrefix = "."
     private static let snapshotTempSuffix = ".tmp"
+    private static let snapshotTempInfix = ".app."
+    /// The length of the name's last part, which keeps a UUID's shape, as Appwright's shipped names have.
+    private static let snapshotTokenLength = 36
 
-    /// Deletes temp folders a crash left mid-clone. Only entries named like `snapshotPristine`'s temporary
-    /// (`.<id>.app.<uuid>.tmp`) go; finished `<id>.app` snapshots never match. `removeItem` doesn't follow symlinks.
+    /// This process's mark, the first 23 characters of its temporary names' tokens. It is random, so a later process
+    /// doesn't share it, even one that gets the same process ID.
+    static let processSnapshotMark = newSnapshotMark()
+    static func newSnapshotMark() -> String { String(UUID().uuidString.prefix(23)) }
+
+    /// `.<bundleId>.app.<mark>-<12 random characters>.tmp`
+    func temporarySnapshotName(bundleId: String) -> String {
+        let token = "\(snapshotMark)-\(UUID().uuidString.suffix(12))"
+        return "\(Self.snapshotTempPrefix)\(bundleId)\(Self.snapshotTempInfix)\(token)\(Self.snapshotTempSuffix)"
+    }
+
+    /// Deletes temp folders a crash left mid-clone. Only entries named like a temporary snapshot (`.<id>.app.<…>.tmp`)
+    /// go, and never one with this process's mark, which may be in use; finished `<id>.app` snapshots never match.
+    /// `removeItem` doesn't follow symlinks.
+    /// `snapshotPristine` removes its own temporary when it fails. If that removal fails too, the folder stays until
+    /// the next launch's sweep.
     public func sweepAbandonedSnapshots() {
         let names = (try? fileManager.contentsOfDirectory(atPath: pristineRootURL.path)) ?? []
-        for name in names where name.hasPrefix(Self.snapshotTempPrefix) && name.hasSuffix(Self.snapshotTempSuffix) && name.contains(".app.") {
+        for name in names where name.hasPrefix(Self.snapshotTempPrefix) && name.hasSuffix(Self.snapshotTempSuffix)
+            && name.contains(Self.snapshotTempInfix) && !isOwnTemporary(name) {
             try? fileManager.removeItem(at: pristineRootURL.appendingPathComponent(name))
         }
+    }
+
+    /// Whether `name` has this installer's mark exactly where `temporarySnapshotName` puts it: at the start of the
+    /// token between the last `.app.` and `.tmp`. A bundle id that happens to contain the mark doesn't count.
+    private func isOwnTemporary(_ name: String) -> Bool {
+        let stem = name.dropLast(Self.snapshotTempSuffix.count)
+        let token = stem.suffix(Self.snapshotTokenLength)
+        return token.count == Self.snapshotTokenLength && token.hasPrefix("\(snapshotMark)-")
+            && stem.dropLast(Self.snapshotTokenLength).hasSuffix(Self.snapshotTempInfix)
     }
 
     /// Removes the snapshot, if any. Never follows a symlink: removing one deletes the link itself.
