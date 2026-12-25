@@ -36,7 +36,7 @@ let prompt = AgentPromptConfig(
 )
 ```
 
-``AgentPrompt/system(webSearch:build:)`` is the default; wrap it to add to it, or replace it wholesale. Behaviour the prompt mentions has to exist in the tools you offer, so change the two together.
+``AgentPrompt/system(webSearch:build:externalAccessory:)`` is the default; wrap it to add to it, or replace it wholesale. Pass it `externalAccessory: true` to offer the agent the ExternalAccessory framework, but only if your app merges the project's Info.plist into the app it runs. Behaviour the prompt mentions has to exist in the tools you offer, so change the two together.
 
 ### Tool policy
 

@@ -37,7 +37,10 @@ public enum AgentPrompt {
     Write and edit the files as asked, then tell the person to get the iOS SDK in Settings so they can build and run the app.
     """
 
-    public static func system(webSearch: Bool, build: BuildContext = .unspecified) -> String {
+    /// The default prompt. `externalAccessory` offers the agent Apple's ExternalAccessory framework: turn it on only
+    /// if the app merges the project's Info.plist into the app it runs.
+    public static func system(webSearch: Bool, build: BuildContext = .unspecified,
+                              externalAccessory: Bool = false) -> String {
         let target = build.minOS.map { "iOS \($0), the newest iOS both this iPhone and the SDK support. APIs up to that version need no `#available`; wrap anything newer in `if #available` (or @available) with a fallback" }
             ?? "the iOS version of this iPhone. Wrap any API that might be newer in `if #available` (or @available) with a fallback"
         let availability = build.minOS.map { "iOS \($0)" } ?? "this iPhone's iOS version"
@@ -56,7 +59,7 @@ public enum AgentPrompt {
     - Swift macros such as @Observable are allowed.
     - No third-party libraries, except Swift packages you add with add_package (see Packages).
     - Apps may use the network with URLSession (and WebSocket), but only for domains the user has approved with request_network_access. Request each domain before writing code that calls it, and skip the request for a domain listed under "Approved domains". Prefer HTTPS (plain HTTP works only for local network addresses). Handle offline and errors gracefully. Never hard-code secrets: ask the user to type credentials into the app at run time, and let the app store them in its own Keychain or UserDefaults.
-    - Apple frameworks beyond SwiftUI that you can import: \(GuestFrameworks.promptList).
+    - Apple frameworks beyond SwiftUI that you can import: \(GuestFrameworks.promptList(externalAccessory: externalAccessory)).
     - \(GuestFrameworks.capabilityNote)
     - \(GuestFrameworks.notificationsNote(appName: build.appName))
     - Not available, so don't try them: \(GuestFrameworks.unavailable).

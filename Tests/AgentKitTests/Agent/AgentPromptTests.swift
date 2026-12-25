@@ -68,6 +68,22 @@ import Testing
         #expect(!GuestFrameworks.unavailable.contains("Bluetooth"))
     }
 
+    @Test func externalAccessoryIsNotOfferedUnlessAHostTurnsItOn() {
+        for prompt in [AgentPrompt.system, AgentPrompt.system(webSearch: true, build: .init(minOS: "27.2"))] {
+            #expect(!prompt.contains("ExternalAccessory"))
+            #expect(prompt.contains("classic Bluetooth accessories aren't covered"))
+        }
+    }
+
+    @Test func aHostCanOfferExternalAccessoryWithTheInfoPlistKeyItNeeds() {
+        let prompt = AgentPrompt.system(webSearch: false, externalAccessory: true)
+        #expect(prompt.contains("ExternalAccessory ("))
+        #expect(prompt.contains("UISupportedExternalAccessoryProtocols"))
+        #expect(prompt.contains("ask the user for it rather than guess"))
+        #expect(prompt.contains("for classic Bluetooth accessories that are MFi accessories, use ExternalAccessory"))
+        #expect(!prompt.contains("classic Bluetooth accessories aren't covered"))
+    }
+
     @Test func pushNotificationsStayUnavailable() {
         #expect(GuestFrameworks.unavailable.contains("push notifications"))
         #expect(AgentPrompt.system.contains("Not available, so don't try them: push notifications"))

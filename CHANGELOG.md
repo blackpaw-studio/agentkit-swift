@@ -8,6 +8,7 @@
 - `AgentKitGuestCapture`, a library product: C code that records a built app's output, crashes and hangs.
 - `AgentUnrunnableBuild`, for a build that compiled but could not be loaded. The run then reads "Couldn't Load" instead of blaming the compiler.
 - `EvalRunner` takes `prompt:` and `identity:`.
+- `AgentPrompt.system` takes `externalAccessory:`, off by default, for a host that merges a project's Info.plist into the app it runs: the agent is then offered the ExternalAccessory framework.
 
 ### Changed
 
