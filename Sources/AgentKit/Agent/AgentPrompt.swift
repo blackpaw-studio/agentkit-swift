@@ -38,7 +38,8 @@ public enum AgentPrompt {
     """
 
     /// The default prompt. `externalAccessory` offers the agent Apple's ExternalAccessory framework: turn it on only
-    /// if the app merges the project's Info.plist into the app it runs.
+    /// if the app merges the project's Info.plist into the app it runs, and lets the agent edit that file with a
+    /// ``RootFile``, since the agent has to list the accessory's protocol there.
     public static func system(webSearch: Bool, build: BuildContext = .unspecified,
                               externalAccessory: Bool = false) -> String {
         let target = build.minOS.map { "iOS \($0), the newest iOS both this iPhone and the SDK support. APIs up to that version need no `#available`; wrap anything newer in `if #available` (or @available) with a fallback" }
