@@ -25,9 +25,22 @@ public enum GuestFrameworks {
             + "In an exported app, set a UNUserNotificationCenterDelegate if the app must handle taps itself."
     }
 
-    /// `available` as the prompt lists it: "AVFoundation, ..., CoreML (no bundled models), ...".
-    static var promptList: String {
-        available.map { name in annotations[name].map { "\(name) (\($0))" } ?? name }.joined(separator: ", ")
+    /// The notes that change, and the framework that is added, when the host offers ExternalAccessory. It isn't in
+    /// `available`: it only works in a host that merges the project's Info.plist into the app it runs.
+    private static let externalAccessoryAnnotations = [
+        "CoreBluetooth": "Bluetooth Low Energy only, in the foreground only; "
+            + "for classic Bluetooth accessories that are MFi accessories, use ExternalAccessory",
+        "ExternalAccessory": "the project's Info.plist must list each accessory protocol the app uses under "
+            + "UISupportedExternalAccessoryProtocols; if you don't know the protocol, ask the user for it rather than guess",
+    ]
+
+    /// The offered frameworks as the prompt lists them: "AVFoundation, ..., CoreML (no bundled models), ...".
+    static func promptList(externalAccessory: Bool) -> String {
+        let names = externalAccessory ? available + ["ExternalAccessory"] : available
+        let notes = externalAccessory
+            ? annotations.merging(externalAccessoryAnnotations) { _, new in new }
+            : annotations
+        return names.map { name in notes[name].map { "\(name) (\($0))" } ?? name }.joined(separator: ", ")
     }
 
     /// The offered frameworks that show a system permission prompt, and what for. Every key is in `available`.
